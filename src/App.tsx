@@ -7,6 +7,7 @@ import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
 import { UniversalityArtwork, UniversalityCopy } from './scenes/UniversalityScene'
 import { EverydayArtwork, EverydayCopy } from './scenes/EverydayScene'
 import { RightsScene, rightsPalette } from './scenes/RightsScene'
+import { TerritoryArtwork, TerritoryCopy } from './scenes/TerritoryScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
 import './App.css'
@@ -18,6 +19,7 @@ const SCENES = [
   { id: 'universality', label: 'Universalidad', nextLabel: 'Continuar a la universalidad' },
   { id: 'everyday', label: 'Cotidianidad', nextLabel: 'Continuar a la cotidianidad' },
   { id: 'rights', label: 'Derechos', nextLabel: 'Conocer los derechos' },
+  { id: 'territory', label: 'Identidad territorial', nextLabel: 'Continuar a Gachetá' },
 ] as const
 type Scene = typeof SCENES[number]['id']
 
@@ -162,7 +164,7 @@ export default function App() {
   const next = adjacent(scene, 1)
   const previous = adjacent(scene, -1)
   const nextLabel = SCENES.find(item => item.id === next)?.nextLabel
-  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : previous === 'universality' ? 'Volver a la universalidad' : 'Volver a la cotidianidad'
+  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : previous === 'universality' ? 'Volver a la universalidad' : previous === 'everyday' ? 'Volver a la cotidianidad' : 'Volver a los derechos'
   return (
     <main ref={stage} className="experience" data-scene={scene} data-direction={direction}
       data-motion={activeMotion ? 'on' : 'off'} data-visible={visible} data-opening={opening}
@@ -195,9 +197,9 @@ export default function App() {
             </h1>
             <p className="welcome-message reveal" style={{ '--delay': '690ms' } as CSSProperties}>Diferentes historias. Los mismos derechos.</p>
             <p className="scene-description reveal" style={{ '--delay': '790ms' } as CSSProperties}>Desde Gachetá, descubre junto a Don Cívico los derechos que nos unen.</p>
-        </div> : scene === 'intro' ? <HistoryCopy heading={heading} activeMotion={activeMotion} visible={visible} /> : scene === 'universality' ? <UniversalityCopy heading={heading} /> : <EverydayCopy heading={heading} />}
+        </div> : scene === 'intro' ? <HistoryCopy heading={heading} activeMotion={activeMotion} visible={visible} /> : scene === 'universality' ? <UniversalityCopy heading={heading} /> : scene === 'everyday' ? <EverydayCopy heading={heading} /> : <TerritoryCopy heading={heading} />}
         <div className="scene-art" aria-hidden="true">
-          {welcome ? <><WelcomeArtwork /><div className="mascot-frame"><DonCivico id="bienvenida" priority decorative /></div></> : scene === 'intro' ? <HistoryArtwork /> : scene === 'universality' ? <UniversalityArtwork /> : <EverydayArtwork />}
+          {welcome ? <><WelcomeArtwork /><div className="mascot-frame"><DonCivico id="bienvenida" priority decorative /></div></> : scene === 'intro' ? <HistoryArtwork /> : scene === 'universality' ? <UniversalityArtwork /> : scene === 'everyday' ? <EverydayArtwork /> : <TerritoryArtwork />}
         </div>
         </>}
       </section>

@@ -1,0 +1,77 @@
+.experience[data-scene="territory"] { --surface:#173f38; --ink:#f7efdb; --accent:#f3d38a; --muted:#e0e8d5; color-scheme:dark; }
+.territory-artwork { position:absolute; left:50%; top:50%; width:min(100cqw,120.75cqh); height:auto; aspect-ratio:640 / 530; transform:translate(-50%,-50%); overflow:hidden; }
+.scene-copy.territory-copy { gap:clamp(9px,2dvh,24px); }
+.headline.territory-headline { font-size:clamp(32px,min(8.2vw,14dvh),142px); }
+.territory-lead,.territory-ending { margin:0; font-family:var(--font-display); font-weight:650; letter-spacing:-.035em; line-height:1.2; font-size:clamp(15px,2vw,29px); max-width:32ch; }
+.territory-ending { color:var(--accent); font-size:clamp(14px,1.7vw,24px); }
+.scene-description.territory-description { max-width:42ch; }
+.territory-act { transform-origin:320px 265px; }
+.territory-act:not(.territory-act-together) { opacity:0; visibility:hidden; }
+.territory-act-together { opacity:1; visibility:visible; }
+.territory-fragment { opacity:0; transform-box:fill-box; transform-origin:center; }
+.territory-rise,.territory-fields,.territory-detail { transform-box:fill-box; transform-origin:center bottom; }
+.territory-build,.territory-grow,.territory-roof,.territory-symbol,.territory-person { transform-origin:0 0; }
+.territory-heart { transform-origin:320px 90px; }
+.territory-ripple { transform-box:fill-box; transform-origin:center; }
+/* Una sola cronología, cuatro planos. Las capas intermedias salen con
+   fragmentación, desplazamiento y recorte; el último plano queda visible. */
+[data-motion="on"] .territory-act-rural { animation:territory-rural 3.85s linear both; }
+[data-motion="on"] .territory-act-water { animation:territory-water 3.85s linear 3.45s both; }
+[data-motion="on"] .territory-act-town { animation:territory-town 3.85s linear 6.95s both; }
+[data-motion="on"] .territory-act-together { animation:territory-together 1.15s var(--ease) 10.45s both; }
+[data-motion="on"] .territory-rise { animation:territory-rise .85s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-fields { animation:territory-fields .8s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-build { animation:territory-build .62s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-grow { animation:territory-grow .72s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-roof { animation:territory-roof .72s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-detail { animation:territory-detail .55s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-trace { stroke-dasharray:1; animation:territory-draw .92s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-symbol { animation:territory-symbol .8s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-cloud { animation:territory-cloud .85s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-water-flow { animation:territory-flow 1.45s linear 5; }
+[data-motion="on"] .territory-act-together .territory-water-flow { animation-delay:11.4s; animation-iteration-count:infinite; }
+[data-motion="on"] .territory-ripple { animation:territory-ripple .8s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-person { animation:territory-person .8s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-birds { animation:territory-birds 1.5s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] .territory-heart { animation:territory-symbol .75s var(--ease) var(--territory-delay) both,territory-heart 4s ease-in-out 14.5s infinite; }
+[data-motion="on"] .territory-fragment { animation:territory-scatter .78s var(--ease) var(--territory-delay) both; }
+[data-motion="on"] :is(.territory-lead,.territory-description,.territory-ending) { animation:territory-copy .8s var(--ease) var(--territory-delay) both; }
+@keyframes territory-rural { 0% { opacity:1;visibility:visible;clip-path:inset(0);transform:scale(1); } 80% { opacity:1;visibility:visible;clip-path:inset(0);transform:scale(1); } 99% { opacity:0;visibility:visible;clip-path:inset(48% 0 48% 0);transform:scale(1.13) rotate(-4deg); } 100% { opacity:0;visibility:hidden;clip-path:inset(50% 0); } }
+@keyframes territory-water { 0% { opacity:0;visibility:hidden;clip-path:inset(0 0 100% 0);transform:translateY(-18px) scale(1.05); } 15%,80% { opacity:1;visibility:visible;clip-path:inset(0);transform:translateY(0) scale(1); } 99% { opacity:0;visibility:visible;clip-path:inset(0 48%);transform:translateY(25px) scale(.9); } 100% { opacity:0;visibility:hidden;clip-path:inset(0 50%); } }
+@keyframes territory-town { 0% { opacity:0;visibility:hidden;clip-path:inset(100% 0 0 0);transform:translateY(20px); } 15%,80% { opacity:1;visibility:visible;clip-path:inset(0);transform:translateY(0); } 99% { opacity:0;visibility:visible;clip-path:inset(40% 40%);transform:scale(.76) rotate(3deg); } 100% { opacity:0;visibility:hidden;clip-path:inset(50%); } }
+@keyframes territory-together { from { opacity:0;visibility:hidden;clip-path:inset(48%);transform:scale(.72); } to { opacity:1;visibility:visible;clip-path:inset(0);transform:scale(1); } }
+@keyframes territory-rise { from { transform:scaleY(.015); } to { transform:scaleY(1); } }
+@keyframes territory-fields { from { clip-path:inset(100% 0 0 0); } to { clip-path:inset(0); } }
+@keyframes territory-build { from { transform:scaleY(.025);opacity:0; } to { transform:scaleY(1);opacity:1; } }
+@keyframes territory-grow { from { transform:scale(.1,.02); } 75% { transform:scale(1.03,1.04); } to { transform:scale(1); } }
+@keyframes territory-roof { from { transform:translateY(-28px) scale(.8);opacity:0; } to { transform:translateY(0) scale(1);opacity:1; } }
+@keyframes territory-detail { from { clip-path:inset(0 0 100% 0);opacity:0; } to { clip-path:inset(0);opacity:1; } }
+@keyframes territory-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes territory-symbol { from { transform:scale(.04) rotate(-35deg); } 75% { transform:scale(1.04); } to { transform:scale(1) rotate(0); } }
+@keyframes territory-cloud { from { transform:translateX(-35px);opacity:0; } to { transform:translateX(0);opacity:.8; } }
+@keyframes territory-flow { to { stroke-dashoffset:-52; } }
+@keyframes territory-ripple { from { transform:scale(.25);opacity:0; } to { transform:scale(1);opacity:.8; } }
+@keyframes territory-person { from { transform:translateY(-12px) scale(.65);opacity:0; } 65% { transform:translateY(2px) scale(1.04);opacity:1; } to { transform:translateY(0) scale(1);opacity:1; } }
+@keyframes territory-birds { from { transform:translate(-48px,23px);opacity:0; } to { transform:translate(0,0);opacity:1; } }
+@keyframes territory-scatter { 0% { opacity:0;transform:scale(.1); } 25% { opacity:.92;transform:scale(1); } 100% { opacity:0;transform:translate(var(--scatter-x),var(--scatter-y)) rotate(var(--scatter-turn)) scale(.12); } }
+@keyframes territory-heart { 0%,100% { transform:scale(1); } 40% { transform:scale(1.06); } }
+@keyframes territory-copy { from { clip-path:inset(0 0 100% 0);transform:translateY(11px); } to { clip-path:inset(0);transform:translateY(0); } }
+@media (max-width:760px) and (orientation:portrait) {
+  .headline.territory-headline { font-size:clamp(32px,min(12vw,8.4dvh),79px); }
+  .scene-copy.territory-copy { gap:clamp(6px,1.3dvh,14px); }
+  .territory-lead { font-size:clamp(14px,4.6vw,20px); }
+  .territory-ending { font-size:clamp(13px,4vw,18px); }
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:650px) {
+  .headline.territory-headline { font-size:clamp(27px,min(11vw,7dvh),49px); }
+  .scene-copy.territory-copy { gap:5px; }
+  .territory-lead,.territory-ending { font-size:13px; }
+}
+@media (orientation:landscape) and (max-height:570px) {
+  .headline.territory-headline { font-size:clamp(24px,min(7vw,11dvh),57px); }
+  .scene-copy.territory-copy { gap:5px; }
+  .territory-lead,.territory-ending { font-size:13px; }
+}
+@media (max-width:280px), (orientation:portrait) and (max-height:440px), (orientation:landscape) and (max-height:300px) {
+  .headline.territory-headline { font-size:clamp(24px,9vw,36px); }
+}

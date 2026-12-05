@@ -91,3 +91,5 @@
 }
 
 [data-scene="rights"] .ambient-field { --a:var(--right-light); --b:var(--right-color); --c:var(--right-gold); --d:var(--right-cool); --veil:var(--surface); }
+
+[data-scene="territory"] .ambient-field { --a:#b2cba2; --b:#458779; --c:#dbb978; --d:#719ca4; --veil:#173f38; }

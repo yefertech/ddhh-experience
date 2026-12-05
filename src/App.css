@@ -165,3 +165,5 @@
 
 /* El progreso global conserva áreas de toque sin desbordar en móvil. */
 @media (max-width:360px) { .scene-nav { gap:2px; } .scene-dot { min-width:40px; } }
+
+@media (max-width:360px) { .scene-nav { gap:2px; max-width:100%; } .scene-dot { min-width:40px; } }
