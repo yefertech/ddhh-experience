@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# SVG de Adobe generados desde sus fuentes comprimidas
+/public/assets/don-civico/svg/

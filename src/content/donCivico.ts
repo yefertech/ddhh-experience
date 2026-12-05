@@ -6,7 +6,7 @@ export const donCivico = [
     "title": "Conmemoración de los Derechos Humanos",
     "background": "#F4D36E",
     "foreground": "#164638",
-    "svg": "assets/don-civico/svg/bienvenida.svg",
+    "svg": null,
     "webp480": "assets/don-civico/webp/bienvenida-480.webp",
     "webp800": "assets/don-civico/webp/bienvenida-800.webp"
   },
