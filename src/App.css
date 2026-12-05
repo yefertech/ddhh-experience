@@ -156,3 +156,11 @@
 @media (max-width: 280px), (orientation: portrait) and (max-height: 440px), (orientation: landscape) and (max-height: 300px) {
   .welcome-headline { font-size: clamp(22px, 8.5vw, 34px); }
 }
+
+/* Durante el prólogo las animaciones narrativas aún no se instancian.
+   Al retirar el telón comienza su cronología desde el primer fotograma. */
+.experience[data-opening="true"] :is(.experience-header, .scene, .experience-footer) { visibility: hidden; }
+.experience[data-opening="true"] .scene,
+.experience[data-opening="true"] .scene *,
+.experience[data-opening="true"] .scene *::before,
+.experience[data-opening="true"] .scene *::after { animation: none !important; }

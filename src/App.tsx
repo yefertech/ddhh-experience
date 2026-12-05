@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Pause, Play } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
 import { WelcomeArtwork, DignityArtwork } from './artwork/ExperienceArtwork'
 import { AmbientField } from './artwork/AmbientField'
+import { OpeningCurtain } from './experience/OpeningCurtain'
 import './App.css'
 
 type Scene = 'welcome' | 'intro'
@@ -30,17 +31,22 @@ function useMotionPreference() {
 export default function App() {
   const [scene, setScene] = useState<Scene>('welcome')
   const [paused, setPaused] = useState(false)
+  const [opening, setOpening] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const finishOpening = useCallback(() => setOpening(false), [])
   const { reduced, visible } = useMotionPreference()
   const stage = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const changed = useRef(false)
   const wheelState = useRef({ sum: 0, last: 0, lockUntil: 0 })
   const activeMotion = !paused && !reduced
+  useEffect(() => {
+    if (reduced) finishOpening()
+  }, [reduced, finishOpening])
   const go = useCallback((next: Scene) => {
-    if (next === scene) return
+    if (opening || next === scene) return
     changed.current = true
     setScene(next)
-  }, [scene])
+  }, [scene, opening])
 
   useEffect(() => {
     if (changed.current) {
@@ -51,6 +57,10 @@ export default function App() {
 
   useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (opening) {
+        if (event.key === 'Escape') { event.preventDefault(); finishOpening() }
+        return
+      }
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return
       if (event.target instanceof HTMLElement && event.target.closest('button, a, input, textarea, select, [contenteditable]')) return
       if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(event.key) && scene === 'welcome') { event.preventDefault(); go('intro') }
@@ -58,7 +68,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [scene, go])
+  }, [scene, go, opening, finishOpening])
 
   // Una rueda o gesto del trackpad cambia de escena, no desplaza el documento.
   // En tamaños extremos se conserva el desplazamiento nativo para accesibilidad.
@@ -66,6 +76,7 @@ export default function App() {
     const element = stage.current
     if (!element) return
     const onWheel = (event: WheelEvent) => {
+      if (opening) return
       if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
       if (document.documentElement.scrollHeight > window.innerHeight + 2) return
       event.preventDefault()
@@ -87,11 +98,11 @@ export default function App() {
     }
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => element.removeEventListener('wheel', onWheel)
-  }, [scene, go])
+  }, [scene, go, opening])
 
   const touchStart = useRef<{ x: number; y: number; id: number } | null>(null)
   function pointerDown(event: PointerEvent<HTMLElement>) {
-    if (event.pointerType !== 'touch') return
+    if (opening || event.pointerType !== 'touch') return
     if (!event.isPrimary) { touchStart.current = null; return }
     if (document.documentElement.scrollHeight > window.innerHeight + 2) return
     if (!(event.target as Element).closest('button, a')) {
@@ -110,7 +121,7 @@ export default function App() {
     }
   }
   function pointerMove(event: PointerEvent<HTMLElement>) {
-    if (!activeMotion || event.pointerType !== 'mouse') return
+    if (opening || !activeMotion || event.pointerType !== 'mouse') return
     const rect = event.currentTarget.getBoundingClientRect()
     stage.current?.style.setProperty('--pointer-x', ((event.clientX - rect.left) / rect.width - .5).toFixed(3))
     stage.current?.style.setProperty('--pointer-y', ((event.clientY - rect.top) / rect.height - .5).toFixed(3))
@@ -126,13 +137,13 @@ export default function App() {
   const welcome = scene === 'welcome'
   return (
     <main ref={stage} className="experience" data-scene={scene}
-      data-motion={activeMotion ? 'on' : 'off'} data-visible={visible}
+      data-motion={activeMotion ? 'on' : 'off'} data-visible={visible} data-opening={opening}
       onPointerMove={pointerMove} onPointerLeave={resetPointer}
       onPointerDown={pointerDown} onPointerUp={pointerUp}
       onPointerCancel={() => { touchStart.current = null }}>
       <AmbientField />
       <div className="experience-texture" aria-hidden="true" />
-      <header className="experience-header">
+      <header className="experience-header" inert={opening}>
         <div className="header-controls">
           <button className="icon-control" type="button"
             onClick={() => setPaused(value => !value)} disabled={reduced}
@@ -143,7 +154,7 @@ export default function App() {
         </div>
       </header>
 
-      <section key={scene} className="scene" aria-labelledby="scene-heading">
+      <section key={scene} className="scene" aria-labelledby="scene-heading" inert={opening}>
         <div className="scene-copy">
           <div className="eyebrow reveal" style={{ '--delay': '60ms' } as CSSProperties}>
             <span className="eyebrow-dot" />{welcome ? '10 DE DICIEMBRE · 2026' : '10 DE DICIEMBRE · 1948'}
@@ -174,7 +185,7 @@ export default function App() {
         </div>
       </section>
 
-      <footer className="experience-footer">
+      <footer className="experience-footer" inert={opening}>
         <button className="direction-control primary-action" type="button"
           aria-label={welcome ? 'Continuar a la introducción' : 'Volver al inicio'}
           onClick={() => go(welcome ? 'intro' : 'welcome')}>
@@ -185,6 +196,7 @@ export default function App() {
           <button type="button" className="scene-dot" aria-label="Introducción" aria-current={!welcome ? 'step' : undefined} onClick={() => go('intro')}><span /></button>
         </nav>
       </footer>
+      {opening && <OpeningCurtain visible={visible} onComplete={finishOpening} />}
     </main>
   )
 }

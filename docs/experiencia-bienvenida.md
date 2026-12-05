@@ -3,6 +3,7 @@
 Primera composición de la campaña, inspirada en la narrativa visual de experiencias tipo Wrapped, sin replicar marcas ni gráficos de Spotify. Dos escenas: bienvenida con la familia original de Don Cívico y prólogo del artículo 1. No incluye todavía el recorrido completo por los derechos.
 
 ## Diseño y movimiento
+- Apertura de 1,78 s en cada carga de la aplicación: contornos trazados, disco expansivo y fecha cinética; dos hojas de telón con borde ondulado salen hacia arriba en sucesión. El contenido principal permanece montado pero oculto, sin iniciar sus animaciones, hasta que termina la segunda hoja. No se repite al regresar entre escenas. Se puede omitir pulsando el telón o Escape; se omite automáticamente con movimiento reducido. Un respaldo de 2,3 s evita bloqueos si no se recibe el evento de fin de animación.
 - La bienvenida saluda explícitamente: «Te damos la bienvenida al Día de los Derechos Humanos». Se conserva «Diferentes historias. Los mismos derechos.» como lema secundario.
 - Cuatro luces orgánicas ambientales se desplazan y deforman mediante transformaciones CSS, con gradientes radiales superpuestos que alternan su opacidad en ondas de color. La paleta se adapta a cada escena y un velo protege la legibilidad. No se añaden dependencias, filtros pesados ni bucles JavaScript. Respeta pausa, pestaña oculta y movimiento reducido.
 - Una escena ocupa el viewport dinámico (100dvh); control de movimiento discreto, contenido y navegación pertenecen a la misma cuadrícula. En móviles se dispone verticalmente, en escritorio se usan dos columnas.
