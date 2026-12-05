@@ -16,7 +16,6 @@ export function RightsScene({ heading, index, onIndex, activeMotion }: Props) {
   const track = useRef<HTMLDivElement>(null)
   const current = useRef(index)
   const initialIndex = useRef(index)
-  const intended = useRef(index)
   const wheel = useRef({ sum:0, last:0, lock:0 })
   const limit = rights.length - 1
 
@@ -29,7 +28,6 @@ export function RightsScene({ heading, index, onIndex, activeMotion }: Props) {
   }
   function go(i: number) {
     const next = Math.max(0, Math.min(limit, i))
-    intended.current = next
     track.current?.scrollTo({ left:offset(next), behavior:activeMotion ? 'smooth' : 'instant' })
   }
   function sync() {
@@ -45,7 +43,6 @@ export function RightsScene({ heading, index, onIndex, activeMotion }: Props) {
       current.current=nearest
       onIndex(nearest)
     }
-    if (distance < 2) intended.current=nearest
   }
 
   // Restaurar la posición al volver a la escena, incluso si cambia el tamaño.
@@ -78,7 +75,6 @@ export function RightsScene({ heading, index, onIndex, activeMotion }: Props) {
       const next=Math.max(0,Math.min(limit,current.current+(w.sum>0?1:-1)))
       w.sum=0
       w.lock=now+600
-      intended.current=next
       el.scrollTo({left:offset(next),behavior:activeMotion?'smooth':'instant'})
     }
     el.addEventListener('wheel',onWheel,{passive:false})

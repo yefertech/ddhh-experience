@@ -2,7 +2,7 @@
 .scene.rights-section { display:block; min-height:0; min-width:0; }
 .rights-experience { height:100%; min-height:0; min-width:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:clamp(4px,1dvh,12px); }
 .headline.rights-headline { font-size:clamp(23px,min(5vw,5.8dvh),64px); text-align:center; letter-spacing:-.06em; }
-.rights-track { --peek:clamp(9px,2.4vw,34px); position:relative; display:flex; gap:clamp(10px,2vw,28px); padding-inline:var(--peek); min-height:0; min-width:0; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; touch-action:pan-x pinch-zoom; }
+.rights-track { --peek:clamp(18px,3.2vw,48px); position:relative; display:flex; gap:clamp(8px,1.4vw,22px); padding-inline:var(--peek); min-height:0; min-width:0; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; touch-action:pan-x pinch-zoom; }
 .rights-track::-webkit-scrollbar { display:none; }
 .rights-track:focus-visible { outline:2px solid currentColor; outline-offset:-2px; border-radius:12px; }
 .right-world { flex:0 0 100%; min-width:0; min-height:0; scroll-snap-align:center; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(10px,3vw,50px); color:var(--world-ink); }
@@ -84,6 +84,7 @@
 }
 @media (max-width:760px) and (orientation:portrait) and (max-height:650px) {
   .rights-experience { gap:2px; }
+  .rights-track { --peek:14px; gap:8px; }
   .right-world-copy { gap:4px; }
   .rights-title-main { font-size:clamp(22px,min(8.5vw,4.9dvh),36px); }
   .right-world[data-motif="belief"] .rights-title-main { font-size:clamp(21px,min(7.6vw,4.6dvh),32px); }
