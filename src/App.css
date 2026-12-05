@@ -162,3 +162,6 @@
 .experience[data-opening="true"] .scene *,
 .experience[data-opening="true"] .scene *::before,
 .experience[data-opening="true"] .scene *::after { animation: none !important; }
+
+/* El progreso global conserva áreas de toque sin desbordar en móvil. */
+@media (max-width:360px) { .scene-nav { gap:2px; } .scene-dot { min-width:40px; } }

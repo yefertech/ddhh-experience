@@ -12,4 +12,4 @@ Los cuatro textos se acompañan con pequeñas viñetas SVG originales: casa, lib
 - 3,55–5,35 s: plaza central y símbolo de cuidado colectivo; mensaje final.
 - Movimiento ambiental: nubes, gradientes suaves y pulso del corazón. Sin vídeos, sin librerías nuevas ni bucles de JavaScript.
 
-El texto visible complementa el SVG decorativo y es accesible sin animación. La composición utiliza las mismas dimensiones adaptativas, navegación y controles de movimiento. En la cuarta escena la flecha vuelve a Universalidad hasta incorporar la quinta.
+El texto visible complementa el SVG decorativo y es accesible sin animación. La composición utiliza las mismas dimensiones adaptativas, navegación y controles de movimiento. La flecha continúa hacia la exploración horizontal de derechos.

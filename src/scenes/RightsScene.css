@@ -1,0 +1,107 @@
+.experience[data-scene="rights"] { color-scheme:light; }
+.scene.rights-section { display:block; min-height:0; min-width:0; }
+.rights-experience { height:100%; min-height:0; min-width:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:clamp(4px,1dvh,12px); }
+.headline.rights-headline { font-size:clamp(23px,min(5vw,5.8dvh),64px); text-align:center; letter-spacing:-.06em; }
+.rights-track { --peek:clamp(9px,2.4vw,34px); position:relative; display:flex; gap:clamp(10px,2vw,28px); padding-inline:var(--peek); min-height:0; min-width:0; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; touch-action:pan-x pinch-zoom; }
+.rights-track::-webkit-scrollbar { display:none; }
+.rights-track:focus-visible { outline:2px solid currentColor; outline-offset:-2px; border-radius:12px; }
+.right-world { flex:0 0 100%; min-width:0; min-height:0; scroll-snap-align:center; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(10px,3vw,50px); color:var(--world-ink); }
+.right-world:not([data-active="true"]) { opacity:.68; }
+.right-world-art { position:relative; align-self:stretch; min-height:0; min-width:0; container-type:size; pointer-events:none; }
+.rights-vector { position:absolute; top:50%; left:50%; width:min(100cqw,114.286cqh); height:auto; aspect-ratio:480 / 420; transform:translate(-50%,-50%); overflow:visible; }
+.rights-character { position:absolute; top:50%; left:50%; width:min(77cqw,92cqh); height:min(77cqw,92cqh); transform:translate(-50%,-50%); display:grid; place-items:center; }
+.rights-character .don-civico { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 8px 5px #183b3029); }
+.right-world-copy { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:clamp(8px,2dvh,22px); }
+.rights-title { margin:0; display:flex; flex-direction:column; font-family:var(--font-display); font-weight:700; line-height:.99; letter-spacing:-.065em; overflow-wrap:normal; }
+.rights-title-prefix { font-size:clamp(14px,2vw,25px); line-height:1.3; font-weight:500; letter-spacing:-.035em; }
+.rights-title-main { font-size:clamp(26px,min(5.6vw,9dvh),96px); padding-bottom:.09em; }
+.right-world[data-motif="belief"] .rights-title-main { font-size:clamp(25px,min(4.8vw,7.9dvh),78px); }
+.rights-message { font-family:var(--font-display); font-size:clamp(15px,2.15vw,28px); font-weight:700; letter-spacing:-.03em; line-height:1.14; margin:0; }
+.scene-description.rights-description { color:var(--world-ink); max-width:43ch; font-size:clamp(13px,1.35vw,19px); line-height:1.45; }
+.rights-controls { display:flex; align-items:center; justify-content:center; gap:clamp(8px,2vw,20px); }
+.rights-arrow { width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center; color:inherit; background:transparent; border:0; border-radius:50%; padding:0; }
+.rights-arrow:not(:disabled):hover { background:color-mix(in srgb,currentColor 9%,transparent); }
+.rights-arrow:disabled { opacity:.22; }
+.rights-guide { display:grid; justify-items:center; gap:5px; width:min(48%,260px); }
+.rights-progress { display:flex; gap:3px; width:100%; }
+.rights-progress span { flex:1; min-width:0; height:3px; border-radius:3px; background:currentColor; opacity:.18; transition:opacity .3s,flex .3s; }
+.rights-progress span[data-passed="true"] { opacity:.55; }
+.rights-progress span[data-current="true"] { flex:2; opacity:1; }
+.rights-hint { font-size:clamp(10px,1.1vw,13px); font-weight:650; text-align:center; line-height:1.2; }
+.rights-live { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.rights-disc { transform-origin:240px 209px; }
+.rights-wave { transform-origin:240px 410px; }
+.rights-symbol,.rights-star { transform-origin:0 0; }
+.rights-particle { transform-box:fill-box; transform-origin:center; }
+[data-motion="on"] .right-world[data-active="true"] .rights-disc { animation:right-disc-in .8s var(--ease) var(--right-delay) both; }
+[data-motion="on"] .right-world[data-active="true"] .rights-wave { animation:right-wave-in .95s var(--ease) var(--right-delay) both; }
+[data-motion="on"] .right-world[data-active="true"] .rights-trace { stroke-dasharray:1; animation:right-trace 1s var(--ease) var(--right-delay) both; }
+[data-motion="on"] .right-world[data-active="true"] .rights-symbol { animation:right-symbol-in .65s var(--ease) var(--right-delay) both; }
+[data-motion="on"] .right-world[data-active="true"] .rights-star { animation:right-star-in .6s var(--ease) var(--right-delay) both; }
+[data-motion="on"] .right-world[data-active="true"] .rights-particle { animation:right-star-in .65s var(--ease) var(--right-delay) both; }
+[data-motion="on"] .right-world[data-active="true"] .rights-character .don-civico { animation:right-character-in .95s var(--ease) .19s both; }
+[data-motion="on"] .right-world[data-active="true"] .rights-title { animation:right-copy-in .65s var(--ease) .28s both; }
+[data-motion="on"] .right-world[data-active="true"] .rights-message { animation:right-copy-in .65s var(--ease) .68s both; }
+[data-motion="on"] .right-world[data-active="true"] .rights-description { animation:right-copy-in .65s var(--ease) .98s both; }
+/* Cada derecho tiene una firma de movimiento; las animaciones son acotadas
+   y no alteran la geometría del carril ni la posición de scroll. */
+[data-motion="on"] [data-active="true"][data-motif="play"] .rights-symbol-path { animation:right-trace .8s var(--ease) var(--right-delay) both, right-play 3.2s ease-in-out 2s infinite; transform-box:fill-box; transform-origin:center; }
+[data-motion="on"] [data-active="true"][data-motif="home"] .rights-symbol-secondary { animation:right-symbol-in .65s var(--ease) .98s both,right-heart 3.4s ease-in-out 2s infinite; }
+[data-motion="on"] [data-active="true"][data-motif="years"] .rights-symbol { animation:right-symbol-in .65s var(--ease) var(--right-delay) both,right-sway 5s ease-in-out 2s infinite; }
+[data-motion="on"] [data-active="true"][data-motif="vote"] .rights-symbol-secondary { animation:right-vote .8s var(--ease) .98s both; }
+[data-motion="on"] [data-active="true"][data-motif="culture"] .rights-star { animation:right-star-in .6s var(--ease) var(--right-delay) both,right-spin 9s linear 2s infinite; }
+[data-motion="on"] [data-active="true"][data-motif="voice"] .rights-symbol-secondary { animation:right-symbol-in .65s var(--ease) .98s both,right-echo 3s ease-in-out 2s infinite; }
+[data-motion="on"] [data-active="true"][data-motif="peace"] .rights-character .don-civico { animation:right-character-in .95s var(--ease) .19s both,right-float 5s ease-in-out 1.3s infinite; }
+[data-motion="on"] [data-active="true"][data-motif="belief"] .rights-symbol { animation:right-symbol-in .65s var(--ease) var(--right-delay) both,right-spin 19s linear 2s infinite; }
+[data-motion="on"] [data-active="true"][data-motif="life"] .rights-symbol { animation:right-symbol-in .65s var(--ease) var(--right-delay) both,right-heart 2.7s ease-in-out 2s infinite; }
+[data-motion="on"] [data-active="true"][data-motif="shield"] .rights-symbol-secondary { animation:right-symbol-in .65s var(--ease) .98s both,right-echo 4s ease-in-out 2s infinite; }
+[data-motion="on"] [data-active="true"][data-motif="learn"] .rights-symbol { animation:right-open .8s var(--ease) var(--right-delay) both; }
+@keyframes right-disc-in { from { transform:scale(.12) rotate(-28deg); } to { transform:scale(1) rotate(0); } }
+@keyframes right-wave-in { from { transform:translateY(120px) scaleY(.4); } to { transform:translateY(0) scaleY(1); } }
+@keyframes right-trace { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes right-symbol-in { from { transform:scale(.02) rotate(-35deg); } 75% { transform:scale(1.06) rotate(3deg); } to { transform:scale(1) rotate(0); } }
+@keyframes right-star-in { from { transform:scale(0) rotate(-90deg); } to { transform:scale(1) rotate(0); } }
+@keyframes right-character-in { from { clip-path:inset(100% 0 0); transform:translateY(22px) scale(.86) rotate(-3deg); } to { clip-path:inset(0); transform:translateY(0) scale(1) rotate(0); } }
+@keyframes right-copy-in { from { clip-path:inset(0 100% 0 0); transform:translateX(-12px); } to { clip-path:inset(0); transform:translateX(0); } }
+@keyframes right-play { 0%,100% { transform:rotate(0); } 50% { transform:rotate(16deg); } }
+@keyframes right-heart { 0%,100% { transform:scale(1); } 35% { transform:scale(1.09); } 50% { transform:scale(1.02); } 65% { transform:scale(1.06); } }
+@keyframes right-sway { 0%,100% { transform:rotate(-4deg); } 50% { transform:rotate(4deg); } }
+@keyframes right-vote { from { transform:translateY(-24px) scale(.6); opacity:0; } to { transform:translateY(0) scale(1); opacity:1; } }
+@keyframes right-spin { to { transform:rotate(360deg); } }
+@keyframes right-echo { 0%,100% { transform:scale(1); } 45% { transform:scale(1.12); } }
+@keyframes right-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+@keyframes right-open { from { transform:scaleX(.02) rotate(-12deg); } to { transform:scaleX(1) rotate(0); } }
+@media (max-width:760px) and (orientation:portrait) {
+  .rights-experience { gap:4px; }
+  .headline.rights-headline { font-size:clamp(22px,min(8.4vw,4.4dvh),41px); }
+  .right-world { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:4px; }
+  .right-world-copy { align-items:center; text-align:center; gap:clamp(5px,1dvh,10px); }
+  .rights-title-prefix { font-size:clamp(13px,3.7vw,18px); }
+  .rights-title-main { font-size:clamp(25px,min(9.1vw,5.7dvh),54px); }
+  .right-world[data-motif="belief"] .rights-title-main { font-size:clamp(23px,min(8.3vw,5.1dvh),44px); }
+  .rights-message { font-size:clamp(14px,4.4vw,20px); }
+  .scene-description.rights-description { font-size:clamp(12px,3.35vw,15px); line-height:1.36; max-width:37ch; }
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:650px) {
+  .rights-experience { gap:2px; }
+  .right-world-copy { gap:4px; }
+  .rights-title-main { font-size:clamp(22px,min(8.5vw,4.9dvh),36px); }
+  .right-world[data-motif="belief"] .rights-title-main { font-size:clamp(21px,min(7.6vw,4.6dvh),32px); }
+  .rights-message { font-size:14px; }
+  .scene-description.rights-description { font-size:12px; line-height:1.3; }
+}
+@media (orientation:landscape) and (max-height:570px) {
+  .rights-experience { gap:2px; }
+  .headline.rights-headline { font-size:clamp(20px,6dvh,34px); }
+  .rights-title-main { font-size:clamp(22px,8.2dvh,46px); }
+  .right-world[data-motif="belief"] .rights-title-main { font-size:clamp(20px,7.4dvh,41px); }
+  .rights-title-prefix,.rights-message { font-size:14px; }
+  .scene-description.rights-description { font-size:12px; line-height:1.3; }
+  .right-world-copy { gap:5px; }
+}
+@media (max-width:280px), (orientation:portrait) and (max-height:440px), (orientation:landscape) and (max-height:300px) {
+  .rights-experience { height:auto; }
+  .rights-track { min-height:350px; }
+  .right-world { grid-template-columns:minmax(0,1fr); grid-template-rows:155px auto; }
+  .right-world-copy { align-items:center; text-align:center; }
+}

@@ -6,6 +6,7 @@ import { WelcomeArtwork } from './artwork/ExperienceArtwork'
 import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
 import { UniversalityArtwork, UniversalityCopy } from './scenes/UniversalityScene'
 import { EverydayArtwork, EverydayCopy } from './scenes/EverydayScene'
+import { RightsScene, rightsPalette } from './scenes/RightsScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
 import './App.css'
@@ -16,6 +17,7 @@ const SCENES = [
   { id: 'intro', label: 'Historia', nextLabel: 'Continuar a la historia' },
   { id: 'universality', label: 'Universalidad', nextLabel: 'Continuar a la universalidad' },
   { id: 'everyday', label: 'Cotidianidad', nextLabel: 'Continuar a la cotidianidad' },
+  { id: 'rights', label: 'Derechos', nextLabel: 'Conocer los derechos' },
 ] as const
 type Scene = typeof SCENES[number]['id']
 
@@ -44,6 +46,7 @@ function useMotionPreference() {
 
 export default function App() {
   const [scene, setScene] = useState<Scene>('welcome')
+  const [rightIndex, setRightIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [opening, setOpening] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const finishOpening = useCallback(() => setOpening(false), [])
@@ -77,7 +80,8 @@ export default function App() {
         if (event.key === 'Escape') { event.preventDefault(); finishOpening() }
         return
       }
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return
+      if (scene === 'rights' && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
       if (event.target instanceof HTMLElement && event.target.closest('button, a, input, textarea, select, [contenteditable]')) return
       const step = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(event.key) ? 1
         : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key) ? -1 : 0
@@ -96,6 +100,7 @@ export default function App() {
     if (!element) return
     const onWheel = (event: WheelEvent) => {
       if (opening) return
+      if (scene === 'rights' && event.target instanceof Element && event.target.closest('.rights-track')) return
       if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
       if (document.documentElement.scrollHeight > window.innerHeight + 2) return
       event.preventDefault()
@@ -157,10 +162,11 @@ export default function App() {
   const next = adjacent(scene, 1)
   const previous = adjacent(scene, -1)
   const nextLabel = SCENES.find(item => item.id === next)?.nextLabel
-  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : 'Volver a la universalidad'
+  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : previous === 'universality' ? 'Volver a la universalidad' : 'Volver a la cotidianidad'
   return (
     <main ref={stage} className="experience" data-scene={scene} data-direction={direction}
       data-motion={activeMotion ? 'on' : 'off'} data-visible={visible} data-opening={opening}
+      style={scene === 'rights' ? rightsPalette(rightIndex) : undefined}
       onPointerMove={pointerMove} onPointerLeave={resetPointer}
       onPointerDown={pointerDown} onPointerUp={pointerUp}
       onPointerCancel={() => { touchStart.current = null }}>
@@ -177,7 +183,8 @@ export default function App() {
         </div>
       </header>
 
-      <section key={scene} className="scene" aria-labelledby="scene-heading" inert={opening}>
+      <section key={scene} className={scene === 'rights' ? 'scene rights-section' : 'scene'} aria-labelledby="scene-heading" inert={opening}>
+        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : <>
         {welcome ? <div className="scene-copy">
             <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline welcome-headline">
               <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Te damos la</span></span>
@@ -192,6 +199,7 @@ export default function App() {
         <div className="scene-art" aria-hidden="true">
           {welcome ? <><WelcomeArtwork /><div className="mascot-frame"><DonCivico id="bienvenida" priority decorative /></div></> : scene === 'intro' ? <HistoryArtwork /> : scene === 'universality' ? <UniversalityArtwork /> : <EverydayArtwork />}
         </div>
+        </>}
       </section>
 
       <footer className="experience-footer" inert={opening}>

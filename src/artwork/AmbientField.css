@@ -89,3 +89,5 @@
   --d: #94c6ac;
   --veil: #c9dfea;
 }
+
+[data-scene="rights"] .ambient-field { --a:var(--right-light); --b:var(--right-color); --c:var(--right-gold); --d:var(--right-cool); --veil:var(--surface); }
