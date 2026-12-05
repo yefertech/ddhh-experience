@@ -126,7 +126,7 @@ export function HistoryArtwork() {
         <path className="history-fold" style={timing(1850)} d="M350 70V116H396Z" fill="#d3ac62" stroke="#214d40" strokeWidth="2" strokeLinejoin="round"/>
         <g clipPath="url(#history-paper-clip)">
           <path className="history-draw" pathLength="1" style={timing(1890)} d="M190 131H370M190 208H370" stroke="#214d40" strokeWidth="1.5" opacity=".5"/>
-          <text className="history-doc-title" style={timing(1850)} x="190" y="108" fontSize="12" fontWeight="800" letterSpacing="1.4" fill="#214d40">DECLARACIÓN UNIVERSAL</text>
+          <text className="history-doc-title" style={timing(1850)} x="190" y="99" fontSize="13" fontWeight="800" letterSpacing="1.2" fill="#214d40"><tspan x="190">DECLARACIÓN</tspan><tspan x="190" dy="17">UNIVERSAL</tspan></text>
           <g className="history-article-total" style={timing(2100)}>
             <text x="190" y="192" fontSize="76" fontWeight="800" letterSpacing="-6" fill="#214d40">30</text>
             <text x="282" y="185" fontSize="20" fontWeight="700" fill="#74432f">artículos</text>
