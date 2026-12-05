@@ -11,4 +11,4 @@ Cinco retratos vectoriales originales, de igual tamaño, representan distintos r
 - 2,09–3,9 s: conexiones del círculo, trazos al centro y formación del signo igual.
 - 2,9–4,65 s: cita, atribución y mensaje final; pulso ambiental discreto.
 
-El estado estático contiene toda la información. Respeta el control de movimiento, la pestaña oculta y la preferencia del dispositivo. La escena no avanza automáticamente. La navegación utiliza el catálogo ordenado de capítulos, sin contadores visibles; la última flecha regresa a Historia hasta desarrollar Cotidianidad.
+El estado estático contiene toda la información. Respeta el control de movimiento, la pestaña oculta y la preferencia del dispositivo. La escena no avanza automáticamente. La navegación utiliza el catálogo ordenado de capítulos, sin contadores visibles; la flecha continúa hacia Cotidianidad.

@@ -1,6 +1,6 @@
 # Bienvenida · DDHH Gachetá
 
-Primera composición de la campaña, inspirada en la narrativa visual de experiencias tipo Wrapped, sin replicar marcas ni gráficos de Spotify. Tres escenas: bienvenida con la familia original de Don Cívico, historia de la Declaración Universal y universalidad a partir del artículo 1. No incluye todavía el recorrido completo por los derechos.
+Primera composición de la campaña, inspirada en la narrativa visual de experiencias tipo Wrapped, sin replicar marcas ni gráficos de Spotify. Cuatro escenas: bienvenida con la familia original de Don Cívico, historia de la Declaración Universal, universalidad a partir del artículo 1 y cotidianidad. No incluye todavía el recorrido completo por los derechos.
 
 ## Diseño y movimiento
 - La fecha se integra en la apertura y el arte de bienvenida, sin etiquetas o badges repetidos sobre el título. Las fechas históricas se tratarán como parte de la narrativa visual, no como rótulos de interfaz.
