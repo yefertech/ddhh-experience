@@ -3,6 +3,8 @@
 Primera composición de la campaña, inspirada en la narrativa visual de experiencias tipo Wrapped, sin replicar marcas ni gráficos de Spotify. Dos escenas: bienvenida con la familia original de Don Cívico y prólogo del artículo 1. No incluye todavía el recorrido completo por los derechos.
 
 ## Diseño y movimiento
+- La bienvenida saluda explícitamente: «Te damos la bienvenida al Día de los Derechos Humanos». Se conserva «Diferentes historias. Los mismos derechos.» como lema secundario.
+- Cuatro luces orgánicas ambientales se desplazan y deforman mediante transformaciones CSS, con gradientes radiales superpuestos que alternan su opacidad en ondas de color. La paleta se adapta a cada escena y un velo protege la legibilidad. No se añaden dependencias, filtros pesados ni bucles JavaScript. Respeta pausa, pestaña oculta y movimiento reducido.
 - Una escena ocupa el viewport dinámico (100dvh); control de movimiento discreto, contenido y navegación pertenecen a la misma cuadrícula. En móviles se dispone verticalmente, en escritorio se usan dos columnas.
 - La entrada está coreografiada con máscaras de palabras, contornos SVG dibujados progresivamente, aparición del disco, entrada del personaje y señales orbitales. El arte está separado del texto. La animación ambiental se detiene en pestañas ocultas, y puede desactivarse.
 - Los contornos son abstractos, no un mapa geográfico oficial. El icono de corazón es un recurso de campaña provisional, no un escudo municipal.

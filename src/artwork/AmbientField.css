@@ -1,0 +1,75 @@
+/* Campo de luz orgánico: desplazamiento y color en ciclos independientes. */
+.ambient-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -2;
+  isolation: isolate;
+  --a: #518c65;
+  --b: #236d72;
+  --c: #aa9950;
+  --d: #397e70;
+  --veil: #102f28;
+}
+[data-scene="intro"] .ambient-field {
+  --a: #f9e7aa;
+  --b: #d7a858;
+  --c: #dfa16c;
+  --d: #b4bd79;
+  --veil: #e9c967;
+}
+.ambient-blob {
+  position: absolute;
+  width: clamp(280px, 76vmax, 1100px);
+  aspect-ratio: 1.15;
+  opacity: .33;
+  transform-origin: center;
+  background: radial-gradient(ellipse at 48% 47%, var(--blob-a) 0%, transparent 70%);
+  border-radius: 47% 53% 66% 34% / 48% 63% 37% 52%;
+}
+.ambient-color {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 53% 48%, var(--blob-b) 0%, transparent 70%);
+  opacity: .18;
+}
+.ambient-blob--one { top: -38%; left: -40%; --blob-a: var(--a); --blob-b: var(--c); --duration: 26s; --phase: -5s; --dx: 24vw; --dy: 22vh; --turn: 26deg; }
+.ambient-blob--two { top: -18%; right: -43%; --blob-a: var(--b); --blob-b: var(--a); --duration: 32s; --phase: -19s; --dx: -22vw; --dy: 25vh; --turn: -32deg; }
+.ambient-blob--three { bottom: -38%; left: -34%; --blob-a: var(--d); --blob-b: var(--b); --duration: 36s; --phase: -11s; --dx: 24vw; --dy: -24vh; --turn: 35deg; }
+.ambient-blob--four { bottom: -36%; right: -43%; --blob-a: var(--c); --blob-b: var(--d); --duration: 30s; --phase: -23s; --dx: -18vw; --dy: -22vh; --turn: -25deg; opacity: .25; }
+.ambient-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--veil) 0%, transparent 70%);
+  opacity: .42;
+}
+[data-motion="on"] .ambient-blob {
+  animation: ambient-drift var(--duration) ease-in-out var(--phase) infinite;
+  will-change: transform;
+}
+[data-motion="on"] .ambient-color {
+  animation: ambient-chroma 24s ease-in-out var(--phase) infinite;
+  will-change: opacity;
+}
+@keyframes ambient-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0) scale(1); }
+  35% { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--turn)) scale(1.13, .89); }
+  70% { transform: translate3d(calc(var(--dx) * -.28), calc(var(--dy) * .55), 0) rotate(calc(var(--turn) * -.55)) scale(.94, 1.09); }
+}
+@keyframes ambient-chroma {
+  0%, 100% { opacity: .12; }
+  50% { opacity: .85; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .ambient-blob { width: clamp(280px, 104vw, 760px); }
+  .ambient-blob--one { top: -9%; left: -49%; }
+  .ambient-blob--two { top: 13%; right: -57%; }
+  .ambient-blob--three { bottom: -8%; left: -50%; }
+  .ambient-blob--four { bottom: 8%; right: -60%; }
+  .ambient-veil { background: linear-gradient(180deg, transparent 15%, var(--veil) 85%); opacity: .38; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-blob, .ambient-color { animation: none !important; will-change: auto; }
+}

@@ -134,3 +134,25 @@
 [data-motion="on"][data-scene="welcome"] .scene { animation-name: scene-back; }
 @keyframes scene-next { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes scene-back { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+
+/* La bienvenida mantiene el ritmo y la composición aprobados. */
+.welcome-headline { font-size: clamp(26px, min(6.25vw, 8.9dvh), 108px); }
+.welcome-message { margin: 0; font-family: var(--font-display); font-weight: 650; font-size: clamp(13px, 1.55vw, 21px); line-height: 1.24; color: var(--ink); letter-spacing: -.025em; }
+[data-scene="welcome"] .scene-copy { gap: clamp(6px, 1.25dvh, 14px); }
+@media (max-width: 760px) and (orientation: portrait) {
+  .welcome-headline { font-size: clamp(24px, min(10.1vw, 5.55dvh), 64px); }
+  .welcome-message { font-size: clamp(12px, 3.65vw, 17px); }
+  [data-scene="welcome"] .scene-copy { gap: clamp(5px, .95dvh, 9px); }
+}
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 650px) {
+  .welcome-headline { font-size: clamp(22px, min(9.7vw, 5.25dvh), 39px); }
+  .welcome-message { font-size: 12px; }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  .welcome-headline { font-size: clamp(20px, min(5.7vw, 7.5dvh), 48px); }
+  .welcome-message { font-size: 11px; }
+  [data-scene="welcome"] .scene-copy { gap: 4px; }
+}
+@media (max-width: 280px), (orientation: portrait) and (max-height: 440px), (orientation: landscape) and (max-height: 300px) {
+  .welcome-headline { font-size: clamp(22px, 8.5vw, 34px); }
+}
