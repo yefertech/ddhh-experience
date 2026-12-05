@@ -9,11 +9,14 @@
 .headline.everyday-headline { font-size:clamp(25px,min(5.45vw,8.8dvh),98px); letter-spacing:-.073em; }
 .scene-description.everyday-lead { font-weight:700; color:var(--ink); }
 .everyday-moments { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,1.5dvh,16px) clamp(10px,2vw,24px); max-width:100%; width:min(100%,440px); }
-.everyday-moment { display:flex; align-items:flex-start; gap:8px; min-width:0; text-align:left; }
-.everyday-moment-mark { width:4px; min-height:30px; align-self:stretch; border-radius:5px; background:var(--moment-color); flex-shrink:0; transform-origin:center bottom; }
-.everyday-moment strong,.everyday-moment span:not(.everyday-moment-mark) { display:block; line-height:1.28; }
-.everyday-moment strong { color:var(--ink); font-size:clamp(12px,1.12vw,16px); font-weight:850; }
-.everyday-moment span:not(.everyday-moment-mark) { color:var(--muted); font-size:clamp(11px,.96vw,14px); margin-top:2px; }
+.everyday-moment { display:flex; align-items:center; gap:clamp(5px,.9vw,11px); min-width:0; text-align:left; }
+.everyday-vignette { width:clamp(34px,3.5vw,54px); height:auto; flex:0 0 auto; overflow:visible; }
+.everyday-moment-copy { min-width:0; }
+.everyday-moment-copy strong,.everyday-moment-copy span { display:block; line-height:1.28; }
+.everyday-moment-copy strong { color:var(--ink); font-family:var(--font-display); font-size:clamp(12px,1.25vw,18px); font-weight:700; letter-spacing:-.025em; }
+.everyday-moment-copy span { color:var(--muted); font-size:clamp(11px,1vw,14px); margin-top:2px; }
+.vignette-ground,.vignette-build { transform-box:fill-box; transform-origin:center bottom; }
+.vignette-detail { transform-box:fill-box; transform-origin:center; }
 .scene-description.everyday-ending { max-width:40ch; }
 .day-landscape { transform-origin:300px 270px; }
 .day-sun { transform-origin:412px 86px; }
@@ -36,8 +39,15 @@
 [data-motion="on"] .day-plaza { animation:day-plaza .85s var(--ease) var(--day-delay) both; }
 [data-motion="on"] .day-spark { animation:day-spark .7s var(--ease) var(--day-delay) both; }
 [data-motion="on"] .day-heart-ring { animation:day-pulse 3.8s ease-out var(--day-delay) infinite both; }
-[data-motion="on"] .everyday-lead,[data-motion="on"] .everyday-moment,[data-motion="on"] .everyday-ending { animation:day-copy .7s var(--ease) var(--day-delay) both; }
-[data-motion="on"] .everyday-moment-mark { animation:day-grow .5s var(--ease) var(--day-delay) both; }
+[data-motion="on"] .everyday-lead,[data-motion="on"] .everyday-ending { animation:day-copy .7s var(--ease) var(--day-delay) both; }
+[data-motion="on"] .vignette-ground { animation:day-patch .32s var(--ease) var(--day-delay) both; }
+[data-motion="on"] .vignette-build { animation:vignette-assemble .5s var(--ease) calc(var(--day-delay) + 70ms) both; }
+[data-motion="on"] .vignette-detail { animation:vignette-detail .36s var(--ease) calc(var(--day-delay) + 260ms) both; }
+[data-motion="on"] .vignette-ink { stroke-dasharray:1; animation:day-draw .45s var(--ease) calc(var(--day-delay) + 290ms) both; }
+[data-motion="on"] .everyday-moment-copy { animation:vignette-copy .5s var(--ease) calc(var(--day-delay) + 150ms) both; }
+@keyframes vignette-assemble { 0% { transform:scale(.72,.02); opacity:0; } 72% { transform:scale(1.04,1.03); opacity:1; } 100% { transform:scale(1); opacity:1; } }
+@keyframes vignette-detail { from { transform:scale(.72) translateY(3px); opacity:0; } to { transform:scale(1) translateY(0); opacity:1; } }
+@keyframes vignette-copy { from { clip-path:inset(0 100% 0 0); transform:translateX(-4px); } to { clip-path:inset(0); transform:translateX(0); } }
 @keyframes day-landscape-in { from { transform:scale(.08) rotate(-12deg); } to { transform:scale(1) rotate(0); } }
 @keyframes day-sun-in { from { transform:translateY(44px) scale(.15); } to { transform:translateY(0) scale(1); } }
 @keyframes day-rise { from { transform:scaleY(.03); } to { transform:scaleY(1); } }
@@ -59,24 +69,26 @@
   .scene-copy.everyday-copy { gap:clamp(6px,1.1dvh,11px); }
   .everyday-moments { width:min(100%,330px); gap:7px 10px; }
   .everyday-moment { gap:6px; }
-  .everyday-moment strong { font-size:12px; }
-  .everyday-moment span:not(.everyday-moment-mark) { font-size:11px; }
-  .everyday-moment-mark { min-height:27px; width:3px; }
+  .everyday-moment-copy strong { font-size:12px; }
+  .everyday-moment-copy span { font-size:11px; }
+  .everyday-vignette { width:34px; }
 }
 @media (max-width:760px) and (orientation:portrait) and (max-height:650px) {
   .headline.everyday-headline { font-size:clamp(22px,min(9.5vw,5.1dvh),40px); }
   .scene-copy.everyday-copy { gap:5px; }
   .everyday-moments { gap:5px 8px; }
-  .everyday-moment strong { font-size:11px; }
-  .everyday-moment span:not(.everyday-moment-mark) { font-size:10px; }
+  .everyday-vignette { width:30px; }
+  .everyday-moment { gap:5px; }
+  .everyday-moment-copy strong { font-size:11px; }
+  .everyday-moment-copy span { font-size:10px; }
 }
 @media (orientation:landscape) and (max-height:570px) {
   .headline.everyday-headline { font-size:clamp(20px,min(5vw,7.1dvh),45px); }
   .scene-copy.everyday-copy { gap:5px; }
   .everyday-moments { gap:4px 8px; }
-  .everyday-moment strong { font-size:11px; }
-  .everyday-moment span:not(.everyday-moment-mark) { font-size:10px; }
-  .everyday-moment-mark { min-height:24px; }
+  .everyday-moment-copy strong { font-size:11px; }
+  .everyday-moment-copy span { font-size:10px; }
+  .everyday-vignette { width:30px; }
 }
 @media (max-width:280px), (orientation:portrait) and (max-height:440px), (orientation:landscape) and (max-height:300px) {
   .headline.everyday-headline { font-size:clamp(20px,8vw,34px); }

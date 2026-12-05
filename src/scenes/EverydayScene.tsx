@@ -5,11 +5,78 @@ const at = (ms: number): CSSProperties => ({ '--day-delay': ms + 'ms' } as CSSPr
 const word = (ms: number): CSSProperties => ({ '--delay': ms + 'ms' } as CSSProperties)
 
 const moments = [
-  { id: 'home', label: 'En casa', detail: 'Una vida digna.', color: '#bd6b49', time: 1450 },
-  { id: 'school', label: 'En la escuela', detail: 'Aprender y crecer.', color: '#376a91', time: 2050 },
-  { id: 'work', label: 'En el trabajo', detail: 'Trato justo y digno.', color: '#8d6531', time: 2650 },
-  { id: 'community', label: 'En comunidad', detail: 'Participar y convivir.', color: '#386b55', time: 3250 },
+  { id: 'home', label: 'En casa', detail: 'Una vida digna.', time: 1450 },
+  { id: 'school', label: 'En la escuela', detail: 'Aprender y crecer.', time: 2050 },
+  { id: 'work', label: 'En el trabajo', detail: 'Trato justo y digno.', time: 2650 },
+  { id: 'community', label: 'En comunidad', detail: 'Participar y convivir.', time: 3250 },
 ] as const
+
+// Cuatro viñetas editoriales, dibujadas con la misma paleta del pueblo.
+// No son controles ni tarjetas: acompañan el texto y se construyen por capas.
+function MomentIllustration({ id }: { id: typeof moments[number]['id'] }) {
+  return (
+    <svg className="everyday-vignette" viewBox="0 0 54 48" fill="none" aria-hidden="true" focusable="false">
+      {id === 'home' && <>
+        <path className="vignette-ground" d="M4 40Q14 33 31 35Q46 35 51 40Q30 47 4 40Z" fill="#a9cbb0"/>
+        <g className="vignette-build">
+          <path d="M11 23H43V39H11Z" fill="#f8e6c9" stroke="#815d4e" strokeWidth="1.4"/>
+          <path d="M7 24L27 7L47 24Z" fill="#d98164" stroke="#815d4e" strokeWidth="1.5" strokeLinejoin="round"/>
+          <path d="M32 12V7H38V17" fill="#b9674f" stroke="#815d4e" strokeWidth="1.3"/>
+        </g>
+        <g className="vignette-detail">
+          <rect x="23" y="28" width="9" height="11" rx="3" fill="#527e69"/>
+          <rect x="14" y="27" width="6" height="7" rx="1" fill="#eac269"/>
+          <rect x="35" y="27" width="5" height="7" rx="1" fill="#eac269"/>
+          <path d="M27 21C16 15 24 11 27 15C30 11 38 15 27 21Z" fill="#f9e6b2"/>
+        </g>
+      </>}
+      {id === 'school' && <>
+        <path className="vignette-ground" d="M4 40Q17 35 35 36Q48 36 51 40Q28 46 4 40Z" fill="#a4c8ce"/>
+        <g className="vignette-build">
+          <path d="M6 13Q17 9 27 17Q37 9 48 13V35Q37 31 27 39Q17 31 6 35Z" fill="#4b7d9b" stroke="#365f77" strokeWidth="1.5" strokeLinejoin="round"/>
+          <path d="M9 10Q19 7 27 15Q35 7 45 10V30Q35 28 27 35Q19 28 9 30Z" fill="#fff1d3" stroke="#365f77" strokeWidth="1.3" strokeLinejoin="round"/>
+          <path d="M27 15V35" stroke="#365f77" strokeWidth="1.3"/>
+        </g>
+        <g className="vignette-detail">
+          <path className="vignette-ink" pathLength="1" d="M13 16Q18 15 23 19M13 21Q18 20 23 24M31 19Q36 15 41 16M31 24Q36 20 41 21" stroke="#6b91a2" strokeWidth="1.6" strokeLinecap="round"/>
+          <path d="M39 4L47 9L33 29L27 32L28 25Z" fill="#edbd61" stroke="#8b6b3b" strokeWidth="1.2" strokeLinejoin="round"/>
+          <path d="M39 4L47 9L49 6L41 1Z" fill="#d98470"/>
+        </g>
+      </>}
+      {id === 'work' && <>
+        <path className="vignette-ground" d="M3 40Q14 34 33 35Q47 35 51 40Q27 46 3 40Z" fill="#d6c59a"/>
+        <g className="vignette-build">
+          <path d="M9 18H45V39H9Z" fill="#f6e2ba" stroke="#8a6d4d" strokeWidth="1.4"/>
+          <path d="M10 10H44L50 22H4Z" fill="#f6cf78" stroke="#8a6d4d" strokeWidth="1.3" strokeLinejoin="round"/>
+          <path d="M10 10H17L15 22H4ZM24 10H31V22H24ZM38 10H44L50 22H39Z" fill="#c57c55"/>
+          <path d="M4 22Q10 29 16 22Q22 29 28 22Q34 29 40 22Q46 29 50 22" stroke="#b56e4d" strokeWidth="2.6" strokeLinecap="round"/>
+        </g>
+        <g className="vignette-detail">
+          <rect x="13" y="28" width="15" height="9" rx="1" fill="#65958c"/>
+          <path d="M20 28V37" stroke="#e4eed4" strokeWidth="1.3"/>
+          <rect x="33" y="27" width="8" height="12" rx="1" fill="#89694d"/>
+          <path d="M22 8V4H32V8" stroke="#8a6d4d" strokeWidth="1.6" strokeLinecap="round"/>
+        </g>
+      </>}
+      {id === 'community' && <>
+        <path className="vignette-ground" d="M3 40Q15 34 32 35Q48 35 51 40Q27 46 3 40Z" fill="#a9cbb0"/>
+        <g className="vignette-build">
+          <path d="M4 38V32Q4 24 13 24Q22 24 22 32V38Z" fill="#cf8a68"/>
+          <path d="M32 38V32Q32 24 41 24Q50 24 50 32V38Z" fill="#7897b0"/>
+          <circle cx="13" cy="17" r="7" fill="#a96f53"/>
+          <circle cx="41" cy="17" r="7" fill="#e8b78e"/>
+          <path d="M16 39V30Q16 20 27 20Q38 20 38 30V39Z" fill="#4e8b72" stroke="#3c6b59" strokeWidth="1.2"/>
+          <circle cx="27" cy="13" r="8" fill="#d99d77"/>
+        </g>
+        <g className="vignette-detail">
+          <path d="M27 32C15 25 23 20 27 25C31 20 39 25 27 32Z" fill="#f8e2a1"/>
+          <path d="M8 12Q13 6 18 12M35 12Q41 6 47 12M20 9Q27 2 34 9" stroke="#4d4240" strokeWidth="2.4" strokeLinecap="round"/>
+          <path className="vignette-ink" pathLength="1" d="M2 11L5 14M27 1V4M49 10L52 7" stroke="#487e6c" strokeWidth="1.7" strokeLinecap="round"/>
+        </g>
+      </>}
+    </svg>
+  )
+}
 
 export function EverydayCopy({ heading }: { heading: RefObject<HTMLHeadingElement | null> }) {
   return (
@@ -22,9 +89,9 @@ export function EverydayCopy({ heading }: { heading: RefObject<HTMLHeadingElemen
       </h1>
       <p className="scene-description everyday-lead" style={at(1250)}>Están presentes en lo que vivimos cada día.</p>
       <div className="everyday-moments" aria-label="Los derechos en nuestra vida cotidiana">
-        {moments.map(moment => <div key={moment.id} className="everyday-moment" data-everyday-moment={moment.id} style={{ ...at(moment.time + 450), '--moment-color': moment.color } as CSSProperties}>
-          <span className="everyday-moment-mark" aria-hidden="true"/>
-          <div><strong>{moment.label}</strong><span>{moment.detail}</span></div>
+        {moments.map(moment => <div key={moment.id} className="everyday-moment" data-everyday-moment={moment.id} style={at(moment.time + 450)}>
+          <MomentIllustration id={moment.id} />
+          <div className="everyday-moment-copy"><strong>{moment.label}</strong><span>{moment.detail}</span></div>
         </div>)}
       </div>
       <p className="scene-description everyday-ending" style={at(4650)}>Los derechos humanos nos acompañan en cada lugar, en cada etapa de la vida.</p>
