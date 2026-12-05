@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { CSSProperties, PointerEvent } from 'react'
 import { ArrowDown, ArrowUp, Pause, Play } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
-import { WelcomeArtwork, DignityArtwork } from './artwork/ExperienceArtwork'
+import { WelcomeArtwork } from './artwork/ExperienceArtwork'
+import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
 import './App.css'
@@ -155,8 +156,7 @@ export default function App() {
       </header>
 
       <section key={scene} className="scene" aria-labelledby="scene-heading" inert={opening}>
-        <div className="scene-copy">
-          {welcome ? <>
+        {welcome ? <div className="scene-copy">
             <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline welcome-headline">
               <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Te damos la</span></span>
               <span className="word-mask"><span style={{ '--delay': '280ms' } as CSSProperties}>bienvenida al</span></span>
@@ -166,31 +166,21 @@ export default function App() {
             </h1>
             <p className="welcome-message reveal" style={{ '--delay': '690ms' } as CSSProperties}>Diferentes historias. Los mismos derechos.</p>
             <p className="scene-description reveal" style={{ '--delay': '790ms' } as CSSProperties}>Desde Gachetá, descubre junto a Don Cívico los derechos que nos unen.</p>
-          </> : <>
-            <p className="scene-label reveal" style={{ '--delay': '150ms' } as CSSProperties}>Una declaración que nos une</p>
-            <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline intro-headline">
-              <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Libres.</span></span>
-              <span className="word-mask accent"><span style={{ '--delay': '270ms' } as CSSProperties}>Iguales.</span></span>
-              <span className="word-mask"><span style={{ '--delay': '360ms' } as CSSProperties}>Dignos.</span></span>
-            </h1>
-            <p className="scene-description reveal" style={{ '--delay': '500ms' } as CSSProperties}>Todos los seres humanos nacen libres e iguales en dignidad y derechos.</p>
-            <p className="article-label reveal" style={{ '--delay': '580ms' } as CSSProperties}>Artículo 1 · Declaración Universal de los Derechos Humanos</p>
-          </>}
-        </div>
+        </div> : <HistoryCopy heading={heading} activeMotion={activeMotion} visible={visible} />}
         <div className="scene-art" aria-hidden="true">
-          {welcome ? <><WelcomeArtwork /><div className="mascot-frame"><DonCivico id="bienvenida" priority decorative /></div></> : <DignityArtwork />}
+          {welcome ? <><WelcomeArtwork /><div className="mascot-frame"><DonCivico id="bienvenida" priority decorative /></div></> : <HistoryArtwork />}
         </div>
       </section>
 
       <footer className="experience-footer" inert={opening}>
         <button className="direction-control primary-action" type="button"
-          aria-label={welcome ? 'Continuar a la introducción' : 'Volver al inicio'}
+          aria-label={welcome ? 'Continuar a la historia' : 'Volver al inicio'}
           onClick={() => go(welcome ? 'intro' : 'welcome')}>
           <span className="direction-icon">{welcome ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>
         </button>
         <nav className="scene-nav" aria-label="Escenas de la experiencia">
           <button type="button" className="scene-dot" aria-label="Bienvenida" aria-current={welcome ? 'step' : undefined} onClick={() => go('welcome')}><span /></button>
-          <button type="button" className="scene-dot" aria-label="Introducción" aria-current={!welcome ? 'step' : undefined} onClick={() => go('intro')}><span /></button>
+          <button type="button" className="scene-dot" aria-label="Historia" aria-current={!welcome ? 'step' : undefined} onClick={() => go('intro')}><span /></button>
         </nav>
       </footer>
       {opening && <OpeningCurtain visible={visible} onComplete={finishOpening} />}
