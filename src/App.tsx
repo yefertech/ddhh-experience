@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { ArrowDown, ArrowUp, Pause, Play } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
@@ -49,7 +49,7 @@ export default function App() {
     }
   }, [scene])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return
       if (event.target instanceof HTMLElement && event.target.closest('button, a, input, textarea, select, [contenteditable]')) return
@@ -62,7 +62,7 @@ export default function App() {
 
   // Una rueda o gesto del trackpad cambia de escena, no desplaza el documento.
   // En tamaños extremos se conserva el desplazamiento nativo para accesibilidad.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = stage.current
     if (!element) return
     const onWheel = (event: WheelEvent) => {
