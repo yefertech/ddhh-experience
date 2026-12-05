@@ -93,3 +93,5 @@
 [data-scene="rights"] .ambient-field { --a:var(--right-light); --b:var(--right-color); --c:var(--right-gold); --d:var(--right-cool); --veil:var(--surface); }
 
 [data-scene="territory"] .ambient-field { --a:#b2cba2; --b:#458779; --c:#dbb978; --d:#719ca4; --veil:#173f38; }
+
+[data-scene="participation"] .ambient-field { --a:#f9e4b0; --b:#e2a287; --c:#b6cbaa; --d:#cba9d8; --veil:#f2dfc2; }

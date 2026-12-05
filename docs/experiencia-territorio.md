@@ -18,4 +18,4 @@ Las referencias sirven para crear SVG propios; no se copian fotografías ni se s
 - 10,3–14,4 s: dispersión de piezas y reconstrucción de una composición rural-urbana conjunta, con siete habitantes y corazón.
 - Después: el plano final permanece, con el agua y el corazón en movimiento discreto. No hay avance automático de escena.
 
-El texto permanece en HTML, sin esperar al último plano. Al desactivar movimiento se muestra directamente la composición final. Las animaciones CSS se detienen en pestañas ocultas y se eliminan con la preferencia de movimiento reducido. La flecha final vuelve a Derechos hasta implementar Compromiso personal. Sin nuevas dependencias.
+El texto permanece en HTML, sin esperar al último plano. Al desactivar movimiento se muestra directamente la composición final. Las animaciones CSS se detienen en pestañas ocultas y se eliminan con la preferencia de movimiento reducido. La flecha continúa hacia Compromiso personal. Sin nuevas dependencias.

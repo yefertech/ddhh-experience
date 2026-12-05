@@ -167,3 +167,6 @@
 @media (max-width:360px) { .scene-nav { gap:2px; } .scene-dot { min-width:40px; } }
 
 @media (max-width:360px) { .scene-nav { gap:2px; max-width:100%; } .scene-dot { min-width:40px; } }
+
+/* Siete capítulos: las líneas se adaptan al ancho sin desbordar. */
+@media (max-width:420px) { .scene-nav { gap:2px; max-width:100%; } .scene-dot { min-width:0; width:clamp(30px,9vw,44px); padding-inline:1px; } .scene-dot span { width:min(20px,100%); } .scene-dot[aria-current="step"] span { width:min(32px,100%); } }

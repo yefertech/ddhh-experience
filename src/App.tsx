@@ -8,6 +8,8 @@ import { UniversalityArtwork, UniversalityCopy } from './scenes/UniversalityScen
 import { EverydayArtwork, EverydayCopy } from './scenes/EverydayScene'
 import { RightsScene, rightsPalette } from './scenes/RightsScene'
 import { TerritoryArtwork, TerritoryCopy } from './scenes/TerritoryScene'
+import { ParticipationScene } from './scenes/ParticipationScene'
+import { type Commitment, emptyCommitment } from './content/commitments'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
 import './App.css'
@@ -20,6 +22,7 @@ const SCENES = [
   { id: 'everyday', label: 'Cotidianidad', nextLabel: 'Continuar a la cotidianidad' },
   { id: 'rights', label: 'Derechos', nextLabel: 'Conocer los derechos' },
   { id: 'territory', label: 'Identidad territorial', nextLabel: 'Continuar a Gachetá' },
+  { id: 'participation', label: 'Compromiso personal', nextLabel: 'Elegir mi compromiso' },
 ] as const
 type Scene = typeof SCENES[number]['id']
 
@@ -49,6 +52,7 @@ function useMotionPreference() {
 export default function App() {
   const [scene, setScene] = useState<Scene>('welcome')
   const [rightIndex, setRightIndex] = useState(0)
+  const [commitment, setCommitment] = useState<Commitment>(emptyCommitment)
   const [paused, setPaused] = useState(false)
   const [opening, setOpening] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const finishOpening = useCallback(() => setOpening(false), [])
@@ -102,7 +106,7 @@ export default function App() {
     if (!element) return
     const onWheel = (event: WheelEvent) => {
       if (opening) return
-      if (scene === 'rights' && event.target instanceof Element && event.target.closest('.rights-track')) return
+      if (event.target instanceof Element && ((scene === 'rights' && event.target.closest('.rights-track')) || (scene === 'participation' && event.target.closest('.pledge-track')))) return
       if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
       if (document.documentElement.scrollHeight > window.innerHeight + 2) return
       event.preventDefault()
@@ -164,7 +168,7 @@ export default function App() {
   const next = adjacent(scene, 1)
   const previous = adjacent(scene, -1)
   const nextLabel = SCENES.find(item => item.id === next)?.nextLabel
-  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : previous === 'universality' ? 'Volver a la universalidad' : previous === 'everyday' ? 'Volver a la cotidianidad' : 'Volver a los derechos'
+  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : previous === 'universality' ? 'Volver a la universalidad' : previous === 'everyday' ? 'Volver a la cotidianidad' : previous === 'rights' ? 'Volver a los derechos' : 'Volver a Gachetá'
   return (
     <main ref={stage} className="experience" data-scene={scene} data-direction={direction}
       data-motion={activeMotion ? 'on' : 'off'} data-visible={visible} data-opening={opening}
@@ -185,8 +189,8 @@ export default function App() {
         </div>
       </header>
 
-      <section key={scene} className={scene === 'rights' ? 'scene rights-section' : 'scene'} aria-labelledby="scene-heading" inert={opening}>
-        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : <>
+      <section key={scene} className={scene === 'rights' ? 'scene rights-section' : scene === 'participation' ? 'scene pledge-section' : 'scene'} aria-labelledby="scene-heading" inert={opening}>
+        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={setCommitment} activeMotion={activeMotion} /> : <>
         {welcome ? <div className="scene-copy">
             <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline welcome-headline">
               <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Te damos la</span></span>
