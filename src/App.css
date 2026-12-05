@@ -51,7 +51,7 @@
 .direction-control:active { background: color-mix(in srgb, var(--ink) 16%, transparent); }
 .direction-icon { display: grid; place-items: center; }
 [data-motion="on"] .direction-icon { animation: direction-nudge 1.9s ease-in-out 1.25s infinite; }
-[data-scene="intro"] .direction-icon { --nudge: -6px; }
+[data-step="previous"] .direction-icon { --nudge: -6px; }
 @keyframes direction-nudge { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(var(--nudge, 6px)); } }
 .scene-nav { display: flex; gap: 5px; align-items: center; justify-content: center; }
 .scene-dot { display: grid; place-items: center; background: none; color: var(--ink); border: 0; padding: 0 3px; min-width: 44px; min-height: 44px; }
@@ -129,7 +129,7 @@
 
 /* El contenido entra en la dirección de lectura, sin desplazar la página. */
 [data-motion="on"] .scene { animation: scene-next .55s var(--ease) both; }
-[data-motion="on"][data-scene="welcome"] .scene { animation-name: scene-back; }
+[data-motion="on"][data-direction="back"] .scene, [data-motion="on"][data-scene="welcome"] .scene { animation-name: scene-back; }
 @keyframes scene-next { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes scene-back { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
 

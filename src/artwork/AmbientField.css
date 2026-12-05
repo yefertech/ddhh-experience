@@ -73,3 +73,11 @@
 @media (prefers-reduced-motion: reduce) {
   .ambient-blob, .ambient-color { animation: none !important; will-change: auto; }
 }
+
+[data-scene="universality"] .ambient-field {
+  --a: #f0e5fd;
+  --b: #9c83bd;
+  --c: #f0b8a0;
+  --d: #a0cbbb;
+  --veil: #d9ccec;
+}

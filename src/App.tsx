@@ -4,11 +4,22 @@ import { ArrowDown, ArrowUp, Pause, Play } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
 import { WelcomeArtwork } from './artwork/ExperienceArtwork'
 import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
+import { UniversalityArtwork, UniversalityCopy } from './scenes/UniversalityScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
 import './App.css'
 
-type Scene = 'welcome' | 'intro'
+// El orden es la única fuente de verdad para botones, teclado, rueda y gestos.
+const SCENES = [
+  { id: 'welcome', label: 'Bienvenida', nextLabel: 'Continuar a la bienvenida' },
+  { id: 'intro', label: 'Historia', nextLabel: 'Continuar a la historia' },
+  { id: 'universality', label: 'Universalidad', nextLabel: 'Continuar a la universalidad' },
+] as const
+type Scene = typeof SCENES[number]['id']
+
+function adjacent(scene: Scene, direction: number): Scene | undefined {
+  return SCENES[SCENES.findIndex(item => item.id === scene) + direction]?.id
+}
 
 function useMotionPreference() {
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -38,6 +49,7 @@ export default function App() {
   const stage = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const changed = useRef(false)
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const wheelState = useRef({ sum: 0, last: 0, lockUntil: 0 })
   const activeMotion = !paused && !reduced
   useEffect(() => {
@@ -46,6 +58,7 @@ export default function App() {
   const go = useCallback((next: Scene) => {
     if (opening || next === scene) return
     changed.current = true
+    setDirection(SCENES.findIndex(item => item.id === next) > SCENES.findIndex(item => item.id === scene) ? 'forward' : 'back')
     setScene(next)
   }, [scene, opening])
 
@@ -64,8 +77,11 @@ export default function App() {
       }
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return
       if (event.target instanceof HTMLElement && event.target.closest('button, a, input, textarea, select, [contenteditable]')) return
-      if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(event.key) && scene === 'welcome') { event.preventDefault(); go('intro') }
-      if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key) && scene === 'intro') { event.preventDefault(); go('welcome') }
+      const step = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(event.key) ? 1
+        : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key) ? -1 : 0
+      if (!step) return
+      const next = adjacent(scene, step)
+      if (next) { event.preventDefault(); go(next) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -90,9 +106,9 @@ export default function App() {
       if (Math.sign(delta) !== Math.sign(state.sum)) state.sum = 0
       state.sum += delta
       if (Math.abs(state.sum) < 65) return
-      const next = state.sum > 0 ? 'intro' : 'welcome'
+      const next = adjacent(scene, state.sum > 0 ? 1 : -1)
       state.sum = 0
-      if (next !== scene) {
+      if (next) {
         state.lockUntil = now + 850
         go(next)
       }
@@ -117,8 +133,8 @@ export default function App() {
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
     if (Math.abs(dy) > 52 && Math.abs(dy) > Math.abs(dx) * 1.25) {
-      if (dy < 0 && scene === 'welcome') go('intro')
-      if (dy > 0 && scene === 'intro') go('welcome')
+      const next = adjacent(scene, dy < 0 ? 1 : -1)
+      if (next) go(next)
     }
   }
   function pointerMove(event: PointerEvent<HTMLElement>) {
@@ -136,8 +152,12 @@ export default function App() {
   }, [activeMotion])
 
   const welcome = scene === 'welcome'
+  const next = adjacent(scene, 1)
+  const previous = adjacent(scene, -1)
+  const nextLabel = SCENES.find(item => item.id === next)?.nextLabel
+  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : 'Volver a la historia'
   return (
-    <main ref={stage} className="experience" data-scene={scene}
+    <main ref={stage} className="experience" data-scene={scene} data-direction={direction}
       data-motion={activeMotion ? 'on' : 'off'} data-visible={visible} data-opening={opening}
       onPointerMove={pointerMove} onPointerLeave={resetPointer}
       onPointerDown={pointerDown} onPointerUp={pointerUp}
@@ -166,21 +186,21 @@ export default function App() {
             </h1>
             <p className="welcome-message reveal" style={{ '--delay': '690ms' } as CSSProperties}>Diferentes historias. Los mismos derechos.</p>
             <p className="scene-description reveal" style={{ '--delay': '790ms' } as CSSProperties}>Desde Gachetá, descubre junto a Don Cívico los derechos que nos unen.</p>
-        </div> : <HistoryCopy heading={heading} activeMotion={activeMotion} visible={visible} />}
+        </div> : scene === 'intro' ? <HistoryCopy heading={heading} activeMotion={activeMotion} visible={visible} /> : <UniversalityCopy heading={heading} />}
         <div className="scene-art" aria-hidden="true">
-          {welcome ? <><WelcomeArtwork /><div className="mascot-frame"><DonCivico id="bienvenida" priority decorative /></div></> : <HistoryArtwork />}
+          {welcome ? <><WelcomeArtwork /><div className="mascot-frame"><DonCivico id="bienvenida" priority decorative /></div></> : scene === 'intro' ? <HistoryArtwork /> : <UniversalityArtwork />}
         </div>
       </section>
 
       <footer className="experience-footer" inert={opening}>
         <button className="direction-control primary-action" type="button"
-          aria-label={welcome ? 'Continuar a la historia' : 'Volver al inicio'}
-          onClick={() => go(welcome ? 'intro' : 'welcome')}>
-          <span className="direction-icon">{welcome ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>
+          aria-label={next ? nextLabel : previousLabel}
+          data-step={next ? 'next' : 'previous'}
+          onClick={() => { const destination = next ?? previous; if (destination) go(destination) }}>
+          <span className="direction-icon">{next ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>
         </button>
         <nav className="scene-nav" aria-label="Escenas de la experiencia">
-          <button type="button" className="scene-dot" aria-label="Bienvenida" aria-current={welcome ? 'step' : undefined} onClick={() => go('welcome')}><span /></button>
-          <button type="button" className="scene-dot" aria-label="Historia" aria-current={!welcome ? 'step' : undefined} onClick={() => go('intro')}><span /></button>
+          {SCENES.map(item => <button key={item.id} type="button" className="scene-dot" aria-label={item.label} aria-current={scene === item.id ? 'step' : undefined} onClick={() => go(item.id)}><span /></button>)}
         </nav>
       </footer>
       {opening && <OpeningCurtain visible={visible} onComplete={finishOpening} />}

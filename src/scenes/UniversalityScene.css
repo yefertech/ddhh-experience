@@ -1,0 +1,61 @@
+.experience[data-scene="universality"] {
+  --surface:#d9ccec; --ink:#372747; --accent:#644483; --muted:#483a5b; color-scheme:light;
+}
+.universality-artwork {
+  position:absolute; top:50%; left:50%; width:min(100cqw,112cqh); height:auto;
+  aspect-ratio:560 / 500; transform:translate(-50%,-50%); overflow:visible;
+}
+.scene-copy.universality-copy { gap:clamp(10px,2dvh,24px); }
+.headline.universality-headline { font-size:clamp(30px,min(8vw,13dvh),132px); }
+.universality-quote { display:flex; flex-direction:column; gap:7px; margin:0; }
+.universality-quote blockquote { color:var(--ink); font-weight:700; max-width:37ch; }
+.universal-attribution { font-size:clamp(10px,1vw,13px); line-height:1.35; color:var(--muted); }
+.scene-description.universal-message { max-width:39ch; }
+.universal-background { transform-origin:280px 254px; }
+.universal-wave { transform-origin:280px 450px; }
+.universal-medallion { transform-box:fill-box; transform-origin:center; }
+.universal-center,.universal-pulse { transform-origin:280px 254px; }
+.universal-spark { transform-origin:0 0; }
+.universal-person-color { transform-origin:0 55px; }
+.universal-outline { fill:none; }
+[data-motion="on"] .universal-background { animation:universal-expand .9s var(--ease) both; }
+[data-motion="on"] .universal-wave { animation:universal-wave-in .95s var(--ease) var(--universal-delay) both; }
+[data-motion="on"] .universal-trace { stroke-dasharray:1; animation:universal-draw .8s var(--ease) var(--universal-delay,0ms) both; }
+[data-motion="on"] .universal-connection { animation-duration: .72s; }
+[data-motion="on"] .universal-medallion { animation:universal-medallion-in .75s var(--ease) var(--universal-delay) both; }
+[data-motion="on"] .universal-person-color { animation:universal-color-in .72s var(--ease) var(--universal-delay) both; }
+[data-motion="on"] .universal-features { animation:universal-detail-in .48s var(--ease) var(--universal-delay) both; }
+[data-motion="on"] .universal-center { animation:universal-center-in .85s var(--ease) var(--universal-delay) both; }
+[data-motion="on"] .universal-spark { animation:universal-spark-in .65s var(--ease) var(--universal-delay) both; }
+[data-motion="on"] .universal-pulse { animation:universal-pulse-out 3.6s ease-out var(--universal-delay) infinite both; }
+[data-motion="on"] .universal-copy-line { animation:universal-copy-in .75s var(--ease) var(--universal-delay) both; }
+
+@keyframes universal-expand { from { transform:scale(.04) rotate(-25deg); } to { transform:scale(1) rotate(0); } }
+@keyframes universal-wave-in { from { transform:translateY(130px) scaleY(.3); } to { transform:translateY(0) scaleY(1); } }
+@keyframes universal-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes universal-medallion-in { from { transform:scale(.04); } 75% { transform:scale(1.05); } to { transform:scale(1); } }
+@keyframes universal-color-in { from { clip-path:inset(100% 0 0); } to { clip-path:inset(0); } }
+@keyframes universal-detail-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+@keyframes universal-center-in { from { transform:scale(.02) rotate(-35deg); } 72% { transform:scale(1.04) rotate(3deg); } to { transform:scale(1) rotate(0); } }
+@keyframes universal-spark-in { from { transform:scale(0) rotate(-90deg); } to { transform:scale(1) rotate(0); } }
+@keyframes universal-pulse-out { 0% { transform:scale(.85); opacity:0; } 15% { opacity:.65; } 80%,100% { transform:scale(1.27); opacity:0; } }
+@keyframes universal-copy-in { from { opacity:0; transform:translateY(15px); } to { opacity:1; transform:translateY(0); } }
+
+@media (max-width:760px) and (orientation:portrait) {
+  .headline.universality-headline { font-size:clamp(32px,min(12vw,7.8dvh),74px); }
+  .scene-copy.universality-copy { gap:clamp(7px,1.4dvh,15px); }
+  .universality-quote { align-items:center; gap:5px; }
+  .universality-quote blockquote,.scene-description.universal-message { max-width:35ch; }
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:650px) {
+  .headline.universality-headline { font-size:clamp(28px,min(11vw,6.7dvh),47px); }
+  .scene-copy.universality-copy { gap:6px; }
+}
+@media (orientation:landscape) and (max-height:570px) {
+  .headline.universality-headline { font-size:clamp(23px,min(6.1vw,10dvh),54px); }
+  .scene-copy.universality-copy { gap:5px; }
+  .universality-quote { gap:4px; }
+}
+@media (max-width:280px), (orientation:portrait) and (max-height:440px), (orientation:landscape) and (max-height:300px) {
+  .headline.universality-headline { font-size:clamp(22px,9vw,36px); }
+}

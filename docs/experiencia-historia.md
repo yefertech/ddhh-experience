@@ -12,4 +12,4 @@ Paleta dorada, verde y terracota. La fecha aparece como información narrativa, 
 - 2,10–4,02 s: número 30, marcas de los artículos y cierre de la composición.
 - 1,25 y 2,65 s: entrada de los dos fragmentos explicativos.
 
-La navegación no espera la animación. Movimiento reducido y pausa revelan el estado completo. La pestaña oculta pausa CSS y el contador conserva el tiempo. Sin dependencias nuevas, sin videos, sin descargas de SVG complejos. Se mantiene el viewport adaptativo y la navegación de dos escenas hasta implementar la tercera.
+La navegación no espera la animación. Movimiento reducido y pausa revelan el estado completo. La pestaña oculta pausa CSS y el contador conserva el tiempo. Sin dependencias nuevas, sin videos, sin descargas de SVG complejos. Se mantiene el viewport adaptativo; la historia continúa hacia Universalidad.
