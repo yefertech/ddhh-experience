@@ -156,9 +156,6 @@ export default function App() {
 
       <section key={scene} className="scene" aria-labelledby="scene-heading" inert={opening}>
         <div className="scene-copy">
-          <div className="eyebrow reveal" style={{ '--delay': '60ms' } as CSSProperties}>
-            <span className="eyebrow-dot" />{welcome ? '10 DE DICIEMBRE · 2026' : '10 DE DICIEMBRE · 1948'}
-          </div>
           {welcome ? <>
             <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline welcome-headline">
               <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Te damos la</span></span>

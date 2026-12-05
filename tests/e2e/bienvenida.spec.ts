@@ -36,7 +36,7 @@ for (const viewport of viewports) {
     await expect.poll(() => page.locator('.mascot-frame img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
     await expect(page.getByText('Alcaldía Municipal de Gachetá', { exact: true })).toHaveCount(0)
     await expect(page.getByText('EL PODER ES PARA SERVIR', { exact: true })).toHaveCount(0)
-    await expect(page.locator('.scene-count, .replay-control')).toHaveCount(0)
+    await expect(page.locator('.scene-count, .replay-control, .eyebrow, .eyebrow-dot')).toHaveCount(0)
     await expect(page.locator('.welcome-message')).toContainText('Diferentes historias. Los mismos derechos.')
     await expect(page.locator('.ambient-field')).toHaveAttribute('aria-hidden', 'true')
     await expect(page.locator('.ambient-blob')).toHaveCount(4)
