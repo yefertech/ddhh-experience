@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
-import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from 'lucide-react'
+import { ArrowDown, ArrowUp, Pause, Play } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
-import { WelcomeArtwork, DignityArtwork, CampaignMark } from './artwork/ExperienceArtwork'
+import { WelcomeArtwork, DignityArtwork } from './artwork/ExperienceArtwork'
 import './App.css'
 
 type Scene = 'welcome' | 'intro'
@@ -29,11 +29,11 @@ function useMotionPreference() {
 export default function App() {
   const [scene, setScene] = useState<Scene>('welcome')
   const [paused, setPaused] = useState(false)
-  const [replay, setReplay] = useState(0)
   const { reduced, visible } = useMotionPreference()
   const stage = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const changed = useRef(false)
+  const wheelState = useRef({ sum: 0, last: 0, lockUntil: 0 })
   const activeMotion = !paused && !reduced
   const go = useCallback((next: Scene) => {
     if (next === scene) return
@@ -52,28 +52,60 @@ export default function App() {
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return
       if (event.target instanceof HTMLElement && event.target.closest('button, a, input, textarea, select, [contenteditable]')) return
-      if (event.key === 'ArrowRight' && scene === 'welcome') { event.preventDefault(); go('intro') }
-      if (event.key === 'ArrowLeft' && scene === 'intro') { event.preventDefault(); go('welcome') }
+      if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(event.key) && scene === 'welcome') { event.preventDefault(); go('intro') }
+      if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key) && scene === 'intro') { event.preventDefault(); go('welcome') }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [scene, go])
 
-  const touchStart = useRef<{ x: number; y: number } | null>(null)
+  // Una rueda o gesto del trackpad cambia de escena, no desplaza el documento.
+  // En tamaños extremos se conserva el desplazamiento nativo para accesibilidad.
+  useEffect(() => {
+    const element = stage.current
+    if (!element) return
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+      if (document.documentElement.scrollHeight > window.innerHeight + 2) return
+      event.preventDefault()
+      const now = performance.now()
+      const state = wheelState.current
+      if (now - state.last > 180) state.sum = 0
+      state.last = now
+      if (now < state.lockUntil) { state.sum = 0; return }
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1)
+      if (Math.sign(delta) !== Math.sign(state.sum)) state.sum = 0
+      state.sum += delta
+      if (Math.abs(state.sum) < 65) return
+      const next = state.sum > 0 ? 'intro' : 'welcome'
+      state.sum = 0
+      if (next !== scene) {
+        state.lockUntil = now + 850
+        go(next)
+      }
+    }
+    element.addEventListener('wheel', onWheel, { passive: false })
+    return () => element.removeEventListener('wheel', onWheel)
+  }, [scene, go])
+
+  const touchStart = useRef<{ x: number; y: number; id: number } | null>(null)
   function pointerDown(event: PointerEvent<HTMLElement>) {
-    if (event.pointerType === 'touch' && !(event.target as Element).closest('button, a')) {
-      touchStart.current = { x: event.clientX, y: event.clientY }
+    if (event.pointerType !== 'touch') return
+    if (!event.isPrimary) { touchStart.current = null; return }
+    if (document.documentElement.scrollHeight > window.innerHeight + 2) return
+    if (!(event.target as Element).closest('button, a')) {
+      touchStart.current = { x: event.clientX, y: event.clientY, id: event.pointerId }
     }
   }
   function pointerUp(event: PointerEvent<HTMLElement>) {
     const start = touchStart.current
     touchStart.current = null
-    if (!start || event.pointerType !== 'touch') return
+    if (!start || event.pointerType !== 'touch' || event.pointerId !== start.id) return
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
-    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      if (dx < 0 && scene === 'welcome') go('intro')
-      if (dx > 0 && scene === 'intro') go('welcome')
+    if (Math.abs(dy) > 52 && Math.abs(dy) > Math.abs(dx) * 1.25) {
+      if (dy < 0 && scene === 'welcome') go('intro')
+      if (dy > 0 && scene === 'intro') go('welcome')
     }
   }
   function pointerMove(event: PointerEvent<HTMLElement>) {
@@ -99,12 +131,7 @@ export default function App() {
       onPointerCancel={() => { touchStart.current = null }}>
       <div className="experience-texture" aria-hidden="true" />
       <header className="experience-header">
-        <div className="institution">
-          <CampaignMark />
-          <div><strong>Alcaldía Municipal de Gachetá</strong><span>Secretaría de Gobierno y Desarrollo Institucional</span></div>
-        </div>
         <div className="header-controls">
-          <span className="edition">EDICIÓN <b>2026</b></span>
           <button className="icon-control" type="button"
             onClick={() => setPaused(value => !value)} disabled={reduced}
             aria-label={reduced ? 'Movimiento reducido por preferencia del dispositivo' : paused ? 'Activar animaciones' : 'Pausar animaciones'}
@@ -114,7 +141,7 @@ export default function App() {
         </div>
       </header>
 
-      <section key={scene + replay} className="scene" aria-labelledby="scene-heading">
+      <section key={scene} className="scene" aria-labelledby="scene-heading">
         <div className="scene-copy">
           <div className="eyebrow reveal" style={{ '--delay': '60ms' } as CSSProperties}>
             <span className="eyebrow-dot" />{welcome ? '10 DE DICIEMBRE · 2026' : '10 DE DICIEMBRE · 1948'}
@@ -138,30 +165,22 @@ export default function App() {
             <p className="scene-description reveal" style={{ '--delay': '500ms' } as CSSProperties}>Todos los seres humanos nacen libres e iguales en dignidad y derechos.</p>
             <p className="article-label reveal" style={{ '--delay': '580ms' } as CSSProperties}>Artículo 1 · Declaración Universal de los Derechos Humanos</p>
           </>}
-          <div className="scene-action reveal" style={{ '--delay': '670ms' } as CSSProperties}>
-            <button className="primary-action" type="button" onClick={() => go(welcome ? 'intro' : 'welcome')}>
-              {!welcome && <ArrowLeft size={20} aria-hidden="true" />}
-              <span>{welcome ? 'Comenzar experiencia' : 'Volver al inicio'}</span>
-              {welcome && <ArrowRight className="action-arrow" size={22} aria-hidden="true" />}
-            </button>
-            <span className="action-hint">{welcome ? 'Un recorrido por lo que nos une' : 'El inicio de nuestra historia'}</span>
-          </div>
         </div>
         <div className="scene-art" aria-hidden="true">
-          {welcome ? <><WelcomeArtwork /><div className="mascot-frame"><DonCivico id="bienvenida" priority decorative /></div><span className="art-caption"><span /> CON DON CÍVICO</span></> : <DignityArtwork />}
+          {welcome ? <><WelcomeArtwork /><div className="mascot-frame"><DonCivico id="bienvenida" priority decorative /></div></> : <DignityArtwork />}
         </div>
       </section>
 
       <footer className="experience-footer">
-        <div className="footer-brand"><span className="brand-stripes" aria-hidden="true"><i /><i /><i /></span><span>EL PODER ES PARA SERVIR</span></div>
+        <button className="direction-control primary-action" type="button"
+          aria-label={welcome ? 'Continuar a la introducción' : 'Volver al inicio'}
+          onClick={() => go(welcome ? 'intro' : 'welcome')}>
+          <span className="direction-icon">{welcome ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>
+        </button>
         <nav className="scene-nav" aria-label="Escenas de la experiencia">
           <button type="button" className="scene-dot" aria-label="Bienvenida" aria-current={welcome ? 'step' : undefined} onClick={() => go('welcome')}><span /></button>
           <button type="button" className="scene-dot" aria-label="Introducción" aria-current={!welcome ? 'step' : undefined} onClick={() => go('intro')}><span /></button>
-          <span className="scene-count" aria-hidden="true">{welcome ? '01' : '02'} <small>/ 02</small></span>
         </nav>
-        <button className="replay-control" type="button" onClick={() => { setReplay(value => value + 1); setPaused(false) }} disabled={reduced} aria-label="Repetir animación de esta escena" title="Repetir animación">
-          <RotateCcw size={15} aria-hidden="true" /><span>Repetir</span>
-        </button>
       </footer>
     </main>
   )
