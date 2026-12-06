@@ -31,14 +31,16 @@ export function CardGallery({current,thumbnails,activeMotion,onClose,onSelect}:P
     closeButton.current?.focus({preventScroll:true})
     return()=>{if(node.open)node.close()}
   },[])
+  function dismiss(){dialog.current?.close();onClose()}
+  function choose(variant:CardStyle){dialog.current?.close();onSelect(variant)}
   function surprise(){
     const choices=CARD_STYLES.filter(variant=>variant!==current)
-    onSelect(choices[Math.floor(Math.random()*choices.length)]??choices[0])
+    choose(choices[Math.floor(Math.random()*choices.length)]??choices[0])
   }
   return createPortal(
     <dialog ref={dialog} className="style-gallery" data-motion={activeMotion?'on':'off'} aria-labelledby="style-gallery-title" aria-describedby="style-gallery-description"
-      onCancel={event=>{event.preventDefault();onClose()}}
-      onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)onClose()}}
+      onCancel={event=>{event.preventDefault();dismiss()}}
+      onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)dismiss()}}
       onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onPointerMove={event=>event.stopPropagation()}
       onKeyDown={event=>event.stopPropagation()}>
       <div className="style-gallery-panel">
@@ -47,13 +49,13 @@ export function CardGallery({current,thumbnails,activeMotion,onClose,onSelect}:P
             <h2 id="style-gallery-title">Encuentra tu <span>estilo.</span></h2>
             <p id="style-gallery-description">Elige cómo quieres compartir tu mensaje.</p>
           </div>
-          <button ref={closeButton} className="style-gallery-close" type="button" aria-label="Cerrar galería de diseños" onClick={onClose}><X size={22}/></button>
+          <button ref={closeButton} className="style-gallery-close" type="button" aria-label="Cerrar galería de diseños" onClick={dismiss}><X size={22}/></button>
         </header>
         <div className="style-gallery-scroll">
           <div className="style-gallery-grid" aria-label="Colección de diez diseños">
             {CARD_STYLES.map((variant,index)=>
               <button key={variant} className="style-gallery-option" type="button" data-variant={variant} aria-label={'Ver diseño '+CARD_STYLE_LABELS[variant]} aria-pressed={current===variant}
-                style={{'--gallery-order':index} as CSSProperties} onClick={()=>onSelect(variant)}>
+                style={{'--gallery-order':index} as CSSProperties} onClick={()=>choose(variant)}>
                 <span className="style-gallery-art">
                   {thumbnails[variant]?<img src={thumbnails[variant]} width={240} height={300} alt="" decoding="async"/>:
                     <span className="style-gallery-placeholder" aria-hidden="true"><LayoutGrid size={22}/><span>Preparando…</span></span>}
