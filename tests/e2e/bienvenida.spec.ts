@@ -394,7 +394,7 @@ test('participación: pistas animadas y opciones accesibles sin movimiento', asy
   await expect(page.locator('.pledge-lines li')).toHaveCount(1)
 })
 
-test('cierre: botón condicional, firma opcional, descarga real y redes',async({page})=>{
+test('cierre: botón condicional, firma opcional, descarga real y compartir nativo',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/')
@@ -429,7 +429,7 @@ test('cierre: botón condicional, firma opcional, descarga real y redes',async({
   expect(bytes.readUInt32BE(16)).toBe(1080)
   expect(bytes.readUInt32BE(20)).toBe(1350)
   // Simular Web Share del dispositivo: comprobar archivo, descripción y
-  // ausencia de URL en los cuatro botones, sin abrir aplicaciones externas.
+  // ausencia de URL en la acción unificada, sin abrir aplicaciones externas.
   await page.evaluate(()=>{
     const calls:ShareData[]=[]
     Object.defineProperty(window,'__shareCalls',{value:calls,configurable:true})
@@ -439,9 +439,16 @@ test('cierre: botón condicional, firma opcional, descarga real y redes',async({
   })
   await page.getByRole('button',{name:'Elegir diseño Constelación'}).click()
   await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:15000})
-  for(const button of ['Compartir tarjeta','WhatsApp','Facebook','Instagram']){
-    await page.getByRole('button',{name:button,exact:true}).click()
+  for(const network of ['WhatsApp','Facebook','Instagram']){
+    await expect(page.getByRole('button',{name:network,exact:true})).toHaveCount(0)
   }
+  await expect(page.getByRole('button',{name:'Compartir tarjeta',exact:true})).toHaveCount(1)
+  await page.getByRole('button',{name:'Compartir tarjeta',exact:true}).click()
+  const deckBounds=(await page.locator('.card-stack').boundingBox())!
+  const controlsBounds=(await page.locator('.closing-copy').boundingBox())!
+  expect(deckBounds.width).toBeGreaterThan(220)
+  expect(deckBounds.height/deckBounds.width).toBeCloseTo(1.25,2)
+  expect(deckBounds.y+deckBounds.height).toBeLessThanOrEqual(controlsBounds.y+1)
   const shared=await page.evaluate(async()=>{
     const calls=(window as unknown as {__shareCalls:ShareData[]}).__shareCalls
     return Promise.all(calls.map(async data=>{
@@ -450,7 +457,7 @@ test('cierre: botón condicional, firma opcional, descarga real y redes',async({
       return {text:data.text??'',keys:Object.keys(data).sort(),name:file?.name,type:file?.type,header:Array.from(bytes.slice(0,8)),width:new DataView(bytes.buffer).getUint32(16),height:new DataView(bytes.buffer).getUint32(20)}
     }))
   })
-  expect(shared).toHaveLength(4)
+  expect(shared).toHaveLength(1)
   for(const data of shared){
     expect(data.keys).toEqual(['files','text'])
     expect(data.name).toBe('DDHH-Gacheta-2026-constellation.png')
@@ -467,11 +474,11 @@ test('cierre: botón condicional, firma opcional, descarga real y redes',async({
   // Si no puede compartir archivos, descargar la tarjeta seleccionada.
   await page.evaluate(()=>Object.defineProperty(navigator,'canShare',{value:()=>false,configurable:true}))
   const fallback=page.waitForEvent('download')
-  await page.getByRole('button',{name:'WhatsApp',exact:true}).click()
+  await page.getByRole('button',{name:'Compartir tarjeta',exact:true}).click()
   expect((await fallback).suggestedFilename()).toBe('DDHH-Gacheta-2026-constellation.png')
-  await expect(page.locator('.closing-status')).toContainText('Adjunta el PNG descargado en WhatsApp')
+  await expect(page.locator('.closing-status')).toContainText('Adjunta el PNG descargado en tu red social')
   await expect(page.locator('.closing-experience a[href*="wa.me"], .closing-experience a[href*="sharer"]')).toHaveCount(0)
-  expect(await page.evaluate(()=>(window as unknown as {__shareCalls:ShareData[]}).__shareCalls.length)).toBe(4)
+  expect(await page.evaluate(()=>(window as unknown as {__shareCalls:ShareData[]}).__shareCalls.length)).toBe(1)
   await page.getByRole('button',{name:'Elegir diseño Editorial'}).click()
   await page.getByRole('button',{name:'Cambiar nombre'}).click()
   await page.getByRole('button',{name:'Continuar sin nombre'}).click()
@@ -752,7 +759,7 @@ test('descripción de libre expresión sin la frase anterior ni enlaces',async({
   await page.getByRole('button',{name:'Continuar sin nombre'}).click()
   await page.getByRole('button',{name:'Elegir diseño Editorial'}).click()
   await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:15000})
-  await page.getByRole('button',{name:'Instagram',exact:true}).click()
+  await page.getByRole('button',{name:'Compartir tarjeta',exact:true}).click()
   const result=await page.evaluate(()=>{
     const data=(window as unknown as {__lastShare:ShareData}).__lastShare
     return {text:data.text,file:data.files?.[0].name,url:data.url}

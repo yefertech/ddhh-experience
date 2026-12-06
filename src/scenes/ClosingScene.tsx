@@ -10,7 +10,6 @@ import { CardGallery } from './CardGallery'
 import './ClosingScene.css'
 
 type Props={heading:RefObject<HTMLHeadingElement|null>;value:Commitment;signature:string|null;onSignature:(name:string|null)=>void;activeMotion:boolean}
-type Network='WhatsApp'|'Facebook'|'Instagram'
 
 // Solo un cambio voluntario fija un diseño. La última sorpresa se recuerda
 // aparte para evitar repetirla inmediatamente al volver sin haber elegido.
@@ -33,11 +32,6 @@ function initialCardStyle():CardStyle{
   const previous=readStyle(LAST_RANDOM_STYLE_KEY)
   const candidates=CARD_STYLES.filter(variant=>variant!==previous)
   return candidates[Math.floor(Math.random()*candidates.length)]??CARD_STYLES[0]
-}
-function SocialIcon({network}:{network:Network}) {
-  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    {network==='Instagram'?<><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></>:network==='Facebook'?<path d="M14 22v-9h3l.5-3.5H14V7.2c0-1 .3-1.7 1.8-1.7H18V2.3a23 23 0 0 0-3-.3c-3 0-5 1.8-5 5v2.5H7V13h3v9Z" fill="currentColor"/>:<><path d="M20.8 11.6a8.8 8.8 0 0 1-13 7.8L3 20.8l1.3-4.6a8.8 8.8 0 1 1 16.5-4.6Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M8.3 7.5c-.6.2-1.2 1.1-1.1 2 .2 2.8 4.3 6.7 7 6.7 1.1 0 2-.6 2.1-1.5l-2.7-1.4-1 1c-1.7-.8-2.9-2-3.5-3.6l.8-1.1-1.1-2.1Z" fill="currentColor"/></>}
-  </svg>
 }
 export function ClosingScene({heading,value,signature,onSignature,activeMotion}:Props){
   const [draft,setDraft]=useState(signature??'')
@@ -152,7 +146,7 @@ export function ClosingScene({heading,value,signature,onSignature,activeMotion}:
   }
   // El archivo seleccionado es obligatorio: nunca se sustituye por una URL
   // ni por una publicación de texto. La aplicación receptora la elige el usuario.
-  async function nativeShare(target?:Network){
+  async function nativeShare(){
     if(!file||shareLock.current)return
     setNotice('');setShowDescription(false)
     const files=[file]
@@ -171,11 +165,11 @@ export function ClosingScene({heading,value,signature,onSignature,activeMotion}:
         // En escritorio, navegadores sin Web Share o conexiones no seguras,
         // la alternativa conserva el PNG y no abre un diálogo de texto.
         downloadCard(file)
-        setNotice(target?'Adjunta el PNG descargado en '+target+'. Puedes copiar la descripción.':'Adjunta el PNG descargado en tu red social. Puedes copiar la descripción.')
+        setNotice('Adjunta el PNG descargado en tu red social. Puedes copiar la descripción.')
       }
     }catch(e){
       if(!(e instanceof DOMException&&e.name==='AbortError')){
-        setNotice('No se pudo compartir la imagen. Descarga el PNG y adjúntalo en '+(target??'tu red social')+'.')
+        setNotice('No se pudo compartir la imagen. Descarga el PNG y adjúntalo en tu red social.')
       }
     }finally{
       shareLock.current=false
@@ -251,11 +245,6 @@ export function ClosingScene({heading,value,signature,onSignature,activeMotion}:
         <div className="closing-actions">
           <button type="button" className="closing-primary" disabled={!file} onClick={()=>{if(file)downloadCard(file)}}><Download size={18}/> Descargar PNG</button>
           <button type="button" className="closing-secondary" disabled={!file||sharing} onClick={()=>void nativeShare()}><Share2 size={18}/> Compartir tarjeta</button>
-        </div>
-        <div className="closing-socials" aria-label="Compartir en redes sociales">
-          <button type="button" disabled={!file||sharing} onClick={()=>void nativeShare('WhatsApp')}><SocialIcon network="WhatsApp"/> WhatsApp</button>
-          <button type="button" disabled={!file||sharing} onClick={()=>void nativeShare('Facebook')}><SocialIcon network="Facebook"/> Facebook</button>
-          <button type="button" disabled={!file||sharing} onClick={()=>void nativeShare('Instagram')}><SocialIcon network="Instagram"/> Instagram</button>
         </div>
         <div className="closing-meta"><span>{HASHTAG}</span><button type="button" onClick={edit}><Pencil size={14}/> Cambiar nombre</button><button type="button" onClick={copyCaption}><Copy size={14}/> Copiar texto</button></div>
         {showDescription&&<div className="closing-network" role="region" aria-label="Descripción de la tarjeta">
