@@ -4,7 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Download, Share2, Copy, Pencil }
 import { rights } from '../content/rights'
 import { getDonCivico } from '../content/donCivico'
 import { getCommitmentSuggestions, type Commitment } from '../content/commitments'
-import { CardIcon, ClosingMotif, ShareCard, PosterCard, CollageCard, CARD_STYLES, CARD_STYLE_LABELS, HASHTAG, type CardStyle } from './ClosingArtwork'
+import { CardIcon, ClosingMotif, ShareCard, PosterCard, CollageCard, ManifestoCard, CARD_STYLES, CARD_STYLE_LABELS, HASHTAG, type CardStyle } from './ClosingArtwork'
 import { cardFile, downloadCard, embedCharacter, loadCardFonts, publicExperienceUrl, shareMessage } from './shareCard'
 import './ClosingScene.css'
 
@@ -30,6 +30,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   const svg=useRef<SVGSVGElement>(null)
   const poster=useRef<SVGSVGElement>(null)
   const collage=useRef<SVGSVGElement>(null)
+  const manifesto=useRef<SVGSVGElement>(null)
   const choices=getCommitmentSuggestions(value)
   const right=choices.length?rights.find(r=>r.id===value.rightId):undefined
   const actions=choices.map(item=>item.text)
@@ -48,9 +49,9 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   },[revealed,asset.webp800,retry])
   useEffect(()=>{
     let cancelled=false
-    if(!revealed||!resources||!svg.current||!poster.current||!collage.current)return
-    const jobs=[['editorial',svg.current],['poster',poster.current],['collage',collage.current]] as const
-    // Generar en serie evita tres canvas de alta resolución simultáneos en móviles.
+    if(!revealed||!resources||!svg.current||!poster.current||!collage.current||!manifesto.current)return
+    const jobs=[['editorial',svg.current],['poster',poster.current],['collage',collage.current],['manifesto',manifesto.current]] as const
+    // Generar en serie evita cuatro canvas de alta resolución simultáneos en móviles.
     async function prepare(){
       for(const [variant,node] of jobs){
         if(cancelled)return
@@ -93,7 +94,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   function deckKey(event:KeyboardEvent<HTMLDivElement>){
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return
     event.preventDefault();event.stopPropagation()
-    if(event.key==='Home')selectStyle('editorial');else if(event.key==='End')selectStyle('collage');else shiftStyle(event.key==='ArrowRight'?1:-1)
+    if(event.key==='Home')selectStyle('editorial');else if(event.key==='End')selectStyle(CARD_STYLES[CARD_STYLES.length-1]);else shiftStyle(event.key==='ArrowRight'?1:-1)
   }
   function confirm(name:string){
     setError('');setNotice('');setNetwork(null);setFiles({});setResources(null)
@@ -145,6 +146,9 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
           </div>
           <div className="card-stack-face" data-face="collage" data-depth={depth("collage")} data-active={style==='collage'} aria-hidden={style!=='collage'}>
             <div className="closing-paper"><CollageCard svgRef={collage} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
+          </div>
+          <div className="card-stack-face" data-face="manifesto" data-depth={depth("manifesto")} data-active={style==='manifesto'} aria-hidden={style!=='manifesto'}>
+            <div className="closing-paper"><ManifestoCard svgRef={manifesto} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
           </div>
         </div>
         <div className="card-deck-controls">

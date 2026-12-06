@@ -193,3 +193,25 @@
  .closing-title .word-mask + .word-mask { margin-inline-start:.17em; }
  .deck-marks button { padding-block:1px;min-height:8px; }
 }
+
+/* Cuarta pieza: abanico con profundidades diferenciadas. */
+.card-stack-face[data-depth="0"] { z-index:4; }
+.card-stack-face[data-active="false"][data-depth="1"] { z-index:3; }
+.card-stack-face[data-active="false"][data-depth="2"] { z-index:2; }
+.card-stack-face[data-active="false"][data-depth="3"] { z-index:1;transform:translate(0,-22px) rotate(-2deg) scale(.94); }
+.card-stack:focus:not(:focus-visible) { outline:none; }
+[data-motion="on"] .card-stack-face[data-active="true"] .manifesto-geometry { animation:manifesto-block .85s var(--ease) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .manifesto-name { animation:card-name-in .7s var(--ease) .16s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .manifesto-band { animation:manifesto-band .85s var(--ease) .3s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .manifesto-portrait { transform-box:fill-box;transform-origin:center bottom;animation:manifesto-arch .9s var(--ease) .55s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .manifesto-action { animation:manifesto-action .65s var(--ease) var(--card-delay) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .manifesto-icon { stroke-dasharray:1;animation:card-stroke-in .7s var(--ease) calc(var(--card-delay) + 140ms) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .manifesto-spark { transform-origin:0 0;animation:card-symbol-in .7s var(--ease) .9s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .manifesto-footer { animation:manifesto-block .7s var(--ease) 1.35s both; }
+@keyframes manifesto-block { from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)} }
+@keyframes manifesto-band { from{clip-path:polygon(0 0,0 0,0 100%,0 100%);transform:translateX(-30px)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:translateX(0)} }
+@keyframes manifesto-arch { from{clip-path:inset(100% 0 0);transform:scale(.8) translateY(28px)}to{clip-path:inset(0);transform:scale(1) translateY(0)} }
+@keyframes manifesto-action { from{clip-path:inset(0 100% 0 0);transform:translateX(18px)}to{clip-path:inset(0);transform:translateX(0)} }
+@media (max-width:760px) and (orientation:portrait) {
+ .card-stack-face[data-active="false"][data-depth="3"] { transform:translate(0,-13px) rotate(-2deg) scale(.94); }
+}

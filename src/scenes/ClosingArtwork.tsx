@@ -38,6 +38,25 @@ function fit(text:string,max:number,min:number,width:number,maxLines:number,weig
   }
   return {size:min,lines:wrap(text,min,width,weight,family)}
 }
+// Los derechos son frases conocidas. Nunca se parten palabras para encajar.
+// Se reduce la fuente antes de componer las líneas y se reserva un margen
+// para pequeñas diferencias de medición entre SVG y Canvas.
+function fitRightTitle(text:string,max:number,width:number,maxLines:number,weight:number,family:string,maxHeight=Infinity){
+  const words=text.trim().split(/\s+/)
+  const usable=width*.96
+  for(let size=max;size>=12;size--){
+    if(words.some(word=>measure(word,size,weight,family)>usable))continue
+    const lines:string[]=[]
+    let line=''
+    for(const word of words){
+      if(line&&measure(line+' '+word,size,weight,family)>usable){lines.push(line);line=word}
+      else line+=(line?' ':'')+word
+    }
+    if(line)lines.push(line)
+    if(lines.length<=maxLines&&size*(1.17+(lines.length-1)*1.08)<=maxHeight)return {size,lines}
+  }
+  return {size:12,lines:[text]}
+}
 export function CardIcon() {
   return <svg viewBox="0 0 260 240" className="closing-envelope" aria-hidden="true" fill="none">
     <ellipse className="closing-orbit" cx="130" cy="118" rx="116" ry="93" transform="rotate(-24 130 118)" stroke="#e9cc85" strokeWidth="1.4" strokeDasharray="3 7"/>
@@ -76,7 +95,7 @@ export function ShareCard({svgRef,right,name,actions,image,logos}:Props){
   const title=right?.title??'Diferentes historias. Los mismos derechos.'
   const initialNameFit=fit(name,102,48,930,2,700,DISPLAY_FONT)
   const nameFit=initialNameFit.lines.length>1?fit(name,80,44,930,2,700,DISPLAY_FONT):initialNameFit
-  const titleFit=fit(title,personalized?58:78,44,930,2,700,DISPLAY_FONT)
+  const titleFit=fitRightTitle(title,personalized?58:78,930,2,700,DISPLAY_FONT)
   const nameTop=128
   const nameEnd=personalized?nameTop+nameFit.lines.length*nameFit.size*1.04:128
   const kicker=actions.length?'Mi compromiso con':'Un mensaje que nos une'
@@ -112,7 +131,7 @@ export function ShareCard({svgRef,right,name,actions,image,logos}:Props){
     </g>}
     <g className="card-title">
       <CardText lines={[kicker]} x={540} y={kickerY} size={31} weight={650} family={BODY_FONT} ink={ink} anchor="middle"/>
-      <CardText lines={titleFit.lines} x={540} y={titleY} size={titleFit.size} step={titleFit.size*1.07} weight={700} family={DISPLAY_FONT} ink={ink} anchor="middle"/>
+      <g data-right-title="true" data-title-width="930"><CardText lines={titleFit.lines} x={540} y={titleY} size={titleFit.size} step={titleFit.size*1.07} weight={700} family={DISPLAY_FONT} ink={ink} anchor="middle"/></g>
     </g>
     <g className="card-person" style={{'--hero-y':cy+'px'} as CSSProperties}>
       <circle cx="540" cy={cy} r={rad} fill={light}/>
@@ -153,9 +172,9 @@ export function ClosingMotif({right}:{right?:Right}) { return <PledgeSymbol name
 
 /** Segunda composición: un cartel cívico de alto contraste, con una
  *  retícula asimétrica y el personaje en un sol recortado por cintas. */
-export type CardStyle='editorial'|'poster'|'collage'
-export const CARD_STYLES = ['editorial','poster','collage'] as const
-export const CARD_STYLE_LABELS: Record<CardStyle,string> = { editorial:'Editorial',poster:'Póster',collage:'Collage' }
+export type CardStyle='editorial'|'poster'|'collage'|'manifesto'
+export const CARD_STYLES = ['editorial','poster','collage','manifesto'] as const
+export const CARD_STYLE_LABELS: Record<CardStyle,string> = { editorial:'Editorial',poster:'Póster',collage:'Collage',manifesto:'Manifiesto' }
 export function PosterCard({svgRef,right,name,actions,image,logos}:Props){
   const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
   const personalized=Boolean(name.trim())
@@ -164,7 +183,7 @@ export function PosterCard({svgRef,right,name,actions,image,logos}:Props){
   const nameY=116+nameFit.size*.85
   const lastNameY=nameY+(nameFit.lines.length-1)*nameFit.size*1.12
   const titleTop=personalized?lastNameY+Math.max(82,nameFit.size*.38+55):180
-  const titleFit=fit(title,personalized?70:84,42,492,4,700,DISPLAY_FONT)
+  const titleFit=fitRightTitle(title,personalized?70:84,492,4,700,DISPLAY_FONT,690-titleTop)
   const titleY=titleTop+titleFit.size*.82
   const titleBottom=titleY+(titleFit.lines.length-1)*titleFit.size*1.06
   const heroTop=Math.max(222,titleTop-16)
@@ -196,7 +215,7 @@ export function PosterCard({svgRef,right,name,actions,image,logos}:Props){
     </g>}
     <g className="poster-title">
       <CardText lines={[actions.length?'Mi compromiso con':'Un mensaje que nos une']} x={70} y={titleTop-14} size={29} weight={650} family={BODY_FONT} ink={bg}/>
-      <CardText lines={titleFit.lines} x={66} y={titleY} size={titleFit.size} step={titleFit.size*1.06} weight={700} family={DISPLAY_FONT} ink={light}/>
+      <g data-right-title="true" data-title-width="492"><CardText lines={titleFit.lines} x={66} y={titleY} size={titleFit.size} step={titleFit.size*1.06} weight={700} family={DISPLAY_FONT} ink={light}/></g>
       {titleBottom<610&&<g transform={'translate(126 '+Math.max(titleBottom+81,578)+')'} fill="none" stroke={light} strokeLinecap="round" strokeLinejoin="round">
         <path d="M-51 7Q-38 -43 9 -40Q54 -36 55 9Q47 46 7 49Q-36 45 -51 7Z" strokeWidth="2" strokeDasharray="3 8" opacity=".65"/>
         <path className="poster-seal-path" d={motifs[right?.motif??'heart']??motifs.heart} transform="scale(2.5)" strokeWidth="1.8" pathLength="1"/>
@@ -254,10 +273,7 @@ export function CollageCard({svgRef,right,name,actions,image,logos}:Props){
   const heroBottom=740
   const heroHeight=heroBottom-heroTop
   const heroCy=heroTop+heroHeight*.52
-  let titleFit=fit(title,personalized?72:82,40,445,4,700,DISPLAY_FONT)
-  while(titleFit.size>40 && heroTop+64+titleFit.size*(.83+(titleFit.lines.length-1)*1.07+.3)>heroBottom-12){
-    titleFit=fit(title,titleFit.size-2,40,445,4,700,DISPLAY_FONT)
-  }
+  const titleFit=fitRightTitle(title,personalized?72:82,445,4,700,DISPLAY_FONT,heroBottom-heroTop-76)
   const titleY=heroTop+64+titleFit.size*.83
   const titleBottom=titleY+(titleFit.lines.length-1)*titleFit.size*1.07
   const items=actions.length?actions:[{id:'general',label:'Dignidad',symbol:'heart',text:'La dignidad, el respeto y la igualdad nos unen.'}]
@@ -298,7 +314,7 @@ export function CollageCard({svgRef,right,name,actions,image,logos}:Props){
     </g>
     <g className="collage-title">
       <CardText lines={[actions.length?'Mi compromiso con':'Un mensaje que nos une']} x={559} y={heroTop+50} size={28} weight={700} family={BODY_FONT} ink={ink}/>
-      <CardText lines={titleFit.lines} x={555} y={titleY} size={titleFit.size} step={titleFit.size*1.07} weight={700} family={DISPLAY_FONT} ink={ink}/>
+      <g data-right-title="true" data-title-width="445"><CardText lines={titleFit.lines} x={555} y={titleY} size={titleFit.size} step={titleFit.size*1.07} weight={700} family={DISPLAY_FONT} ink={ink}/></g>
       {titleBottom+93<heroBottom&&<g transform={'translate(604 '+(titleBottom+72)+')'} stroke={ink} strokeLinecap="round" strokeLinejoin="round" fill="none">
         <path d="M-33 -30Q15 -48 39 -15Q52 19 19 39Q-18 49 -40 16Q-51 -9 -33 -30Z" fill={bg} stroke="none"/>
         <path className="collage-motif-line" d={motifs[right?.motif??'heart']??motifs.heart} pathLength="1" transform="scale(2.05)" strokeWidth="1.8"/>
@@ -324,6 +340,92 @@ export function CollageCard({svgRef,right,name,actions,image,logos}:Props){
     <g className="collage-footer">
       <CardText lines={[HASHTAG]} x={540} y={1207} size={39} weight={800} family={BODY_FONT} ink={ink} anchor="middle"/>
       <path d="M0 1240L192 1227L363 1240L543 1229L729 1241L891 1229L1080 1240V1350H0Z" fill="#fff"/>
+      <g className="card-brands" aria-label="Alcaldía de Gachetá y Escuela de Liderazgo y Cultura Ciudadana">
+        <image data-card-logo="alcaldia" href={logos[0]} x="152" y="1244" width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
+        <image data-card-logo="escuela" href={logos[1]} x="608" y="1244" width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
+      </g>
+    </g>
+  </svg>
+}
+
+/** Manifiesto: cartel tipográfico de gran formato, una arcada para el
+ * personaje y un recorrido de acciones con iconos conectados. */
+export function ManifestoCard({svgRef,right,name,actions,image,logos}:Props){
+  const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
+  const named=Boolean(name.trim())
+  const title=right?.title??'Diferentes historias. Los mismos derechos.'
+  const nameFit=fit(name,92,42,936,2,700,DISPLAY_FONT)
+  const nameY=126+nameFit.size*.86
+  const nameBottom=nameY+(nameFit.lines.length-1)*nameFit.size*1.06
+  const bandTop=named?nameBottom+38:134
+  const titleFit=fitRightTitle(title,named?92:112,936,3,800,BODY_FONT,205)
+  const titleY=bandTop+68+titleFit.size*.84
+  const bandBottom=titleY+(titleFit.lines.length-1)*titleFit.size*1.08+40
+  const artTop=bandBottom+28
+  const artBottom=1150
+  const artHeight=artBottom-artTop
+  const artCenter=artTop+artHeight*.5
+  const items=actions.length?actions:[{id:'general',symbol:'heart',text:'La dignidad, el respeto y la igualdad nos unen.'}]
+  const count=items.length
+  const step=artHeight/count
+  const actionX=620
+  const rows=items.map(item=>({...item,fit:fitRightTitle(item.text,count===1?46:count===2?39:34,380,4,650,DISPLAY_FONT,step-24)}))
+  return <svg ref={svgRef} className="share-card manifesto-card" data-card-style="manifesto" data-card-layout={named?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta estilo manifiesto '+(named?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')}>
+    <rect width="1080" height="1350" fill={light}/>
+    <g className="manifesto-geometry" aria-hidden="true">
+      <path d="M0 0H1080V124H0Z" fill={bg}/>
+      <path d={'M0 '+artTop+'H496V1155H0Z'} fill={bg} opacity=".63"/>
+      <path d={'M0 '+(artTop+artHeight*.67)+'Q260 '+(artTop+artHeight*.48)+' 496 1155H0Z'} fill={accent} opacity=".28"/>
+      <path d="M0 1155H1080V1240H0Z" fill={ink}/>
+    </g>
+    <RightsPattern ink={ink}/>
+    <g className="manifesto-heading">
+      <CardText lines={['GACHETÁ · 10 DICIEMBRE 2026']} x={72} y={59} size={30} weight={800} family={BODY_FONT} ink={ink}/>
+      <CardText lines={['Día Internacional de los Derechos Humanos']} x={72} y={100} size={29} weight={600} family={DISPLAY_FONT} ink={ink}/>
+      <g transform="translate(980 65)" fill={ink}>
+        {Array.from({length:8},(_,i)=><path key={i} d="M-5 -9L0 -38L5 -9L0 -3Z" transform={'rotate('+i*45+')'}/>)}
+        <circle r="7"/>
+      </g>
+    </g>
+    {named&&<g className="manifesto-name" data-card-name="true">
+      <CardText lines={nameFit.lines} x={72} y={nameY} size={nameFit.size} step={nameFit.size*1.06} weight={700} family={DISPLAY_FONT} ink={ink}/>
+    </g>}
+    <g className="manifesto-band">
+      <path d={'M0 '+bandTop+'H1080V'+(bandBottom-20)+'L0 '+bandBottom+'Z'} fill={ink}/>
+      <path d={'M1010 '+bandTop+'H1080V'+(bandTop+60)+'Z'} fill={accent}/>
+      <CardText lines={[actions.length?'Mi compromiso con':'Un mensaje que nos une']} x={72} y={bandTop+52} size={32} weight={650} family={DISPLAY_FONT} ink={bg}/>
+      <g data-right-title="true" data-title-width="936">
+        <CardText lines={titleFit.lines} x={72} y={titleY} size={titleFit.size} step={titleFit.size*1.08} weight={800} family={BODY_FONT} ink={light}/>
+      </g>
+    </g>
+    <g className="manifesto-portrait">
+      <path d={'M72 '+(artBottom-32)+'V'+(artTop+artHeight*.44)+'A176 '+(artHeight*.44-10)+' 0 0 1 424 '+(artTop+artHeight*.44)+'V'+(artBottom-32)+'Z'} fill={accent} opacity=".7"/>
+      <path d={'M56 '+(artBottom-18)+'V'+(artTop+artHeight*.44)+'A192 '+(artHeight*.44+6)+' 0 0 1 440 '+(artTop+artHeight*.44)+'V'+(artBottom-18)} fill="none" stroke={ink} strokeWidth="3" strokeDasharray="3 9" strokeLinecap="round"/>
+      <g transform={'translate(248 '+artCenter+')'} stroke={light} strokeWidth="2" fill="none" opacity=".72">
+        {Array.from({length:6},(_,i)=><circle key={i} r={46+i*21}/>)}
+      </g>
+      <image data-card-image="true" href={image} x="55" y={artTop+12} width="390" height={artHeight-34} preserveAspectRatio="xMidYMid meet"/>
+      <g transform={'translate(434 '+(artTop+46)+')'} fill={ink}><path className="manifesto-spark" d="M0 -27L6 -7L27 0L6 7L0 27L-6 7L-27 0L-6 -7Z"/></g>
+    </g>
+    <g className="manifesto-actions">
+      {count>1&&<path className="manifesto-route" d={'M548 '+(artTop+step*.5)+'V'+(artTop+step*(count-.5))} stroke={accent} strokeWidth="4" strokeDasharray="3 9" strokeLinecap="round" fill="none"/>}
+      {rows.map((row,i)=>{
+        const center=artTop+step*(i+.5)
+        const baseline=center-(row.fit.lines.length-1)*row.fit.size*1.12/2+row.fit.size*.34
+        return <g key={row.id} className="manifesto-action" data-card-action={row.id} style={{'--card-delay':(850+i*160)+'ms'} as CSSProperties}>
+          <g transform={'translate(548 '+center+')'} data-symbol={row.symbol}>
+            <circle r="45" fill={bg}/>
+            <circle r="49" fill="none" stroke={accent} strokeWidth="2.5" strokeDasharray="3 7"/>
+            <path className="manifesto-icon" d={motifs[row.symbol]??motifs.star} transform="scale(2.2)" pathLength="1" stroke={ink} strokeWidth="1.9" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+          </g>
+          <CardText lines={row.fit.lines} x={actionX} y={baseline} size={row.fit.size} step={row.fit.size*1.12} weight={650} family={DISPLAY_FONT} ink={ink}/>
+        </g>
+      })}
+    </g>
+    <g className="manifesto-footer">
+      <CardText lines={[HASHTAG]} x={540} y={1210} size={43} weight={800} family={BODY_FONT} ink={light} anchor="middle"/>
+      {[-1,1].map(sign=><g key={sign} transform={'translate('+(540+sign*393)+' 1197)'} fill={bg}><path d="M0 -19L5 -5L19 0L5 5L0 19L-5 5L-19 0L-5 -5Z"/></g>)}
+      <rect x="0" y="1240" width="1080" height="110" fill="#fff"/>
       <g className="card-brands" aria-label="Alcaldía de Gachetá y Escuela de Liderazgo y Cultura Ciudadana">
         <image data-card-logo="alcaldia" href={logos[0]} x="152" y="1244" width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
         <image data-card-logo="escuela" href={logos[1]} x="608" y="1244" width="320" height="94" preserveAspectRatio="xMidYMid meet"/>

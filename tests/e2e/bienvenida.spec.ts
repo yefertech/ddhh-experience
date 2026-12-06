@@ -481,7 +481,7 @@ test('pila de tarjetas: flechas, gesto, teclado y descarga del diseño activo',a
   await page.getByRole('button',{name:'Revelar mi tarjeta'}).click()
   const stage=page.locator('.closing-experience')
   const active=page.locator('.card-stack-face[data-active="true"]')
-  await expect(page.locator('.card-stack-face')).toHaveCount(3)
+  await expect(page.locator('.card-stack-face')).toHaveCount(4)
   await expect(stage).toHaveAttribute('data-card-ready','true',{timeout:15000})
   await expect(active).toHaveAttribute('data-face','editorial')
   await page.getByRole('button',{name:'Siguiente diseño'}).click()
@@ -525,9 +525,24 @@ test('pila de tarjetas: flechas, gesto, teclado y descarga del diseño activo',a
   expect(collageBytes.readUInt32BE(16)).toBe(1080)
   expect(collageBytes.readUInt32BE(20)).toBe(1350)
   await page.getByRole('button',{name:'Siguiente diseño'}).click()
+  await expect(active).toHaveAttribute('data-face','manifesto')
+  await expect(stage).toHaveAttribute('data-card-ready','true',{timeout:15000})
+  await expect(active.locator('[data-card-logo]')).toHaveCount(2)
+  await expect(active.locator('[data-background-right]')).toHaveCount(11)
+  await expect(active.locator('[data-card-action]')).toHaveCount(1)
+  await expect(active.locator('.share-card')).toContainText('Camilo')
+  const manifestoPending=page.waitForEvent('download')
+  await page.getByRole('button',{name:'Descargar PNG'}).click()
+  const manifestoDownload=await manifestoPending
+  expect(manifestoDownload.suggestedFilename()).toBe('DDHH-Gacheta-2026-manifesto.png')
+  const manifestoBytes=await readFile((await manifestoDownload.path())!)
+  expect(manifestoBytes.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a')
+  expect(manifestoBytes.readUInt32BE(16)).toBe(1080)
+  expect(manifestoBytes.readUInt32BE(20)).toBe(1350)
+  await page.getByRole('button',{name:'Siguiente diseño'}).click()
   await expect(active).toHaveAttribute('data-face','editorial')
   await page.getByRole('button',{name:'Diseño anterior'}).click()
-  await expect(active).toHaveAttribute('data-face','collage')
+  await expect(active).toHaveAttribute('data-face','manifesto')
   await page.getByRole('button',{name:'Elegir diseño Póster'}).click()
   await expect(active).toHaveAttribute('data-face','poster')
   await page.getByRole('button',{name:'Cambiar mi derecho'}).click()
@@ -560,4 +575,38 @@ test('collage: nombre largo y tres recortes sin desbordar, también anónimo',as
   await expect(active.locator('.share-card')).toHaveAttribute('data-card-layout','anonymous')
   await expect(active.locator('[data-card-name]')).toHaveCount(0)
   await expect(active.locator('[data-card-action]')).toHaveCount(3)
+})
+
+test('titulares completos en los cuatro diseños: 11 derechos con nombre largo',async({page})=>{
+  test.setTimeout(150000)
+  await page.setViewportSize({width:390,height:844})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/')
+  const entries=[
+    ['recreacion-deporte','Derecho a la recreación y el deporte'],
+    ['vida-digna','Derecho a la vida digna'],['vejez-digna','Derecho a una vejez digna'],
+    ['participacion','Derecho a la participación'],['cultura','Derecho a la cultura'],
+    ['libre-expresion','Derecho a la libre expresión'],['paz','Derecho a la paz'],
+    ['libertad-cultos-religion','Derecho a la libertad de cultos y religión'],
+    ['vida','Derecho a la vida'],['seguridad','Derecho a la seguridad'],['educacion','Derecho a la educación']
+  ]
+  await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
+  for(const [id,title] of entries){
+    await page.locator('.pledge-right[data-right="'+id+'"]').click()
+    for(const chip of (await page.locator('.pledge-chip').all()).slice(0,3))await chip.click()
+    await page.getByRole('button',{name:'Crea tu tarjeta'}).click()
+    await page.getByLabel('Tu nombre o apodo').fill('Carmen Silva Venegas')
+    await page.getByRole('button',{name:'Revelar mi tarjeta'}).click()
+    await expect(page.locator('[data-right-title]')).toHaveCount(4)
+    const results=await page.locator('[data-right-title]').evaluateAll(groups=>groups.map(group=>({
+      style:group.closest('svg')?.getAttribute('data-card-style'),
+      width:Number(group.getAttribute('data-title-width')),
+      lines:Array.from(group.querySelectorAll('text')).map(node=>({text:node.textContent?.trim(),width:node.getComputedTextLength()}))
+    })))
+    for(const result of results){
+      expect(result.lines.map(line=>line.text).join(' '),result.style+' '+id).toBe(title)
+      for(const line of result.lines)expect(line.width,result.style+' '+id).toBeLessThanOrEqual(result.width+1)
+    }
+    await page.getByRole('button',{name:'Cambiar mi derecho'}).click()
+  }
 })
