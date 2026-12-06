@@ -858,7 +858,7 @@ export function RibbonCard({svgRef,right,name,actions,image,logos}:Props){
 export function CoverCard({svgRef,right,name,actions,image,logos}:Props){
   const ink=right?.foreground??'#164638',bg=right?.background??'#e7d8a6',light=right?.light??'#f8edce',accent=right?.accent??'#57917b'
   const named=Boolean(name.trim()),title=right?.title??'Diferentes historias. Los mismos derechos.'
-  const titleFit=fitRightTitle(title,84,654,3,800,DISPLAY_FONT,267)
+  const titleFit=fitRightTitle(title,84,654,3,800,DISPLAY_FONT,237)
   const items=collectionItems(actions)
   const nameFit=collectionName(name,948,82,137)
   const step=(named?1012:1116)-427

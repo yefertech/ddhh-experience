@@ -883,6 +883,13 @@ test('Mosaico, Trama y Portada: composición adaptable, fuentes locales y firma 
     await expect(active.locator('[data-card-logo]')).toHaveCount(2)
     const textBounds=await active.locator('[data-card-text]').evaluateAll(nodes=>nodes.map(node=>{const b=(node as SVGGraphicsElement).getBBox();return{x:b.x,y:b.y,w:b.width,h:b.height,font:node.getAttribute('font-family')}}))
     for(const b of textBounds){expect(b.font).toMatch(/^'(Space Grotesk|Manrope) Variable', sans-serif$/);expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.w).toBeLessThanOrEqual(1080);expect(b.y).toBeGreaterThanOrEqual(0);expect(b.y+b.h).toBeLessThanOrEqual(1350)}
+    const layout=await active.locator('.share-card').evaluate(svg=>{
+      const title=(svg.querySelector('[data-right-title]') as SVGGraphicsElement).getBBox()
+      const actions=Array.from(svg.querySelectorAll<SVGGraphicsElement>('[data-card-action]')).map(node=>node.getBBox())
+      return {titleBottom:title.y+title.height,titleTop:title.y,actionsTop:Math.min(...actions.map(b=>b.y)),actionsBottom:Math.max(...actions.map(b=>b.y))}
+    })
+    if(label==='Trama')expect(layout.actionsBottom).toBeLessThan(layout.titleTop)
+    else expect(layout.titleBottom).toBeLessThan(layout.actionsTop)
     const controls=await page.locator('.card-deck-controls').boundingBox()
     expect(controls!.x).toBeGreaterThanOrEqual(0)
     expect(controls!.x+controls!.width).toBeLessThanOrEqual(321)
