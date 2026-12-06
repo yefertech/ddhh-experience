@@ -344,3 +344,10 @@
  .card-stack-face[data-active="false"][data-depth="8"] { transform:translate(-7px,-10px) rotate(-2deg) scale(.85); }
  .card-stack-face[data-active="false"][data-depth="9"] { transform:translate(0,-16px) scale(.83); }
 }
+
+/* Acceso a la colección sin reemplazar el carrusel ni los indicadores. */
+.deck-gallery-trigger{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:23px;padding:2px 8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:20px;background:transparent;color:inherit;font:inherit;line-height:1.1;white-space:nowrap}
+.deck-gallery-trigger svg{flex:none;color:var(--accent)}
+.deck-gallery-trigger:hover{background:#ffffff12;color:var(--accent);border-color:var(--accent)}
+.deck-gallery-trigger:focus-visible{outline-offset:2px}
+@media(max-width:760px){.deck-gallery-trigger{min-height:22px;padding:1px 6px;gap:4px}.deck-gallery-trigger svg{width:11px;height:11px}}

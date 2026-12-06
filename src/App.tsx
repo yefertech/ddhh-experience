@@ -114,7 +114,7 @@ export default function App() {
 
   useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (qrOpen) return
+      if (qrOpen || document.querySelector('dialog[open]')) return
       if (opening) {
         if (event.key === 'Escape') { event.preventDefault(); finishOpening() }
         return
@@ -227,7 +227,7 @@ export default function App() {
       </header>
 
       <section key={scene} className={scene === 'rights' ? 'scene rights-section' : scene === 'participation' ? 'scene pledge-section' : scene === 'closing' ? 'scene closing-section' : 'scene'} aria-labelledby="scene-heading" inert={opening}>
-        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={setCommitment} activeMotion={activeMotion} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={changeSignature} /> : <>
+        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={setCommitment} activeMotion={activeMotion} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={changeSignature} activeMotion={activeMotion&&visible} /> : <>
         {welcome ? <div className="scene-copy">
             <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline welcome-headline">
               <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Te damos la</span></span>

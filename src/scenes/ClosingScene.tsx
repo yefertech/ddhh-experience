@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject, PointerEvent, KeyboardEvent } from 'react'
-import { ArrowRight, ChevronLeft, ChevronRight, Download, Share2, Copy, Pencil } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Download, Share2, Copy, Pencil, LayoutGrid, ChevronDown } from 'lucide-react'
 import { rights } from '../content/rights'
 import { getDonCivico } from '../content/donCivico'
 import { getCommitmentSuggestions, type Commitment } from '../content/commitments'
 import { CardIcon, ClosingMotif, ShareCard, PosterCard, CollageCard, ManifestoCard, ConstellationCard, RootsCard, PostcardCard, MosaicCard, RibbonCard, CoverCard, CARD_STYLES, CARD_STYLE_LABELS, HASHTAG, type CardStyle } from './ClosingArtwork'
 import { cardFile, downloadCard, embedCharacter, loadCardFonts, shareMessage } from './shareCard'
+import { CardGallery } from './CardGallery'
 import './ClosingScene.css'
 
-type Props={heading:RefObject<HTMLHeadingElement|null>;value:Commitment;signature:string|null;onSignature:(name:string|null)=>void}
+type Props={heading:RefObject<HTMLHeadingElement|null>;value:Commitment;signature:string|null;onSignature:(name:string|null)=>void;activeMotion:boolean}
 type Network='WhatsApp'|'Facebook'|'Instagram'
 
 // Solo un cambio voluntario fija un diseño. La última sorpresa se recuerda
@@ -38,13 +39,17 @@ function SocialIcon({network}:{network:Network}) {
     {network==='Instagram'?<><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></>:network==='Facebook'?<path d="M14 22v-9h3l.5-3.5H14V7.2c0-1 .3-1.7 1.8-1.7H18V2.3a23 23 0 0 0-3-.3c-3 0-5 1.8-5 5v2.5H7V13h3v9Z" fill="currentColor"/>:<><path d="M20.8 11.6a8.8 8.8 0 0 1-13 7.8L3 20.8l1.3-4.6a8.8 8.8 0 1 1 16.5-4.6Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M8.3 7.5c-.6.2-1.2 1.1-1.1 2 .2 2.8 4.3 6.7 7 6.7 1.1 0 2-.6 2.1-1.5l-2.7-1.4-1 1c-1.7-.8-2.9-2-3.5-3.6l.8-1.1-1.1-2.1Z" fill="currentColor"/></>}
   </svg>
 }
-export function ClosingScene({heading,value,signature,onSignature}:Props){
+export function ClosingScene({heading,value,signature,onSignature,activeMotion}:Props){
   const [draft,setDraft]=useState(signature??'')
   const [resources,setResources]=useState<{image:string;logos:[string,string]}|null>(null)
   const [style,setStyle]=useState<CardStyle>(initialCardStyle)
   const entryStyle=useRef(style)
   const [files,setFiles]=useState<Partial<Record<CardStyle,File>>>({})
   const file=files[style]
+  const [thumbnails,setThumbnails]=useState<Partial<Record<CardStyle,string>>>({})
+  const [galleryOpen,setGalleryOpen]=useState(false)
+  const galleryTrigger=useRef<HTMLButtonElement>(null)
+  function closeGallery(){setGalleryOpen(false);galleryTrigger.current?.focus({preventScroll:true})}
   const [dragging,setDragging]=useState(false)
   const [guideSeen,setGuideSeen]=useState(false)
   const gesture=useRef<{x:number;y:number;id:number}|null>(null)
@@ -93,7 +98,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
     async function prepare(){
       for(const [variant,node] of ordered){
         if(cancelled)return
-        try{const result=await cardFile(node);if(!cancelled)setFiles(old=>({...old,[variant]:result}))}
+        try{const result=await cardFile(node,undefined,preview=>{if(!cancelled)setThumbnails(old=>({...old,[variant]:preview}))});if(!cancelled)setFiles(old=>({...old,[variant]:result}))}
         catch{if(!cancelled)setError('No se pudo preparar una tarjeta. Intenta nuevamente.')}
       }
     }
@@ -138,11 +143,11 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   }
   function confirm(name:string){
     entryStyle.current=style
-    setError('');setNotice('');setShowDescription(false);setFiles({});setResources(null)
+    setError('');setNotice('');setShowDescription(false);setFiles({});setThumbnails({});setResources(null)
     onSignature(Array.from(name.trim().replace(/\s+/g,' ')).slice(0,32).join(''))
   }
   function edit(){
-    setDraft(signature??'');setFiles({});setResources(null);setShowDescription(false);setNotice('');setError('')
+    setDraft(signature??'');setFiles({});setThumbnails({});setResources(null);setShowDescription(false);setNotice('');setError('')
     onSignature(null)
   }
   // El archivo seleccionado es obligatorio: nunca se sustituye por una URL
@@ -228,7 +233,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
         </div>
         <div className="card-deck-controls">
           <button type="button" className="deck-arrow" aria-label="Diseño anterior" onClick={()=>shiftStyle(-1)}><ChevronLeft size={21}/></button>
-          <div className="deck-choice"><span aria-live="polite">{CARD_STYLE_LABELS[style]}</span><span className="deck-marks">{CARD_STYLES.map(variant=><button key={variant} type="button" aria-label={'Elegir diseño '+CARD_STYLE_LABELS[variant]} aria-pressed={style===variant} onClick={()=>selectStyle(variant)}><i data-current={style===variant}/></button>)}</span></div>
+          <div className="deck-choice"><button ref={galleryTrigger} type="button" className="deck-gallery-trigger" aria-label={'Explorar diseños: '+CARD_STYLE_LABELS[style]} aria-haspopup="dialog" aria-expanded={galleryOpen} onClick={()=>setGalleryOpen(true)}><LayoutGrid size={13} aria-hidden="true"/><span aria-live="polite">{CARD_STYLE_LABELS[style]}</span><ChevronDown size={13} aria-hidden="true"/></button><span className="deck-marks">{CARD_STYLES.map(variant=><button key={variant} type="button" aria-label={'Elegir diseño '+CARD_STYLE_LABELS[variant]} aria-pressed={style===variant} onClick={()=>selectStyle(variant)}><i data-current={style===variant}/></button>)}</span></div>
           <button type="button" className="deck-arrow" aria-label="Siguiente diseño" onClick={()=>shiftStyle(1)}><ChevronRight size={21}/></button>
         </div>
         <div className="deck-guide" id="deck-guide" data-seen={guideSeen}>
@@ -259,6 +264,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
         </div>}
         <div className="closing-status" role="status">{error?<>{error} <button type="button" onClick={()=>{setError('');setRetry(v=>v+1)}}>Reintentar</button></>:notice||(!file?'Preparando tu imagen…':CARD_STYLE_LABELS[style]+' · PNG 1080 × 1350')}</div>
       </div>
+      {galleryOpen&&<CardGallery current={style} thumbnails={thumbnails} activeMotion={activeMotion} onClose={closeGallery} onSelect={variant=>{selectStyle(variant);closeGallery()}}/>}
     </>}
   </div>
 }

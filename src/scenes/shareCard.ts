@@ -20,7 +20,7 @@ export async function loadCardFonts(){
   if(!display.length||!body.length)throw new Error('No se cargaron las fuentes de la experiencia')
   await document.fonts.ready
 }
-export async function cardFile(svg:SVGSVGElement,options?:{width:number;height:number;filename:string}):Promise<File>{
+export async function cardFile(svg:SVGSVGElement,options?:{width:number;height:number;filename:string},onPreview?:(dataUrl:string)=>void):Promise<File>{
   const width=options?.width??CARD_WIDTH,height=options?.height??CARD_HEIGHT
   const view=svg.viewBox.baseVal
   await loadCardFonts()
@@ -55,6 +55,16 @@ export async function cardFile(svg:SVGSVGElement,options?:{width:number;height:n
       ctx.fillText(text.trimEnd(),Number(node.getAttribute('x')),Number(node.getAttribute('y')))
     }
     const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('No se pudo exportar la tarjeta')),'image/png'))
+    // Miniatura de la misma imagen final: sin volver a medir texto ni rasterizar SVG.
+    // Una incidencia en la miniatura no impide exportar el PNG original.
+    if(onPreview){
+      try{
+        const preview=document.createElement('canvas')
+        preview.width=240;preview.height=300
+        const p=preview.getContext('2d')
+        if(p){p.drawImage(canvas,0,0,240,300);onPreview(preview.toDataURL('image/jpeg',.86))}
+      }catch{/* La descarga original permanece disponible. */}
+    }
     const style=svg.getAttribute('data-card-style')
     const suffix=style&&style!=='editorial'?'-'+style:''
     return new File([blob],options?.filename??'DDHH-Gacheta-2026'+suffix+'.png',{type:'image/png'})
