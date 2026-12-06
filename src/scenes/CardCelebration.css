@@ -1,0 +1,34 @@
+/* Una celebración contenida dentro de la escena; no altera la cuadrícula
+   ni forma parte de los SVG exportados. Una única secuencia sin bucles. */
+.card-celebration{
+  position:absolute;inset:0;z-index:20;display:grid;place-items:center;
+  isolation:isolate;overflow:hidden;color:var(--ink);background:radial-gradient(ellipse at 50% 38%,#315e49 0%,#173e35 61%,#163b33 100%);
+  animation:celebration-veil 2100ms linear both;
+}
+.card-celebration-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.8dvh,15px);width:100%;max-width:760px;padding:8px 14px;text-align:center}
+.card-celebration-art{position:relative;width:min(100%,420px,46dvh);aspect-ratio:420/320;color:var(--accent)}
+.card-celebration-art>svg{display:block;width:100%;height:100%;overflow:visible}
+.celebration-orbits{animation:celebration-orbit 1500ms ease-in-out both;transform-origin:210px 158px}
+.celebration-halo{transform-origin:210px 158px;animation:celebration-halo 1550ms cubic-bezier(.16,1,.3,1) both}
+.celebration-particle{animation:celebration-converge 1250ms cubic-bezier(.24,.72,.25,1) var(--symbol-delay) both}
+.celebration-particle:nth-child(2n){color:var(--muted)}
+.celebration-seal{opacity:1}
+.celebration-card-outline,.celebration-seal-heart{animation:celebration-seal 1150ms cubic-bezier(.16,1,.3,1) 410ms both;transform-box:fill-box;transform-origin:center}
+.celebration-sparks{animation:celebration-sparks 700ms ease-out 820ms both}
+.celebration-real-card{position:absolute;left:50%;top:49.375%;width:25.714%;height:auto;aspect-ratio:4/5;object-fit:contain;border-radius:2px;transform:translate(-50%,-50%);box-shadow:0 7px 24px #0a211d88;animation:celebration-preview 600ms cubic-bezier(.16,1,.3,1) both}
+.card-celebration-message{animation:celebration-message 520ms cubic-bezier(.16,1,.3,1) 120ms both}
+.card-celebration-message h2{font-family:var(--font-display);font-weight:700;font-size:clamp(29px,6.4vw,64px);letter-spacing:-.068em;line-height:1;margin:0}
+.card-celebration-message h2 span{color:var(--accent)}
+.card-celebration-message p{font-size:clamp(12px,1.8vw,17px);color:var(--muted);line-height:1.35;max-width:34ch;margin:9px auto 0}
+.celebration-skip{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d6e4d066;border-radius:99px;color:var(--ink);background:transparent;min-height:36px;padding:5px 14px;font-size:12px;font-weight:700}
+.celebration-skip:hover{color:var(--accent);border-color:var(--accent)}
+@keyframes celebration-veil{0%{opacity:0}7%,80%{opacity:1}100%{opacity:0}}
+@keyframes celebration-converge{0%{opacity:0;transform:translate(var(--symbol-x),var(--symbol-y)) scale(.65)}22%{opacity:.9;transform:translate(var(--symbol-x),var(--symbol-y)) scale(1)}50%{opacity:.88;transform:translate(calc(var(--symbol-x)*.78),calc(var(--symbol-y)*.78)) scale(.88)}85%,100%{opacity:0;transform:translate(0,0) scale(.18)}}
+@keyframes celebration-orbit{0%{opacity:0;transform:scale(.82)}25%,55%{opacity:1}100%{opacity:0;transform:scale(.62)}}
+@keyframes celebration-halo{0%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.05)}100%{opacity:.5;transform:scale(.8)}}
+@keyframes celebration-seal{0%{opacity:0;scale:.45}65%{opacity:1;scale:1.035}100%{opacity:1;scale:1}}
+@keyframes celebration-sparks{0%{opacity:0}45%{opacity:.9}100%{opacity:.25}}
+@keyframes celebration-preview{0%{opacity:0;transform:translate(-50%,-50%) scale(.92)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes celebration-message{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-height:450px){.card-celebration-art{width:min(200px,40dvh)}.card-celebration-content{gap:3px}.card-celebration-message h2{font-size:clamp(22px,5vw,32px)}.card-celebration-message p{margin-top:4px}.celebration-skip{min-height:30px}}
+@media(prefers-reduced-motion:reduce){.card-celebration,.card-celebration *{animation:none!important}}
