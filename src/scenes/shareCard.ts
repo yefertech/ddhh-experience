@@ -20,10 +20,12 @@ export async function loadCardFonts(){
   if(!display.length||!body.length)throw new Error('No se cargaron las fuentes de la experiencia')
   await document.fonts.ready
 }
-export async function cardFile(svg:SVGSVGElement):Promise<File>{
+export async function cardFile(svg:SVGSVGElement,options?:{width:number;height:number;filename:string}):Promise<File>{
+  const width=options?.width??CARD_WIDTH,height=options?.height??CARD_HEIGHT
+  const view=svg.viewBox.baseVal
   await loadCardFonts()
   const copy=svg.cloneNode(true) as SVGSVGElement
-  copy.setAttribute('width',String(CARD_WIDTH));copy.setAttribute('height',String(CARD_HEIGHT))
+  copy.setAttribute('width',String(width));copy.setAttribute('height',String(height))
   // La animación nunca se exporta; solo el estado final.
   copy.removeAttribute('class')
   const textNodes=Array.from(copy.querySelectorAll<SVGTextElement>('[data-card-text]'))
@@ -31,10 +33,11 @@ export async function cardFile(svg:SVGSVGElement):Promise<File>{
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}))
   try{
     const img=await loadImage(url)
-    const canvas=document.createElement('canvas');canvas.width=CARD_WIDTH;canvas.height=CARD_HEIGHT
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height
     const ctx=canvas.getContext('2d')
     if(!ctx)throw new Error('Canvas no disponible')
-    ctx.drawImage(img,0,0,CARD_WIDTH,CARD_HEIGHT)
+    ctx.drawImage(img,0,0,width,height)
+    ctx.setTransform(width/view.width,0,0,height/view.height,-view.x*width/view.width,-view.y*height/view.height)
     // El SVG como imagen no siempre puede resolver fuentes web. Canvas usa
     // las fuentes locales precargadas del documento y las coordenadas SVG.
     for(const node of textNodes){
@@ -54,7 +57,7 @@ export async function cardFile(svg:SVGSVGElement):Promise<File>{
     const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('No se pudo exportar la tarjeta')),'image/png'))
     const style=svg.getAttribute('data-card-style')
     const suffix=style&&style!=='editorial'?'-'+style:''
-    return new File([blob],'DDHH-Gacheta-2026'+suffix+'.png',{type:'image/png'})
+    return new File([blob],options?.filename??'DDHH-Gacheta-2026'+suffix+'.png',{type:'image/png'})
   }finally{URL.revokeObjectURL(url)}
 }
 export function downloadCard(file:File){

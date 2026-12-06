@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
-import { ArrowDown, ArrowUp, Pause, Play, CreditCard, Pencil } from 'lucide-react'
+import { ArrowDown, ArrowUp, Pause, Play, CreditCard, Pencil, QrCode } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
 import { WelcomeArtwork } from './artwork/ExperienceArtwork'
 import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
@@ -13,7 +13,10 @@ import { type Commitment, emptyCommitment, getCommitmentSuggestions } from './co
 import { ClosingScene } from './scenes/ClosingScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
+import { lazy, Suspense } from 'react'
 import './App.css'
+
+const PrintQr = lazy(() => import('./components/PrintQr'))
 
 // El orden es la única fuente de verdad para botones, teclado, rueda y gestos.
 const SCENES = [
@@ -73,6 +76,9 @@ export default function App() {
     } catch { /* El estado React sigue funcionando si el navegador bloquea storage. */ }
   },[])
   const [paused, setPaused] = useState(false)
+  const [qrOpen, setQrOpen] = useState(false)
+  const qrButton = useRef<HTMLButtonElement>(null)
+  const closeQr = useCallback(() => { setQrOpen(false); qrButton.current?.focus({preventScroll:true}) }, [])
   const [opening, setOpening] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const finishOpening = useCallback(() => setOpening(false), [])
   const { reduced, visible } = useMotionPreference()
@@ -86,11 +92,11 @@ export default function App() {
     if (reduced) finishOpening()
   }, [reduced, finishOpening])
   const go = useCallback((next: Scene) => {
-    if (opening || next === scene) return
+    if (opening || qrOpen || next === scene) return
     changed.current = true
     setDirection(SCENES.findIndex(item => item.id === next) > SCENES.findIndex(item => item.id === scene) ? 'forward' : 'back')
     setScene(next)
-  }, [scene, opening])
+  }, [scene, opening, qrOpen])
 
   useEffect(() => {
     if (changed.current) {
@@ -101,6 +107,7 @@ export default function App() {
 
   useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (qrOpen) return
       if (opening) {
         if (event.key === 'Escape') { event.preventDefault(); finishOpening() }
         return
@@ -116,7 +123,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [scene, go, opening, finishOpening])
+  }, [scene, go, opening, finishOpening, qrOpen])
 
   // Una rueda o gesto del trackpad cambia de escena, no desplaza el documento.
   // En tamaños extremos se conserva el desplazamiento nativo para accesibilidad.
@@ -202,6 +209,7 @@ export default function App() {
       <div className="experience-texture" aria-hidden="true" />
       <header className="experience-header" inert={opening}>
         <div className="header-controls">
+          <button ref={qrButton} className="icon-control" type="button" aria-label="QR para imprimir" title="QR para imprimir" aria-haspopup="dialog" aria-expanded={qrOpen} onClick={()=>setQrOpen(true)}><QrCode size={19} strokeWidth={1.7} aria-hidden="true"/></button>
           <button className="icon-control" type="button"
             onClick={() => setPaused(value => !value)} disabled={reduced}
             aria-label={reduced ? 'Movimiento reducido por preferencia del dispositivo' : paused ? 'Activar animaciones' : 'Pausar animaciones'}
@@ -242,6 +250,7 @@ export default function App() {
         </nav>
       </footer>
       {opening && <OpeningCurtain visible={visible} onComplete={finishOpening} />}
+      {qrOpen && <Suspense fallback={<div role="status" style={{position:'fixed',inset:'auto 1rem 1rem',zIndex:10,textAlign:'center',pointerEvents:'none'}}>Preparando QR…</div>}><PrintQr activeMotion={activeMotion} onClose={closeQr}/></Suspense>}
     </main>
   )
 }
