@@ -526,7 +526,7 @@ test('pila de tarjetas: flechas, gesto, teclado y descarga del diseño activo',a
   await page.getByRole('button',{name:'Revelar mi tarjeta'}).click()
   const stage=page.locator('.closing-experience')
   const active=page.locator('.card-stack-face[data-active="true"]')
-  await expect(page.locator('.card-stack-face')).toHaveCount(7)
+  await expect(page.locator('.card-stack-face')).toHaveCount(10)
   await expect(page.locator('.deck-guide')).toContainText('Desliza la tarjeta para cambiar de diseño')
   await expect(stage).toHaveAttribute('data-card-ready','true',{timeout:15000})
   await expect(active).toHaveAttribute('data-face','editorial')
@@ -601,7 +601,7 @@ test('pila de tarjetas: flechas, gesto, teclado y descarga del diseño activo',a
   expect(fifthBytes.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a')
   expect(fifthBytes.readUInt32BE(16)).toBe(1080)
   expect(fifthBytes.readUInt32BE(20)).toBe(1350)
-  for(const variant of ['roots','postcard']){
+  for(const variant of ['roots','postcard','mosaic','ribbon','cover']){
     await page.getByRole('button',{name:'Siguiente diseño'}).click()
     await expect(active).toHaveAttribute('data-face',variant)
     await expect(stage).toHaveAttribute('data-card-ready','true',{timeout:20000})
@@ -621,7 +621,7 @@ test('pila de tarjetas: flechas, gesto, teclado y descarga del diseño activo',a
   await page.getByRole('button',{name:'Siguiente diseño'}).click()
   await expect(active).toHaveAttribute('data-face','editorial')
   await page.getByRole('button',{name:'Diseño anterior'}).click()
-  await expect(active).toHaveAttribute('data-face','postcard')
+  await expect(active).toHaveAttribute('data-face','cover')
   await page.getByRole('button',{name:'Elegir diseño Póster'}).click()
   await expect(active).toHaveAttribute('data-face','poster')
   await page.getByRole('button',{name:'Cambiar mi derecho'}).click()
@@ -663,7 +663,7 @@ test('collage: nombre largo y tres recortes sin desbordar, también anónimo',as
   for(const b of manifestoBounds){expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.w).toBeLessThanOrEqual(1080);expect(b.y+b.h).toBeLessThan(1350)}
 })
 
-test('titulares completos en los siete diseños: 11 derechos con nombre largo',async({page})=>{
+test('titulares completos en los diez diseños: 11 derechos con nombre largo',async({page})=>{
   test.setTimeout(150000)
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
@@ -685,7 +685,7 @@ test('titulares completos en los siete diseños: 11 derechos con nombre largo',a
       await page.getByLabel('Tu nombre o apodo').fill('Carmen Silva Venegas')
       await page.getByRole('button',{name:'Revelar mi tarjeta'}).click()
     }
-    await expect(page.locator('[data-right-title]')).toHaveCount(7)
+    await expect(page.locator('[data-right-title]')).toHaveCount(10)
     const results=await page.locator('[data-right-title]').evaluateAll(groups=>groups.map(group=>({
       style:group.closest('svg')?.getAttribute('data-card-style'),
       width:Number(group.getAttribute('data-title-width')),
@@ -843,7 +843,7 @@ test('Raíces y Correspondencia: firma inferior, tres compromisos, nombre opcion
     const fonts=await active.locator('[data-card-text]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('font-family')))
     expect(fonts.length).toBeGreaterThan(0)
     for(const font of fonts)expect(font).toMatch(/^'(Space Grotesk|Manrope) Variable', sans-serif$/)
-    await expect(active.locator('[data-card-name] [data-card-text]').first()).toHaveAttribute('font-family', "'Space Grotesk Variable', sans-serif")
+    await expect(active.locator('[data-card-name] [data-card-text]').filter({hasText:'María Fernanda'}).first()).toHaveAttribute('font-family', "'Space Grotesk Variable', sans-serif")
     const b=await active.locator('.share-card').evaluate(svg=>{
       const box=(s:string)=>(svg.querySelector(s) as SVGGraphicsElement).getBBox()
       const title=box('[data-right-title]'),name=box('[data-card-name]')
@@ -861,4 +861,44 @@ test('Raíces y Correspondencia: firma inferior, tres compromisos, nombre opcion
     await expect(active.locator('[data-card-action]')).toHaveCount(3)
     await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:20000})
   }
+})
+
+test('Mosaico, Trama y Portada: composición adaptable, fuentes locales y firma opcional',async({page})=>{
+  test.setTimeout(90000)
+  await page.setViewportSize({width:320,height:568})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/')
+  await page.getByRole('button',{name:'Crea tu tarjeta',exact:true}).click()
+  await page.locator('.pledge-right[data-right="libertad-cultos-religion"]').click()
+  for(const chip of (await page.locator('.pledge-chip').all()).slice(0,3))await chip.click()
+  await page.getByRole('button',{name:'Crea tu tarjeta',exact:true}).click()
+  await page.getByLabel('Tu nombre o apodo').fill('María Fernanda Rodríguez López')
+  await page.getByRole('button',{name:'Revelar mi tarjeta'}).click()
+  const active=page.locator('.card-stack-face[data-active="true"]')
+  for(const label of ['Mosaico','Trama','Portada']){
+    await page.getByRole('button',{name:'Elegir diseño '+label}).click()
+    await expect(active.locator('[data-card-action]')).toHaveCount(3)
+    await expect(active.locator('[data-card-name]')).toContainText('María Fernanda')
+    await expect(active.locator('[data-background-right]')).toHaveCount(11)
+    await expect(active.locator('[data-card-logo]')).toHaveCount(2)
+    const textBounds=await active.locator('[data-card-text]').evaluateAll(nodes=>nodes.map(node=>{const b=(node as SVGGraphicsElement).getBBox();return{x:b.x,y:b.y,w:b.width,h:b.height,font:node.getAttribute('font-family')}}))
+    for(const b of textBounds){expect(b.font).toMatch(/^'(Space Grotesk|Manrope) Variable', sans-serif$/);expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.w).toBeLessThanOrEqual(1080);expect(b.y).toBeGreaterThanOrEqual(0);expect(b.y+b.h).toBeLessThanOrEqual(1350)}
+    const controls=await page.locator('.card-deck-controls').boundingBox()
+    expect(controls!.x).toBeGreaterThanOrEqual(0)
+    expect(controls!.x+controls!.width).toBeLessThanOrEqual(321)
+  }
+  await page.getByRole('button',{name:'Cambiar nombre'}).click()
+  await page.getByRole('button',{name:'Continuar sin nombre'}).click()
+  for(const label of ['Mosaico','Trama','Portada']){
+    await page.getByRole('button',{name:'Elegir diseño '+label}).click()
+    await expect(active.locator('.share-card')).toHaveAttribute('data-card-layout','anonymous')
+    await expect(active.locator('[data-card-name]')).toHaveCount(0)
+    await expect(active.locator('[data-card-action]')).toHaveCount(3)
+    await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:20000})
+  }
+  await page.locator('.card-stack').focus()
+  await page.keyboard.press('End')
+  await expect(active).toHaveAttribute('data-face','cover')
+  await page.keyboard.press('ArrowRight')
+  await expect(active).toHaveAttribute('data-face','editorial')
 })

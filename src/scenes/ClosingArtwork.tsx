@@ -9,8 +9,9 @@ export const CARD_HEIGHT = 1350
 
 export const DISPLAY_FONT = "'Space Grotesk Variable', sans-serif"
 export const BODY_FONT = "'Manrope Variable', sans-serif"
+let measurementContext:CanvasRenderingContext2D|null=null
 const measure = (text:string,size:number,weight:number,family:string) => {
-  const ctx=document.createElement('canvas').getContext('2d')
+  const ctx=measurementContext??(measurementContext=document.createElement('canvas').getContext('2d'))
   if(!ctx)return text.length*size*.6
   ctx.font=weight+' '+size+'px '+family
   return ctx.measureText(text).width
@@ -172,9 +173,9 @@ export function ClosingMotif({right}:{right?:Right}) { return <PledgeSymbol name
 
 /** Segunda composición: un cartel cívico de alto contraste, con una
  *  retícula asimétrica y el personaje en un sol recortado por cintas. */
-export type CardStyle='editorial'|'poster'|'collage'|'manifesto'|'constellation'|'roots'|'postcard'
-export const CARD_STYLES = ['editorial','poster','collage','manifesto','constellation','roots','postcard'] as const
-export const CARD_STYLE_LABELS: Record<CardStyle,string> = { editorial:'Editorial',poster:'Póster',collage:'Collage',manifesto:'Manifiesto',constellation:'Constelación',roots:'Raíces',postcard:'Correspondencia' }
+export type CardStyle='editorial'|'poster'|'collage'|'manifesto'|'constellation'|'roots'|'postcard'|'mosaic'|'ribbon'|'cover'
+export const CARD_STYLES = ['editorial','poster','collage','manifesto','constellation','roots','postcard','mosaic','ribbon','cover'] as const
+export const CARD_STYLE_LABELS: Record<CardStyle,string> = { editorial:'Editorial',poster:'Póster',collage:'Collage',manifesto:'Manifiesto',constellation:'Constelación',roots:'Raíces',postcard:'Correspondencia',mosaic:'Mosaico',ribbon:'Trama',cover:'Portada' }
 export function PosterCard({svgRef,right,name,actions,image,logos}:Props){
   const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
   const personalized=Boolean(name.trim())
@@ -696,6 +697,226 @@ export function PostcardCard({svgRef,right,name,actions,image,logos}:Props){
       <CardText lines={['2026']} x={124} y={1269} size={23} weight={700} family={BODY_FONT} ink={ink} anchor="middle"/>
       <CardText lines={['Día Internacional de los Derechos Humanos']} x={223} y={1230} size={29} weight={700} family={BODY_FONT} ink={ink}/>
       <CardText lines={[HASHTAG]} x={223} y={1271} size={32} weight={800} family={BODY_FONT} ink={ink}/>
+    </g>
+  </svg>
+}
+
+/* Las tres últimas piezas comparten recursos, no una plantilla visual.
+ * Todas las coordenadas tipográficas son absolutas para mantener el PNG
+ * idéntico a la composición SVG, sin depender de transformaciones de texto. */
+function CollectionBrands({logos,y=1240}: {logos:Props['logos'];y?:number}){
+  return <g aria-label="Alcaldía de Gachetá y Escuela de Liderazgo y Cultura Ciudadana">
+    <rect x="0" y={y} width="1080" height="110" fill="#fff"/>
+    <image data-card-logo="alcaldia" href={logos[0]} x="152" y={y+4} width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
+    <image data-card-logo="escuela" href={logos[1]} x="608" y={y+4} width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
+  </g>
+}
+function collectionItems(actions:Props['actions']){
+  return actions.length?actions:[{id:'general',symbol:'heart',text:'La dignidad, el respeto y la igualdad nos unen.'}]
+}
+function collectionName(name:string,width:number,max:number,height:number){
+  return fitRightTitle(name,max,width,2,700,DISPLAY_FONT,height)
+}
+function CollectionIcon({symbol,ink,scale=2,className}:{symbol:string;ink:string;scale?:number;className?:string}){
+  return <path className={className} d={motifs[symbol]??motifs.star} transform={'scale('+scale+')'} pathLength="1" fill="none" stroke={ink} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+}
+
+/** Mosaico: una retícula de azulejos contemporáneos. La identidad gráfica
+ * surge de las piezas; los compromisos ocupan módulos propios. */
+export function MosaicCard({svgRef,right,name,actions,image,logos}:Props){
+  const ink=right?.foreground??'#164638',bg=right?.background??'#e7d8a6',light=right?.light??'#f8edce',accent=right?.accent??'#57917b'
+  const named=Boolean(name.trim()),title=right?.title??'Diferentes historias. Los mismos derechos.'
+  const titleFit=fitRightTitle(title,88,920,2,800,BODY_FONT,190)
+  const titleY=87+titleFit.size*.85
+  const items=collectionItems(actions)
+  const nameFit=collectionName(name,920,76,116)
+  const rowTop=346,rowBottom=named?980:1112,step=(rowBottom-rowTop)/items.length
+  const rows=items.map(item=>({...item,fit:fitRightTitle(item.text,items.length===1?46:items.length===2?41:36,398,4,700,DISPLAY_FONT,step-77)}))
+  return <svg ref={svgRef} className="share-card mosaic-card" data-card-style="mosaic" data-card-layout={named?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta Mosaico '+(named?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')}>
+    <rect width="1080" height="1350" fill={light}/>
+    <g className="mosaic-header">
+      <rect x="32" y="32" width="1016" height="284" rx="26" fill={ink}/>
+      <CardText lines={[actions.length?'MI COMPROMISO CON':'UN MENSAJE QUE NOS UNE']} x={80} y={83} size={29} weight={800} family={DISPLAY_FONT} ink={light}/>
+      <g data-right-title="true" data-title-width="920"><CardText lines={titleFit.lines} x={80} y={titleY} size={titleFit.size} step={titleFit.size*1.08} weight={800} family={BODY_FONT} ink={light}/></g>
+      <path d="M80 271h82m12 0h26m12 0h10" fill="none" stroke={bg} strokeWidth="5" strokeLinecap="round"/>
+    </g>
+    <g className="mosaic-portrait">
+      <rect x="32" y="332" width="494" height="480" rx="26" fill={bg}/>
+      <path d="M32 578Q32 332 279 332V578Z" fill={light} opacity=".78"/>
+      <path d="M526 578Q526 812 279 812V578Z" fill={accent} opacity=".52"/>
+      <circle cx="279" cy="568" r="179" fill={light} opacity=".78"/>
+      <image data-card-image="true" href={image} x="53" y="349" width="452" height="446" preserveAspectRatio="xMidYMid meet"/>
+      <path d="M69 743v33h33M490 401v-33h-33" stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" opacity=".65"/>
+    </g>
+    <g className="mosaic-symbols">
+      {rights.map((r,i)=>{
+        const col=i%6,row=Math.floor(i/6),x=32+col*83,y=828+row*76,active=r.id===right?.id
+        return <g key={r.id} data-background-right={r.id} transform={'translate('+x+' '+y+')'}>
+          <g className="mosaic-tile" style={{'--card-delay':(250+i*50)+'ms'} as CSSProperties}>
+            <rect width="79" height="72" rx="13" fill={active?ink:i%3===0?bg:accent} opacity={active?1:i%3===0?.9:.32}/>
+            <g transform="translate(39.5 36)"><CollectionIcon symbol={r.motif} ink={active?light:ink} scale={1.35}/></g>
+          </g>
+        </g>
+      })}
+      <g transform="translate(486 940)" fill={ink}><path d="M0 -18L4 -4L18 0L4 4L0 18L-4 4L-18 0L-4 -4Z"/></g>
+    </g>
+    <g className="mosaic-actions">
+      {rows.map((row,i)=>{
+        const top=rowTop+step*i,center=top+step*.5,baseline=center+23-(row.fit.lines.length-1)*row.fit.size*1.12/2+row.fit.size*.34
+        return <g key={row.id} className="mosaic-action" data-card-action={row.id} style={{'--card-delay':(600+i*155)+'ms'} as CSSProperties}>
+          <rect x="542" y={top-14} width="506" height={step-14} rx="26" fill={i%2===0?bg:'#fff'} opacity=".94"/>
+          <g transform={'translate(795 '+(center-32-row.fit.lines.length*row.fit.size*.49)+')'} data-symbol={row.symbol}>
+            <circle r="29" fill={light}/><CollectionIcon symbol={row.symbol} ink={ink} scale={1.45} className="collection-draw"/>
+          </g>
+          <CardText lines={row.fit.lines} x={795} y={baseline} size={row.fit.size} step={row.fit.size*1.12} weight={700} family={DISPLAY_FONT} ink={ink} anchor="middle"/>
+        </g>
+      })}
+    </g>
+    {named?<g className="mosaic-name" data-card-name="true">
+      <rect x="32" y="994" width="1016" height="132" rx="26" fill={ink}/>
+      <CardText lines={nameFit.lines} x={540} y={1060-(nameFit.lines.length-1)*nameFit.size*1.04/2+nameFit.size*.34} size={nameFit.size} step={nameFit.size*1.04} weight={700} family={DISPLAY_FONT} ink={light} anchor="middle"/>
+    </g>:<g className="mosaic-name">
+      <CardText lines={['Diferentes historias.','Los mismos derechos.']} x={52} y={1026} size={34} weight={700} family={DISPLAY_FONT} ink={ink}/>
+    </g>}
+    <g className="collection-footer">
+      <CardText lines={['10 DE DICIEMBRE · 2026']} x={48} y={1167} size={30} weight={800} family={BODY_FONT} ink={ink}/>
+      <CardText lines={['Día Internacional de los Derechos Humanos']} x={48} y={1207} size={24} weight={650} family={BODY_FONT} ink={ink}/>
+      <CardText lines={[HASHTAG]} x={1032} y={1167} size={30} weight={800} family={DISPLAY_FONT} ink={ink} anchor="end"/>
+      <CollectionBrands logos={logos}/>
+    </g>
+  </svg>
+}
+
+/** Trama: cintas de color entrelazadas, inspiradas en la unión. El nombre
+ * queda al centro izquierda y el derecho se lee al final de la trayectoria. */
+export function RibbonCard({svgRef,right,name,actions,image,logos}:Props){
+  const ink=right?.foreground??'#164638',bg=right?.background??'#e7d8a6',light=right?.light??'#f8edce',accent=right?.accent??'#57917b'
+  const named=Boolean(name.trim()),title=right?.title??'Diferentes historias. Los mismos derechos.'
+  const titleFit=fitRightTitle(title,84,944,2,800,BODY_FONT,190)
+  const nameFit=collectionName(name,490,76,164)
+  const items=collectionItems(actions)
+  const step=334/items.length
+  const rows=items.map(item=>({...item,fit:fitRightTitle(item.text,items.length===1?50:items.length===2?44:37,820,3,650,BODY_FONT,step-14)}))
+  return <svg ref={svgRef} className="share-card ribbon-card" data-card-style="ribbon" data-card-layout={named?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta Trama '+(named?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')}>
+    <rect width="1080" height="1350" fill={light}/>
+    <g className="ribbon-weave" aria-hidden="true">
+      <path d="M0 0H1080V469Q860 529 610 431T0 467Z" fill={bg}/>
+      <path className="ribbon-flow" d="M-120 340C160 40 270 560 568 315S935 75 1170 280" stroke={ink} strokeWidth="132" fill="none" opacity=".13" pathLength="1"/>
+      <path className="ribbon-flow ribbon-flow-second" d="M-120 178C141 480 300 22 564 186S909 511 1190 153" stroke={accent} strokeWidth="116" fill="none" opacity=".46" pathLength="1"/>
+      <path d="M-20 434Q180 344 383 457T1100 424V502H0Z" fill={light}/>
+      <g transform="translate(809 245)" fill={light}><circle r="196"/><circle r="212" fill="none" stroke={ink} strokeWidth="2" strokeDasharray="3 9" opacity=".6"/></g>
+    </g>
+    <g className="ribbon-date">
+      <CardText lines={['10 DIC · 2026']} x={64} y={67} size={34} weight={800} family={DISPLAY_FONT} ink={ink}/>
+      <CardText lines={['Día Internacional de los','Derechos Humanos']} x={64} y={106} size={27} step={33} weight={650} family={BODY_FONT} ink={ink}/>
+    </g>
+    {named?<g className="ribbon-name" data-card-name="true">
+      <CardText lines={nameFit.lines} x={64} y={260-(nameFit.lines.length-1)*nameFit.size*1.08/2+nameFit.size*.34} size={nameFit.size} step={nameFit.size*1.08} weight={700} family={DISPLAY_FONT} ink={ink}/>
+    </g>:<g className="ribbon-name">
+      <CardText lines={['Nos une','la dignidad.']} x={64} y={230} size={64} step={69} weight={700} family={DISPLAY_FONT} ink={ink}/>
+    </g>}
+    <g className="ribbon-person">
+      <image data-card-image="true" href={image} x="568" y="38" width="470" height="411" preserveAspectRatio="xMidYMid meet"/>
+    </g>
+    <g className="ribbon-symbols">
+      {rights.map((r,i)=>{
+        const x=64+i*95.2,y=477+(i%2?8:-8),active=r.id===right?.id
+        return <g key={r.id} data-background-right={r.id} transform={'translate('+x+' '+y+')'}>
+          <g className="ribbon-symbol" style={{'--card-delay':(350+i*55)+'ms'} as CSSProperties}>
+            <circle r={active?33:26} fill={active?ink:bg} stroke={ink} strokeWidth="1.5"/>
+            <CollectionIcon symbol={r.motif} ink={active?light:ink} scale={active?1.35:1.08}/>
+          </g>
+        </g>
+      })}
+    </g>
+    <g className="ribbon-actions">
+      {rows.map((row,i)=>{
+        const center=527+step*(i+.5),flip=i%2===1,baseline=center-(row.fit.lines.length-1)*row.fit.size*1.12/2+row.fit.size*.34
+        return <g key={row.id} className="ribbon-action" data-card-action={row.id} style={{'--card-delay':(760+i*145)+'ms'} as CSSProperties}>
+          <g transform={'translate('+(flip?982:98)+' '+center+')'} data-symbol={row.symbol}>
+            <path d="M-36 -36H36V15L0 42L-36 15Z" fill={bg}/>
+            <CollectionIcon symbol={row.symbol} ink={ink} scale={1.9} className="collection-draw"/>
+          </g>
+          <CardText lines={row.fit.lines} x={flip?921:160} y={baseline} size={row.fit.size} step={row.fit.size*1.12} weight={650} family={BODY_FONT} ink={ink} anchor={flip?'end':'start'}/>
+        </g>
+      })}
+    </g>
+    <g className="ribbon-title">
+      <path d="M0 882Q180 844 395 882T790 878T1080 872V1240H0Z" fill={ink}/>
+      <path d="M0 882Q180 844 395 882T790 878T1080 872" stroke={accent} strokeWidth="9" fill="none"/>
+      <CardText lines={[actions.length?'Mi compromiso con':'Un mensaje que nos une']} x={68} y={942} size={32} weight={650} family={DISPLAY_FONT} ink={light}/>
+      <g data-right-title="true" data-title-width="944"><CardText lines={titleFit.lines} x={68} y={966+titleFit.size*.85} size={titleFit.size} step={titleFit.size*1.08} weight={800} family={BODY_FONT} ink={light}/></g>
+      <CardText lines={[HASHTAG]} x={1012} y={1204} size={36} weight={800} family={DISPLAY_FONT} ink={light} anchor="end"/>
+      <path d="M68 1190h80m15 0h26m15 0h8" stroke={bg} strokeWidth="4" strokeLinecap="round"/>
+    </g>
+    <g className="collection-footer"><CollectionBrands logos={logos}/></g>
+  </svg>
+}
+
+/** Portada: lenguaje de revista de diseño, fecha monumental y retrato
+ * desplazado hacia el borde. Los compromisos se leen en una columna. */
+export function CoverCard({svgRef,right,name,actions,image,logos}:Props){
+  const ink=right?.foreground??'#164638',bg=right?.background??'#e7d8a6',light=right?.light??'#f8edce',accent=right?.accent??'#57917b'
+  const named=Boolean(name.trim()),title=right?.title??'Diferentes historias. Los mismos derechos.'
+  const titleFit=fitRightTitle(title,84,654,3,800,DISPLAY_FONT,267)
+  const items=collectionItems(actions)
+  const nameFit=collectionName(name,948,82,137)
+  const step=(named?1012:1116)-427
+  const rowHeight=step/items.length
+  const rows=items.map(item=>({...item,fit:fitRightTitle(item.text,items.length===1?52:items.length===2?46:40,455,4,650,BODY_FONT,rowHeight-94)}))
+  return <svg ref={svgRef} className="share-card cover-card" data-card-style="cover" data-card-layout={named?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta Portada '+(named?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')}>
+    <rect width="1080" height="1350" fill={light}/>
+    <g className="cover-masthead">
+      <rect width="1080" height="105" fill={ink}/>
+      <CardText lines={['DERECHOS HUMANOS']} x={64} y={69} size={49} weight={800} family={DISPLAY_FONT} ink={light}/>
+      <CardText lines={['GACHETÁ']} x={1016} y={67} size={32} weight={800} family={BODY_FONT} ink={light} anchor="end"/>
+      <rect x="32" y="125" width="278" height="274" rx="4" fill={bg}/>
+      <CardText lines={['10']} x={171} y={278} size={172} weight={800} family={DISPLAY_FONT} ink={ink} anchor="middle"/>
+      <CardText lines={['DICIEMBRE']} x={171} y={331} size={31} weight={800} family={BODY_FONT} ink={ink} anchor="middle"/>
+      <CardText lines={['2026']} x={171} y={374} size={34} weight={700} family={DISPLAY_FONT} ink={ink} anchor="middle"/>
+    </g>
+    <g className="cover-title">
+      <CardText lines={[actions.length?'Mi compromiso con':'Un mensaje que nos une']} x={345} y={158} size={30} weight={650} family={BODY_FONT} ink={ink}/>
+      <g data-right-title="true" data-title-width="654"><CardText lines={titleFit.lines} x={345} y={178+titleFit.size*.85} size={titleFit.size} step={titleFit.size*1.08} weight={800} family={DISPLAY_FONT} ink={ink}/></g>
+    </g>
+    <g className="cover-art">
+      <path d="M587 428H1080V1115H558L603 891L553 676Z" fill={bg}/>
+      <circle cx="835" cy="718" r="213" fill={accent} opacity=".37"/>
+      <circle cx="835" cy="718" r="231" fill="none" stroke={ink} strokeWidth="2" opacity=".43"/>
+      <path d="M583 976L1080 467M659 1072L1080 630" fill="none" stroke={light} strokeWidth="23" opacity=".6"/>
+      <image data-card-image="true" href={image} x="569" y="462" width="491" height={named?425:520} preserveAspectRatio="xMidYMid meet"/>
+      <g transform="translate(1014 454)" fill={ink}><path d="M0 -22L5 -5L22 0L5 5L0 22L-5 5L-22 0L-5 -5Z"/></g>
+    </g>
+    <g className="cover-rights">
+      {rights.map((r,i)=>{
+        const x=613+(i%6)*78,y=(named?926:1010)+Math.floor(i/6)*65,active=r.id===right?.id
+        return <g key={r.id} data-background-right={r.id} transform={'translate('+x+' '+y+')'}>
+          <g className="cover-pictogram" style={{'--card-delay':(380+i*55)+'ms'} as CSSProperties}>
+            <circle r="27" fill={active?ink:light} opacity={active?1:.9}/>
+            <CollectionIcon symbol={r.motif} ink={active?light:ink} scale={1.13}/>
+          </g>
+        </g>
+      })}
+    </g>
+    <g className="cover-actions">
+      {rows.map((row,i)=>{
+        const top=427+i*rowHeight
+        return <g key={row.id} className="cover-action" data-card-action={row.id} style={{'--card-delay':(690+i*145)+'ms'} as CSSProperties}>
+          <g transform={'translate(92 '+(top+35)+')'} data-symbol={row.symbol}>
+            <circle r="29" fill={bg}/><CollectionIcon symbol={row.symbol} ink={ink} scale={1.48} className="collection-draw"/>
+          </g>
+          <CardText lines={row.fit.lines} x={64} y={top+78+row.fit.size*.78} size={row.fit.size} step={row.fit.size*1.12} weight={650} family={BODY_FONT} ink={ink}/>
+        </g>
+      })}
+    </g>
+    {named?<g className="cover-name" data-card-name="true">
+      <rect x="32" y="1021" width="1016" height="155" fill={ink}/>
+      <CardText lines={nameFit.lines} x={540} y={1098-(nameFit.lines.length-1)*nameFit.size*1.04/2+nameFit.size*.34} size={nameFit.size} step={nameFit.size*1.04} weight={700} family={DISPLAY_FONT} ink={light} anchor="middle"/>
+    </g>:<g className="cover-name"><CardText lines={['Diferentes historias. Los mismos derechos.']} x={64} y={1159} size={36} weight={700} family={DISPLAY_FONT} ink={ink}/></g>}
+    <g className="collection-footer">
+      <CardText lines={['Día Internacional de los Derechos Humanos']} x={64} y={1213} size={25} weight={650} family={BODY_FONT} ink={ink}/>
+      <CardText lines={[HASHTAG]} x={1016} y={1213} size={29} weight={800} family={DISPLAY_FONT} ink={ink} anchor="end"/>
+      <CollectionBrands logos={logos}/>
     </g>
   </svg>
 }
