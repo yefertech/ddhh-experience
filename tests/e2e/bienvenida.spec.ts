@@ -994,3 +994,30 @@ test('la selección inicial puede alcanzar el último diseño sin intervención'
   await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:20000})
   expect(await page.evaluate(()=>sessionStorage.getItem('ddhh-gacheta:card-style:v1'))).toBeNull()
 })
+
+test('identidad social: metadatos en HTML sin React e imágenes estáticas',async({request,page})=>{
+  const response=await request.get('/')
+  const html=await response.text()
+  expect(response.ok()).toBeTruthy()
+  expect(html).toContain('property="og:image"')
+  expect(html).toContain('content="1200"')
+  expect(html).toContain('content="630"')
+  expect(html).toContain('name="twitter:card" content="summary_large_image"')
+  expect(html).toContain('rel="apple-touch-icon"')
+  const social=await request.get('/assets/social/ddhh-gacheta-2026.jpg')
+  expect(social.ok()).toBeTruthy()
+  expect(social.headers()['content-type']).toContain('image/jpeg')
+  const bytes=await social.body()
+  expect(bytes.subarray(0,2).toString('hex')).toBe('ffd8')
+  expect(bytes.length).toBeLessThan(500000)
+  await page.goto('/')
+  for(const [file,w,h] of [['ddhh-gacheta-2026.jpg',1200,630],['favicon-32.png',32,32],['apple-touch-icon.png',180,180]] as const){
+    const dimensions=await page.evaluate(async file=>{
+      const img=new Image()
+      img.src='/assets/social/'+file
+      await img.decode()
+      return [img.naturalWidth,img.naturalHeight]
+    },file)
+    expect(dimensions).toEqual([w,h])
+  }
+})

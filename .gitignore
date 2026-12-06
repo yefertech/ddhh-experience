@@ -25,3 +25,6 @@ dist-ssr
 
 # SVG de Adobe generados desde sus fuentes comprimidas
 /public/assets/don-civico/svg/
+
+# Identidad social generada a partir de los recursos originales en dev/build
+/public/assets/social/

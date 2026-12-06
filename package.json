@@ -4,11 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/preparar-vectores.mjs && vite",
-    "build": "node scripts/preparar-vectores.mjs && tsc -b && vite build",
+    "dev": "node scripts/preparar-vectores.mjs && node scripts/preparar-identidad.mjs && vite",
+    "build": "node scripts/preparar-vectores.mjs && node scripts/preparar-identidad.mjs && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "preparar:svg": "node scripts/preparar-vectores.mjs"
+    "preparar:svg": "node scripts/preparar-vectores.mjs",
+    "preparar:identidad": "node scripts/preparar-identidad.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",
@@ -23,6 +24,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "0.1.80",
     "@playwright/test": "^1.65.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
