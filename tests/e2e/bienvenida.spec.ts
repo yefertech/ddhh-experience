@@ -550,6 +550,8 @@ test('collage: nombre largo y tres recortes sin desbordar, también anónimo',as
   await expect(active.locator('[data-card-action]')).toHaveCount(3)
   const bounds=await active.locator('.share-card').evaluate(svg=>Array.from(svg.querySelectorAll<SVGTextElement>('[data-card-text]')).map(node=>{const b=node.getBBox();return{x:b.x,y:b.y,w:b.width,h:b.height}}))
   for(const b of bounds){expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.w).toBeLessThanOrEqual(1080);expect(b.y+b.h).toBeLessThan(1350)}
+  const titleBox=await active.locator('.collage-title').evaluate(node=>{const b=(node as SVGGraphicsElement).getBBox();return {bottom:b.y+b.height}})
+  expect(titleBox.bottom).toBeLessThan(775)
   const tileBounds=await active.locator('.collage-tile').evaluateAll(nodes=>nodes.map(node=>{const b=(node as SVGGraphicsElement).getBBox();return{x:b.x,w:b.width}}))
   for(let i=1;i<tileBounds.length;i++)expect(tileBounds[i-1].x+tileBounds[i-1].w).toBeLessThan(tileBounds[i].x)
   await page.getByRole('button',{name:'Cambiar nombre'}).click()

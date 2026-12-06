@@ -169,8 +169,8 @@
 
 /* Tres piezas físicas, una sola cara interactiva. Profundidad circular. */
 .card-stack-face[data-depth="0"] { z-index:3; }
-.card-stack-face[data-depth="1"] { z-index:2;transform:translate(17px,-8px) rotate(5deg) scale(.96); }
-.card-stack-face[data-depth="2"] { z-index:1;transform:translate(-17px,-7px) rotate(-5deg) scale(.93); }
+.card-stack-face[data-active="false"][data-depth="1"] { z-index:2;transform:translate(17px,-8px) rotate(5deg) scale(.96); }
+.card-stack-face[data-active="false"][data-depth="2"] { z-index:1;transform:translate(-17px,-7px) rotate(-5deg) scale(.93); }
 .deck-marks { gap:2px; }
 .deck-marks button { border:0;background:none;color:inherit;display:grid;place-items:center;padding:3px 2px;min-height:12px; }
 .deck-marks button i { width:13px; }
@@ -188,8 +188,8 @@
 @keyframes collage-photo-in { from{transform:translate(-100px,35px) rotate(-16deg) scale(.6);opacity:0}to{transform:translate(0,0) rotate(0) scale(1);opacity:1} }
 @keyframes collage-tile-in { from{transform:translateY(90px) rotate(9deg) scale(.82);opacity:0}to{transform:translateY(0) rotate(0) scale(1);opacity:1} }
 @media (max-width:760px) and (orientation:portrait) {
- .card-stack-face[data-depth="1"] { transform:translate(10px,-5px) rotate(4deg) scale(.96); }
- .card-stack-face[data-depth="2"] { transform:translate(-10px,-4px) rotate(-4deg) scale(.93); }
+ .card-stack-face[data-active="false"][data-depth="1"] { transform:translate(10px,-5px) rotate(4deg) scale(.96); }
+ .card-stack-face[data-active="false"][data-depth="2"] { transform:translate(-10px,-4px) rotate(-4deg) scale(.93); }
  .closing-title .word-mask + .word-mask { margin-inline-start:.17em; }
  .deck-marks button { padding-block:1px;min-height:8px; }
 }

@@ -254,7 +254,10 @@ export function CollageCard({svgRef,right,name,actions,image,logos}:Props){
   const heroBottom=740
   const heroHeight=heroBottom-heroTop
   const heroCy=heroTop+heroHeight*.52
-  const titleFit=fit(title,personalized?72:82,40,445,4,700,DISPLAY_FONT)
+  let titleFit=fit(title,personalized?72:82,40,445,4,700,DISPLAY_FONT)
+  while(titleFit.size>40 && heroTop+64+titleFit.size*(.83+(titleFit.lines.length-1)*1.07+.3)>heroBottom-12){
+    titleFit=fit(title,titleFit.size-2,40,445,4,700,DISPLAY_FONT)
+  }
   const titleY=heroTop+64+titleFit.size*.83
   const titleBottom=titleY+(titleFit.lines.length-1)*titleFit.size*1.07
   const items=actions.length?actions:[{id:'general',label:'Dignidad',symbol:'heart',text:'La dignidad, el respeto y la igualdad nos unen.'}]
