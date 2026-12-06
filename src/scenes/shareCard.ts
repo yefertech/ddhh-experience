@@ -52,7 +52,7 @@ export async function cardFile(svg:SVGSVGElement):Promise<File>{
       ctx.fillText(text.trimEnd(),Number(node.getAttribute('x')),Number(node.getAttribute('y')))
     }
     const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('No se pudo exportar la tarjeta')),'image/png'))
-    return new File([blob],'DDHH-Gacheta-2026.png',{type:'image/png'})
+    return new File([blob],svg.getAttribute('data-card-style')==='poster'?'DDHH-Gacheta-2026-poster.png':'DDHH-Gacheta-2026.png',{type:'image/png'})
   }finally{URL.revokeObjectURL(url)}
 }
 export function downloadCard(file:File){

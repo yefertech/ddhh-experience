@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import type { RefObject } from 'react'
-import { ArrowRight, Download, Share2, Copy, Pencil } from 'lucide-react'
+import type { RefObject, PointerEvent, KeyboardEvent } from 'react'
+import { ArrowRight, ChevronLeft, ChevronRight, Download, Share2, Copy, Pencil } from 'lucide-react'
 import { rights } from '../content/rights'
 import { getDonCivico } from '../content/donCivico'
 import { getCommitmentSuggestions, type Commitment } from '../content/commitments'
-import { CardIcon, ClosingMotif, ShareCard, HASHTAG } from './ClosingArtwork'
+import { CardIcon, ClosingMotif, ShareCard, PosterCard, HASHTAG, type CardStyle } from './ClosingArtwork'
 import { cardFile, downloadCard, embedCharacter, loadCardFonts, publicExperienceUrl, shareMessage } from './shareCard'
 import './ClosingScene.css'
 
@@ -18,12 +18,17 @@ function SocialIcon({network}:{network:Network}) {
 export function ClosingScene({heading,value,signature,onSignature}:Props){
   const [draft,setDraft]=useState(signature??'')
   const [resources,setResources]=useState<{image:string;logos:[string,string]}|null>(null)
-  const [file,setFile]=useState<File|null>(null)
+  const [style,setStyle]=useState<CardStyle>('editorial')
+  const [files,setFiles]=useState<Partial<Record<CardStyle,File>>>({})
+  const file=files[style]
+  const [dragging,setDragging]=useState(false)
+  const gesture=useRef<{x:number;y:number;id:number}|null>(null)
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
   const [network,setNetwork]=useState<Network|null>(null)
   const [retry,setRetry]=useState(0)
   const svg=useRef<SVGSVGElement>(null)
+  const poster=useRef<SVGSVGElement>(null)
   const choices=getCommitmentSuggestions(value)
   const right=choices.length?rights.find(r=>r.id===value.rightId):undefined
   const actions=choices.map(item=>item.text)
@@ -42,20 +47,50 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   },[revealed,asset.webp800,retry])
   useEffect(()=>{
     let cancelled=false
-    if(!revealed||!resources||!svg.current)return
-    cardFile(svg.current).then(result=>{if(!cancelled)setFile(result)}).catch(()=>{if(!cancelled)setError('No se pudo preparar el PNG. Intenta nuevamente.')})
+    if(!revealed||!resources||!svg.current||!poster.current)return
+    const jobs=[['editorial',svg.current],['poster',poster.current]] as const
+    for(const [variant,node] of jobs){
+      cardFile(node).then(result=>{if(!cancelled)setFiles(old=>({...old,[variant]:result}))})
+        .catch(()=>{if(!cancelled)setError('No se pudo preparar una tarjeta. Intenta nuevamente.')})
+    }
     return ()=>{cancelled=true}
   },[revealed,resources,signature,retry])
   useEffect(()=>{
     if(revealed)heading.current?.focus({preventScroll:true})
   },[revealed,heading])
 
+  function selectStyle(next:CardStyle){
+    setStyle(next);setNotice('');setNetwork(null)
+  }
+  function toggleStyle(){selectStyle(style==='editorial'?'poster':'editorial')}
+  function startGesture(event:PointerEvent<HTMLDivElement>){
+    if(!event.isPrimary||event.button!==0)return
+    gesture.current={x:event.clientX,y:event.clientY,id:event.pointerId}
+    setDragging(true);event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  function moveGesture(event:PointerEvent<HTMLDivElement>){
+    const start=gesture.current
+    if(!start||start.id!==event.pointerId)return
+    const dx=event.clientX-start.x,dy=event.clientY-start.y
+    if(Math.abs(dx)>Math.abs(dy))event.currentTarget.style.setProperty('--deck-drag',Math.max(-70,Math.min(70,dx*.55))+'px')
+  }
+  function finishGesture(event:PointerEvent<HTMLDivElement>,cancelled=false){
+    const start=gesture.current
+    if(!start||start.id!==event.pointerId)return
+    gesture.current=null;setDragging(false);event.currentTarget.style.removeProperty('--deck-drag')
+    if(!cancelled&&Math.abs(event.clientX-start.x)>42&&Math.abs(event.clientX-start.x)>Math.abs(event.clientY-start.y)*1.25)toggleStyle()
+  }
+  function deckKey(event:KeyboardEvent<HTMLDivElement>){
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return
+    event.preventDefault();event.stopPropagation()
+    if(event.key==='Home')selectStyle('editorial');else if(event.key==='End')selectStyle('poster');else toggleStyle()
+  }
   function confirm(name:string){
-    setError('');setNotice('');setNetwork(null);setFile(null);setResources(null)
+    setError('');setNotice('');setNetwork(null);setFiles({});setResources(null)
     onSignature(Array.from(name.trim().replace(/\s+/g,' ')).slice(0,32).join(''))
   }
   function edit(){
-    setDraft(signature??'');setFile(null);setResources(null);setNetwork(null);setNotice('');setError('')
+    setDraft(signature??'');setFiles({});setResources(null);setNetwork(null);setNotice('');setError('')
     onSignature(null)
   }
   async function nativeShare(){
@@ -78,7 +113,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
     setNetwork(target);setNotice('')
   }
   const link=network==='WhatsApp'?'https://wa.me/?text='+encodeURIComponent(caption+' '+publicUrl):network==='Facebook'?'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(publicUrl):'https://www.instagram.com/'
-  return <div className={'closing-experience '+(revealed?'closing-revealed':'closing-question')} data-card-ready={Boolean(file)}>
+  return <div className={'closing-experience '+(revealed?'closing-revealed':'closing-question')} data-card-ready={Boolean(file)} data-card-style={style}>
     {!revealed?<div className="closing-name">
       <CardIcon/>
       <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline closing-name-title"><span className="word-mask"><span>Lleva este mensaje</span></span><span className="word-mask accent"><span>contigo.</span></span></h1>
@@ -90,7 +125,21 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
       </form>
       <small>Solo se usa en tu tarjeta. No guardamos ni enviamos tu nombre.</small>
     </div>:<>
-      <div className="closing-preview">{resources?<div className="closing-paper"><ShareCard svgRef={svg} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>:<div className="closing-preparing" aria-label="Preparando tarjeta"><CardIcon/></div>}</div>
+      <div className="closing-preview">{resources?<div className="closing-deck" aria-label="Elige el diseño de tu tarjeta">
+        <div className="card-stack" role="group" aria-label="Desliza o usa las flechas del teclado para cambiar el diseño" tabIndex={0} data-dragging={dragging} onKeyDown={deckKey} onPointerDown={startGesture} onPointerMove={moveGesture} onPointerUp={event=>finishGesture(event)} onPointerCancel={event=>finishGesture(event,true)} onLostPointerCapture={event=>finishGesture(event,true)}>
+          <div className="card-stack-face" data-face="editorial" data-active={style==='editorial'} aria-hidden={style!=='editorial'}>
+            <div className="closing-paper"><ShareCard svgRef={svg} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
+          </div>
+          <div className="card-stack-face" data-face="poster" data-active={style==='poster'} aria-hidden={style!=='poster'}>
+            <div className="closing-paper"><PosterCard svgRef={poster} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
+          </div>
+        </div>
+        <div className="card-deck-controls">
+          <button type="button" className="deck-arrow" aria-label="Diseño anterior" onClick={toggleStyle}><ChevronLeft size={21}/></button>
+          <div className="deck-choice" aria-live="polite"><span>{style==='editorial'?'Editorial':'Póster'}</span><span className="deck-marks" aria-hidden="true"><i data-current={style==='editorial'}/><i data-current={style==='poster'}/></span></div>
+          <button type="button" className="deck-arrow" aria-label="Siguiente diseño" onClick={toggleStyle}><ChevronRight size={21}/></button>
+        </div>
+      </div>:<div className="closing-preparing" aria-label="Preparando tarjeta"><CardIcon/></div>}</div>
       <div className="closing-copy">
         <ClosingMotif right={right}/>
         <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline closing-title"><span className="word-mask"><span>Lleva este mensaje</span></span><span className="word-mask accent"><span>contigo.</span></span></h1>
@@ -109,7 +158,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
           <div><button type="button" onClick={copyCaption}><Copy size={14}/> Copiar texto</button><a href={link} target="_blank" rel="noopener noreferrer">Abrir {network}</a><button type="button" onClick={()=>setNetwork(null)}>Cerrar</button></div>
           <textarea aria-label="Mensaje para compartir" readOnly value={caption+' '+publicUrl} rows={2} onFocus={e=>e.target.select()}/>
         </div>:<div className="closing-meta"><span>{HASHTAG}</span><button type="button" onClick={edit}><Pencil size={14}/> Cambiar nombre</button><button type="button" onClick={copyCaption}><Copy size={14}/> Copiar texto</button></div>}
-        <div className="closing-status" role="status">{error?<>{error} <button type="button" onClick={()=>{setError('');setRetry(v=>v+1)}}>Reintentar</button></>:notice||(!file?'Preparando tu imagen…':'PNG · 1080 × 1350')}</div>
+        <div className="closing-status" role="status">{error?<>{error} <button type="button" onClick={()=>{setError('');setRetry(v=>v+1)}}>Reintentar</button></>:notice||(!file?'Preparando tu imagen…':(style==='editorial'?'Editorial':'Póster')+' · PNG 1080 × 1350')}</div>
       </div>
     </>}
   </div>

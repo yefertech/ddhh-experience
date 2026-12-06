@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
-import { ArrowDown, ArrowUp, Pause, Play, CreditCard } from 'lucide-react'
+import { ArrowDown, ArrowUp, Pause, Play, CreditCard, Pencil } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
 import { WelcomeArtwork } from './artwork/ExperienceArtwork'
 import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
@@ -175,7 +175,7 @@ export default function App() {
   const canPersonalize = Boolean(commitment.rightId && getCommitmentSuggestions(commitment).length)
   const cardAction = scene === 'participation' && canPersonalize
   const nextLabel = scene === 'participation' && !canPersonalize ? 'Continuar sin compromiso' : SCENES.find(item => item.id === next)?.nextLabel
-  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : previous === 'universality' ? 'Volver a la universalidad' : previous === 'everyday' ? 'Volver a la cotidianidad' : previous === 'rights' ? 'Volver a los derechos' : previous === 'territory' ? 'Volver a Gachetá' : 'Editar mi compromiso'
+  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : previous === 'universality' ? 'Volver a la universalidad' : previous === 'everyday' ? 'Volver a la cotidianidad' : previous === 'rights' ? 'Volver a los derechos' : previous === 'territory' ? 'Volver a Gachetá' : 'Cambiar mi derecho'
   return (
     <main ref={stage} className="experience" data-scene={scene} data-direction={direction}
       data-motion={activeMotion ? 'on' : 'off'} data-visible={visible} data-opening={opening}
@@ -216,11 +216,11 @@ export default function App() {
       </section>
 
       <footer className="experience-footer" inert={opening}>
-        <button className={cardAction ? "direction-control primary-action card-action" : "direction-control primary-action"} type="button"
+        <button className={cardAction ? "direction-control primary-action card-action" : scene === "closing" ? "direction-control primary-action change-right-action" : "direction-control primary-action"} type="button"
           aria-label={next ? nextLabel : previousLabel}
           data-step={next ? 'next' : 'previous'}
           onClick={() => { const destination = next ?? previous; if (destination) go(destination) }}>
-          <span className="direction-icon" key={cardAction ? "card" : "arrow"}>{cardAction ? <CreditCard size={23} strokeWidth={1.8} aria-hidden="true" /> : next ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>{cardAction && <span className="card-action-label">Crea tu tarjeta</span>}
+          <span className="direction-icon" key={cardAction ? "card" : "arrow"}>{cardAction ? <CreditCard size={23} strokeWidth={1.8} aria-hidden="true" /> : next ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : scene === "closing" ? <Pencil size={19} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>{cardAction && <span className="card-action-label">Crea tu tarjeta</span>}{scene === "closing" && <span className="card-action-label">Cambiar mi derecho</span>}
         </button>
         <nav className="scene-nav" aria-label="Escenas de la experiencia">
           {SCENES.map(item => <button key={item.id} type="button" className="scene-dot" aria-label={item.label} aria-current={scene === item.id ? 'step' : undefined} onClick={() => go(item.id)}><span /></button>)}

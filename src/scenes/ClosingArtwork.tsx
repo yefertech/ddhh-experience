@@ -74,12 +74,13 @@ export function ShareCard({svgRef,right,name,actions,image,logos}:Props){
   const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
   const personalized=Boolean(name.trim())
   const title=right?.title??'Diferentes historias. Los mismos derechos.'
-  const nameFit=fit(name,102,48,930,2,700,DISPLAY_FONT)
+  const initialNameFit=fit(name,102,48,930,2,700,DISPLAY_FONT)
+  const nameFit=initialNameFit.lines.length>1?fit(name,80,44,930,2,700,DISPLAY_FONT):initialNameFit
   const titleFit=fit(title,personalized?58:78,44,930,2,700,DISPLAY_FONT)
   const nameTop=128
   const nameEnd=personalized?nameTop+nameFit.lines.length*nameFit.size*1.04:128
   const kicker=actions.length?'Mi compromiso con':'Un mensaje que nos une'
-  const kickerY=nameEnd+(personalized?34:24)
+  const kickerY=nameEnd+(personalized?72:24)
   const titleY=kickerY+titleFit.size+12
   const titleEnd=titleY+(titleFit.lines.length-1)*titleFit.size*1.07+14
   const actionSize=actions.length===1?50:actions.length===2?45:40
@@ -88,12 +89,12 @@ export function ShareCard({svgRef,right,name,actions,image,logos}:Props){
   const rowHeights=rows.map(row=>Math.max(88,row.lines.length*fontSize*1.16+25))
   const rowGap=13
   const rowsHeight=rowHeights.reduce((sum,h)=>sum+h,0)+rowGap*(rows.length-1)
-  const artTop=titleEnd+12
-  const artHeight=Math.min(personalized?440:510,Math.max(160,1160-artTop-rowsHeight-24))
-  const rowStart=artTop+artHeight+Math.max(15,(1160-artTop-artHeight-rowsHeight)/2)
+  const artTop=titleEnd+32
+  const artHeight=Math.min(personalized?440:510,Math.max(130,1160-artTop-rowsHeight-48))
+  const rowStart=artTop+artHeight+Math.max(34,(1160-artTop-artHeight-rowsHeight)/2)
   const cy=artTop+artHeight*.5
   const rad=artHeight*.48
-  return <svg ref={svgRef} className="share-card" data-card-layout={personalized?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta '+(personalized?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')} fill={ink}>
+  return <svg ref={svgRef} className="share-card" data-card-style="editorial" data-card-layout={personalized?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta '+(personalized?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')} fill={ink}>
     <rect width="1080" height="1350" fill={bg}/>
     <g className="card-landscape">
       <path d="M0 0H1080V470Q888 398 660 492T0 448Z" fill={light}/>
@@ -149,3 +150,90 @@ export function ShareCard({svgRef,right,name,actions,image,logos}:Props){
   </svg>
 }
 export function ClosingMotif({right}:{right?:Right}) { return <PledgeSymbol name={right?.motif??'heart'} className="closing-motif"/> }
+
+/** Segunda composición: un cartel cívico de alto contraste, con una
+ *  retícula asimétrica y el personaje en un sol recortado por cintas. */
+export type CardStyle='editorial'|'poster'
+export function PosterCard({svgRef,right,name,actions,image,logos}:Props){
+  const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
+  const personalized=Boolean(name.trim())
+  const title=right?.title??'Diferentes historias. Los mismos derechos.'
+  const nameFit=fit(name,95,48,934,2,800,BODY_FONT)
+  const nameY=116+nameFit.size*.85
+  const lastNameY=nameY+(nameFit.lines.length-1)*nameFit.size*1.12
+  const titleTop=personalized?lastNameY+Math.max(82,nameFit.size*.38+55):180
+  const titleFit=fit(title,personalized?70:84,42,492,4,700,DISPLAY_FONT)
+  const titleY=titleTop+titleFit.size*.82
+  const titleBottom=titleY+(titleFit.lines.length-1)*titleFit.size*1.06
+  const heroTop=Math.max(222,titleTop-16)
+  const heroHeight=752-heroTop
+  const heroCy=heroTop+heroHeight*.51
+  const heroR=Math.min(235,heroHeight*.49)
+  const count=actions.length||1
+  const actionSize=count===1?52:count===2?46:40
+  const rows=actions.length?actions.map(a=>({id:a.id,symbol:a.symbol,lines:wrap(a.text,actionSize,768,650,BODY_FONT)})):[{id:'general',symbol:'heart',lines:wrap('La dignidad, el respeto y la igualdad nos unen.',actionSize,768,650,BODY_FONT)}]
+  const step=350/count
+  return <svg ref={svgRef} className="share-card poster-card" data-card-style="poster" data-card-layout={personalized?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta estilo póster '+(personalized?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')}>
+    <rect width="1080" height="1350" fill={ink}/>
+    <g className="poster-rays" aria-hidden="true">
+      <path d="M1080 0V580L735 224Z" fill={accent} opacity=".22"/>
+      <path d="M1080 150L1080 750L453 750Z" fill={accent} opacity=".18"/>
+      <path d="M0 665Q360 820 1080 610V828H0Z" fill={accent}/>
+      <path d="M0 730Q442 838 1080 681V846H0Z" fill={bg}/>
+    </g>
+    <RightsPattern ink={light}/>
+    <g className="poster-heading">
+      <CardText lines={['GACHETÁ · 10 DIC 2026']} x={70} y={61} size={30} weight={800} family={BODY_FONT} ink={light}/>
+      <CardText lines={['Día Internacional de los Derechos Humanos']} x={70} y={98} size={27} weight={600} family={BODY_FONT} ink={light}/>
+      <g transform="translate(966 76)" fill="none" stroke={light} strokeWidth="4" strokeLinecap="round">
+        <circle r="36" opacity=".4"/><path d={motifs[right?.motif??'heart']??motifs.heart} transform="scale(1.65)" strokeWidth="2"/>
+      </g>
+    </g>
+    {personalized&&<g className="poster-name" data-card-name="true">
+      <CardText lines={nameFit.lines} x={70} y={nameY} size={nameFit.size} step={nameFit.size*1.12} weight={800} family={BODY_FONT} ink={light}/>
+    </g>}
+    <g className="poster-title">
+      <CardText lines={[actions.length?'Mi compromiso con':'Un mensaje que nos une']} x={70} y={titleTop-14} size={29} weight={650} family={BODY_FONT} ink={bg}/>
+      <CardText lines={titleFit.lines} x={66} y={titleY} size={titleFit.size} step={titleFit.size*1.06} weight={700} family={DISPLAY_FONT} ink={light}/>
+      {titleBottom<610&&<g transform={'translate(126 '+Math.max(titleBottom+81,578)+')'} fill="none" stroke={light} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M-51 7Q-38 -43 9 -40Q54 -36 55 9Q47 46 7 49Q-36 45 -51 7Z" strokeWidth="2" strokeDasharray="3 8" opacity=".65"/>
+        <path className="poster-seal-path" d={motifs[right?.motif??'heart']??motifs.heart} transform="scale(2.5)" strokeWidth="1.8" pathLength="1"/>
+        <path d="M55 -37L59 -27L69 -23L59 -19L55 -9L51 -19L41 -23L51 -27Z" fill={bg} stroke="none"/>
+      </g>}
+    </g>
+    <g className="poster-character">
+      <circle cx="788" cy={heroCy} r={heroR} fill={bg}/>
+      <circle cx="788" cy={heroCy} r={heroR+16} fill="none" stroke={light} strokeWidth="2" strokeDasharray="3 9" opacity=".65"/>
+      {Array.from({length:8},(_,i)=><path key={i} d={'M'+(788-heroR*.8)+' '+(heroCy+heroR*.65+i*7)+'Q788 '+(heroCy+heroR*.3+i*7)+' '+(788+heroR*.8)+' '+(heroCy-heroR*.5+i*7)} stroke={ink} strokeWidth="1.8" opacity=".17" fill="none"/>)}
+      <image data-card-image="true" href={image} x="544" y={heroTop} width="500" height={heroHeight} preserveAspectRatio="xMidYMid meet"/>
+      <path d={'M '+(788+heroR*.76)+' '+(heroCy-heroR*.65)+' l 5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5Z'} fill={light}/>
+    </g>
+    <path className="poster-wave" d="M0 770Q260 820 521 762T1080 752V1350H0Z" fill={light}/>
+    <g className="poster-actions">
+      {rows.map((row,i)=>{
+        const center=808+step*(i+.5)
+        const baseline=center-(row.lines.length-1)*actionSize*1.14/2+actionSize*.34
+        return <g key={row.id} className="card-action-row" data-card-action={row.id} style={{'--card-delay':(950+i*120)+'ms'} as CSSProperties}>
+          <g transform={'translate(132 '+center+') rotate('+(-9+i*9)+')'}>
+            <g className="card-action-symbol" data-symbol={row.symbol}>
+              <rect x="-49" y="-43" width="98" height="86" rx="25" fill={bg}/>
+              <path d="M-40 31L34 -33" stroke={accent} strokeWidth="2" strokeDasharray="3 6" opacity=".45"/>
+              <path className="card-action-stroke" d={motifs[row.symbol]??motifs.star} transform="scale(2.15)" pathLength="1" stroke={ink} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+              <circle cx="37" cy="-32" r="6" fill={accent}/>
+            </g>
+          </g>
+          <CardText lines={row.lines} x={205} y={baseline} size={actionSize} step={actionSize*1.14} weight={650} family={BODY_FONT} ink={ink}/>
+        </g>
+      })}
+    </g>
+    <g className="poster-footer">
+      <CardText lines={[HASHTAG]} x={70} y={1209} size={36} weight={800} family={BODY_FONT} ink={ink}/>
+      <g transform="translate(991 1196)" fill={accent}><path d="M0 -23L5 -5L23 0L5 5L0 23L-5 5L-23 0L-5 -5Z"/></g>
+      <path d="M0 1240Q260 1225 540 1240T1080 1230V1350H0Z" fill="#fff"/>
+      <g className="card-brands" aria-label="Alcaldía de Gachetá y Escuela de Liderazgo y Cultura Ciudadana">
+        <image data-card-logo="alcaldia" href={logos[0]} x="152" y="1244" width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
+        <image data-card-logo="escuela" href={logos[1]} x="608" y="1244" width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
+      </g>
+    </g>
+  </svg>
+}
