@@ -840,6 +840,10 @@ test('Raíces y Correspondencia: firma inferior, tres compromisos, nombre opcion
     await page.getByRole('button',{name:'Elegir diseño '+label}).click()
     await expect(active.locator('[data-card-action]')).toHaveCount(3)
     await expect(active.locator('[data-card-name]')).toContainText('María Fernanda')
+    const fonts=await active.locator('[data-card-text]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('font-family')))
+    expect(fonts.length).toBeGreaterThan(0)
+    for(const font of fonts)expect(font).toMatch(/^'(Space Grotesk|Manrope) Variable', sans-serif$/)
+    await expect(active.locator('[data-card-name] [data-card-text]').first()).toHaveAttribute('font-family', "'Space Grotesk Variable', sans-serif")
     const b=await active.locator('.share-card').evaluate(svg=>{
       const box=(s:string)=>(svg.querySelector(s) as SVGGraphicsElement).getBBox()
       const title=box('[data-right-title]'),name=box('[data-card-name]')

@@ -534,8 +534,6 @@ export function ConstellationCard({svgRef,right,name,actions,image,logos}:Props)
   </svg>
 }
 
-const POSTAL_SERIF = "Georgia, 'Times New Roman', serif"
-
 /** Paisaje gráfico original, inspirado en las montañas del Guavio.
  * El territorio abre la narración; la firma ocupa el centro, no la cabecera. */
 export function RootsCard({svgRef,right,name,actions,image,logos}:Props){
@@ -544,7 +542,7 @@ export function RootsCard({svgRef,right,name,actions,image,logos}:Props){
   const titleFit=fitRightTitle(title,78,936,2,800,DISPLAY_FONT,174)
   const titleY=500+titleFit.size*.83
   const titleEnd=titleY+(titleFit.lines.length-1)*titleFit.size*1.08
-  const nameFit=fit(name,63,34,936,2,700,POSTAL_SERIF)
+  const nameFit=fit(name,66,34,936,2,700,DISPLAY_FONT)
   const nameY=titleEnd+43+nameFit.size*.8
   const nameEnd=nameY+(nameFit.lines.length-1)*nameFit.size*1.08
   const actionTop=named?Math.max(765,nameEnd+30):Math.max(674,titleEnd+48)
@@ -593,7 +591,7 @@ export function RootsCard({svgRef,right,name,actions,image,logos}:Props){
       <g data-right-title="true" data-title-width="936"><CardText lines={titleFit.lines} x={72} y={titleY} size={titleFit.size} step={titleFit.size*1.08} weight={800} family={DISPLAY_FONT} ink={ink}/></g>
     </g>
     {named&&<g className="roots-name" data-card-name="true">
-      <CardText lines={nameFit.lines} x={1008} y={nameY} size={nameFit.size} step={nameFit.size*1.08} weight={700} family={POSTAL_SERIF} ink={ink} anchor="end"/>
+      <CardText lines={nameFit.lines} x={1008} y={nameY} size={nameFit.size} step={nameFit.size*1.08} weight={700} family={DISPLAY_FONT} ink={ink} anchor="end"/>
     </g>}
     <g className="roots-actions">
       {rows.map((row,i)=>{
@@ -628,10 +626,10 @@ export function PostcardCard({svgRef,right,name,actions,image,logos}:Props){
   const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
   const paper='#fffaf0', named=Boolean(name.trim())
   const title=right?.title??'Diferentes historias. Los mismos derechos.'
-  const titleFit=fitRightTitle(title,76,494,4,700,POSTAL_SERIF,327)
+  const titleFit=fitRightTitle(title,76,494,4,800,BODY_FONT,310)
   const titleY=233+titleFit.size*.82
   const titleEnd=titleY+(titleFit.lines.length-1)*titleFit.size*1.08
-  const nameFit=fitRightTitle(name,69,936,2,700,POSTAL_SERIF,143)
+  const nameFit=fitRightTitle(name,72,936,2,700,DISPLAY_FONT,125)
   const items=actions.length?actions:[{id:'general',symbol:'heart',text:'La dignidad, el respeto y la igualdad nos unen.'}]
   const actionTop=588,actionBottom=named?955:1102,step=(actionBottom-actionTop)/items.length
   const rows=items.map(item=>({...item,fit:fitRightTitle(item.text,items.length===1?52:items.length===2?44:39,790,3,600,DISPLAY_FONT,step-18)}))
@@ -655,7 +653,7 @@ export function PostcardCard({svgRef,right,name,actions,image,logos}:Props){
     <g className="postcard-title">
       <CardText lines={['DESDE GACHETÁ,']} x={72} y={192} size={30} weight={800} family={BODY_FONT} ink={ink}/>
       <CardText lines={[actions.length?'Mi compromiso con':'Un mensaje que nos une']} x={72} y={225} size={25} weight={650} family={DISPLAY_FONT} ink={ink}/>
-      <g data-right-title="true" data-title-width="494"><CardText lines={titleFit.lines} x={72} y={titleY} size={titleFit.size} step={titleFit.size*1.08} weight={700} family={POSTAL_SERIF} ink={ink}/></g>
+      <g data-right-title="true" data-title-width="494"><CardText lines={titleFit.lines} x={72} y={titleY} size={titleFit.size} step={titleFit.size*1.08} weight={800} family={BODY_FONT} ink={ink}/></g>
       {titleEnd+62<556&&<g transform={'translate(110 '+(titleEnd+52)+')'} fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round"><path d={motifs[right?.motif??'heart']??motifs.heart} transform="scale(1.65)"/><path d="M48 -7h101M48 8h68" stroke={accent} opacity=".75"/></g>}
     </g>
     <g className="postcard-stamp">
@@ -675,7 +673,7 @@ export function PostcardCard({svgRef,right,name,actions,image,logos}:Props){
       </g>
     </g>
     <g className="postcard-message">
-      <CardText lines={[actions.length?'Mis acciones, todos los días:':'Un mensaje para compartir:']} x={72} y={574} size={32} weight={700} family={POSTAL_SERIF} ink={ink}/>
+      <CardText lines={[actions.length?'Mis acciones, todos los días:':'Un mensaje para compartir:']} x={72} y={574} size={32} weight={750} family={BODY_FONT} ink={ink}/>
       {rows.map((row,i)=>{
         const center=actionTop+step*(i+.5),baseline=center-(row.fit.lines.length-1)*row.fit.size*1.12/2+row.fit.size*.34
         return <g key={row.id} className="postcard-action" data-card-action={row.id} style={{'--card-delay':(780+i*150)+'ms'} as CSSProperties}>
@@ -689,7 +687,7 @@ export function PostcardCard({svgRef,right,name,actions,image,logos}:Props){
     </g>
     {named&&<g className="postcard-signature" data-card-name="true">
       <CardText lines={['Con compromiso,']} x={72} y={989} size={27} weight={650} family={BODY_FONT} ink={ink}/>
-      <CardText lines={nameFit.lines} x={72} y={1014+nameFit.size*.82} size={nameFit.size} step={nameFit.size*1.08} weight={700} family={POSTAL_SERIF} ink={ink}/>
+      <CardText lines={nameFit.lines} x={72} y={1014+nameFit.size*.82} size={nameFit.size} step={nameFit.size*1.08} weight={700} family={DISPLAY_FONT} ink={ink}/>
       <path className="postcard-sign-line" pathLength="1" d={'M73 '+(1024+nameFit.size*(.82+(nameFit.lines.length-1)*1.08))+'q82 8 182 -3'} stroke={accent} strokeWidth="4" strokeLinecap="round" fill="none"/>
     </g>}
     <g className="postcard-footer">
