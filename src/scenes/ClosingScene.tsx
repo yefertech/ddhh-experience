@@ -4,7 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Download, Share2, Copy, Pencil }
 import { rights } from '../content/rights'
 import { getDonCivico } from '../content/donCivico'
 import { getCommitmentSuggestions, type Commitment } from '../content/commitments'
-import { CardIcon, ClosingMotif, ShareCard, PosterCard, CollageCard, ManifestoCard, CARD_STYLES, CARD_STYLE_LABELS, HASHTAG, type CardStyle } from './ClosingArtwork'
+import { CardIcon, ClosingMotif, ShareCard, PosterCard, CollageCard, ManifestoCard, ConstellationCard, CARD_STYLES, CARD_STYLE_LABELS, HASHTAG, type CardStyle } from './ClosingArtwork'
 import { cardFile, downloadCard, embedCharacter, loadCardFonts, publicExperienceUrl, shareMessage } from './shareCard'
 import './ClosingScene.css'
 
@@ -22,6 +22,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   const [files,setFiles]=useState<Partial<Record<CardStyle,File>>>({})
   const file=files[style]
   const [dragging,setDragging]=useState(false)
+  const [guideSeen,setGuideSeen]=useState(false)
   const gesture=useRef<{x:number;y:number;id:number}|null>(null)
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
@@ -31,6 +32,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   const poster=useRef<SVGSVGElement>(null)
   const collage=useRef<SVGSVGElement>(null)
   const manifesto=useRef<SVGSVGElement>(null)
+  const constellation=useRef<SVGSVGElement>(null)
   const choices=getCommitmentSuggestions(value)
   const right=choices.length?rights.find(r=>r.id===value.rightId):undefined
   const actions=choices.map(item=>item.text)
@@ -49,9 +51,9 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   },[revealed,asset.webp800,retry])
   useEffect(()=>{
     let cancelled=false
-    if(!revealed||!resources||!svg.current||!poster.current||!collage.current||!manifesto.current)return
-    const jobs=[['editorial',svg.current],['poster',poster.current],['collage',collage.current],['manifesto',manifesto.current]] as const
-    // Generar en serie evita cuatro canvas de alta resolución simultáneos en móviles.
+    if(!revealed||!resources||!svg.current||!poster.current||!collage.current||!manifesto.current||!constellation.current)return
+    const jobs=[['editorial',svg.current],['poster',poster.current],['collage',collage.current],['manifesto',manifesto.current],['constellation',constellation.current]] as const
+    // Generar en serie evita cinco canvas de alta resolución simultáneos en móviles.
     async function prepare(){
       for(const [variant,node] of jobs){
         if(cancelled)return
@@ -67,7 +69,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   },[revealed,heading])
 
   function selectStyle(next:CardStyle){
-    setStyle(next);setNotice('');setNetwork(null)
+    setStyle(next);setGuideSeen(true);setNotice('');setNetwork(null)
   }
   function shiftStyle(direction:number){
     const index=CARD_STYLES.indexOf(style)
@@ -134,10 +136,10 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
         <div className="closing-sign-input"><input id="signature" autoComplete="off" maxLength={32} value={draft} onChange={event=>setDraft(event.target.value)} placeholder="Escribe aquí" /><button type="submit" aria-label="Revelar mi tarjeta"><ArrowRight size={24}/></button></div>
         <button type="button" className="closing-skip" onClick={()=>confirm('')}>Continuar sin nombre</button>
       </form>
-      <small>Solo se usa en tu tarjeta. No guardamos ni enviamos tu nombre.</small>
+      <small>Tu nombre se recuerda solo en esta sesión. No se envía a ningún servidor.</small>
     </div>:<>
       <div className="closing-preview">{resources?<div className="closing-deck" aria-label="Elige el diseño de tu tarjeta">
-        <div className="card-stack" role="group" aria-label="Desliza o usa las flechas del teclado para cambiar el diseño" tabIndex={0} data-dragging={dragging} onKeyDown={deckKey} onPointerDown={startGesture} onPointerMove={moveGesture} onPointerUp={event=>finishGesture(event)} onPointerCancel={event=>finishGesture(event,true)} onLostPointerCapture={event=>finishGesture(event,true)}>
+        <div className="card-stack" role="group" aria-label="Desliza o usa las flechas del teclado para cambiar el diseño" aria-describedby="deck-guide" tabIndex={0} data-dragging={dragging} onKeyDown={deckKey} onPointerDown={startGesture} onPointerMove={moveGesture} onPointerUp={event=>finishGesture(event)} onPointerCancel={event=>finishGesture(event,true)} onLostPointerCapture={event=>finishGesture(event,true)}>
           <div className="card-stack-face" data-face="editorial" data-depth={depth("editorial")} data-active={style==='editorial'} aria-hidden={style!=='editorial'}>
             <div className="closing-paper"><ShareCard svgRef={svg} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
           </div>
@@ -150,11 +152,21 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
           <div className="card-stack-face" data-face="manifesto" data-depth={depth("manifesto")} data-active={style==='manifesto'} aria-hidden={style!=='manifesto'}>
             <div className="closing-paper"><ManifestoCard svgRef={manifesto} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
           </div>
+          <div className="card-stack-face" data-face="constellation" data-depth={depth("constellation")} data-active={style==='constellation'} aria-hidden={style!=='constellation'}>
+            <div className="closing-paper"><ConstellationCard svgRef={constellation} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
+          </div>
         </div>
         <div className="card-deck-controls">
           <button type="button" className="deck-arrow" aria-label="Diseño anterior" onClick={()=>shiftStyle(-1)}><ChevronLeft size={21}/></button>
           <div className="deck-choice"><span aria-live="polite">{CARD_STYLE_LABELS[style]}</span><span className="deck-marks">{CARD_STYLES.map(variant=><button key={variant} type="button" aria-label={'Elegir diseño '+CARD_STYLE_LABELS[variant]} aria-pressed={style===variant} onClick={()=>selectStyle(variant)}><i data-current={style===variant}/></button>)}</span></div>
           <button type="button" className="deck-arrow" aria-label="Siguiente diseño" onClick={()=>shiftStyle(1)}><ChevronRight size={21}/></button>
+        </div>
+        <div className="deck-guide" id="deck-guide" data-seen={guideSeen}>
+          <svg viewBox="0 0 44 22" width="34" height="17" fill="none" aria-hidden="true">
+            <path d="M3 4h38M3 4l4-3M3 4l4 3M41 4l-4-3M41 4l-4 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" opacity=".65"/>
+            <g className="deck-guide-hand"><path d="M18 14V8a1.8 1.8 0 0 1 3.6 0v4l1.4-1a1.8 1.8 0 0 1 2.5 1l1-.5a1.8 1.8 0 0 1 2.2 1.6c1.9-.7 2.7.7 2.2 2.5L29 20H20l-4-4a1.5 1.5 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" fill="none"/></g>
+          </svg>
+          <span>Desliza la tarjeta para cambiar de diseño</span>
         </div>
       </div>:<div className="closing-preparing" aria-label="Preparando tarjeta"><CardIcon/></div>}</div>
       <div className="closing-copy">

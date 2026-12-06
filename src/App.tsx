@@ -51,11 +51,27 @@ function useMotionPreference() {
   return { reduced, visible }
 }
 
+const SIGNATURE_KEY = 'ddhh-gacheta:signature:v1'
+function readSignature():string|null {
+  try {
+    const value=sessionStorage.getItem(SIGNATURE_KEY)
+    return value===null?null:Array.from(value.trim().replace(/\s+/g,' ')).slice(0,32).join('')
+  } catch { return null }
+}
 export default function App() {
   const [scene, setScene] = useState<Scene>('welcome')
   const [rightIndex, setRightIndex] = useState(0)
   const [commitment, setCommitment] = useState<Commitment>(emptyCommitment)
-  const [signature, setSignature] = useState<string | null>(null)
+  const [signature, setSignature] = useState<string | null>(readSignature)
+  // null: aún no ha elegido; '': eligió expresamente continuar sin nombre.
+  // El dato permanece únicamente en esta sesión del navegador.
+  const changeSignature = useCallback((name:string|null)=>{
+    setSignature(name)
+    try {
+      if(name===null)sessionStorage.removeItem(SIGNATURE_KEY)
+      else sessionStorage.setItem(SIGNATURE_KEY,name)
+    } catch { /* El estado React sigue funcionando si el navegador bloquea storage. */ }
+  },[])
   const [paused, setPaused] = useState(false)
   const [opening, setOpening] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const finishOpening = useCallback(() => setOpening(false), [])
@@ -71,7 +87,6 @@ export default function App() {
   }, [reduced, finishOpening])
   const go = useCallback((next: Scene) => {
     if (opening || next === scene) return
-    if (next === 'closing') setSignature(null)
     changed.current = true
     setDirection(SCENES.findIndex(item => item.id === next) > SCENES.findIndex(item => item.id === scene) ? 'forward' : 'back')
     setScene(next)
@@ -197,7 +212,7 @@ export default function App() {
       </header>
 
       <section key={scene} className={scene === 'rights' ? 'scene rights-section' : scene === 'participation' ? 'scene pledge-section' : scene === 'closing' ? 'scene closing-section' : 'scene'} aria-labelledby="scene-heading" inert={opening}>
-        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={setCommitment} activeMotion={activeMotion} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={setSignature} /> : <>
+        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={setCommitment} activeMotion={activeMotion} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={changeSignature} /> : <>
         {welcome ? <div className="scene-copy">
             <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline welcome-headline">
               <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Te damos la</span></span>

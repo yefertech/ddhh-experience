@@ -172,9 +172,9 @@ export function ClosingMotif({right}:{right?:Right}) { return <PledgeSymbol name
 
 /** Segunda composición: un cartel cívico de alto contraste, con una
  *  retícula asimétrica y el personaje en un sol recortado por cintas. */
-export type CardStyle='editorial'|'poster'|'collage'|'manifesto'
-export const CARD_STYLES = ['editorial','poster','collage','manifesto'] as const
-export const CARD_STYLE_LABELS: Record<CardStyle,string> = { editorial:'Editorial',poster:'Póster',collage:'Collage',manifesto:'Manifiesto' }
+export type CardStyle='editorial'|'poster'|'collage'|'manifesto'|'constellation'
+export const CARD_STYLES = ['editorial','poster','collage','manifesto','constellation'] as const
+export const CARD_STYLE_LABELS: Record<CardStyle,string> = { editorial:'Editorial',poster:'Póster',collage:'Collage',manifesto:'Manifiesto',constellation:'Constelación' }
 export function PosterCard({svgRef,right,name,actions,image,logos}:Props){
   const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
   const personalized=Boolean(name.trim())
@@ -429,6 +429,106 @@ export function ManifestoCard({svgRef,right,name,actions,image,logos}:Props){
       <g className="card-brands" aria-label="Alcaldía de Gachetá y Escuela de Liderazgo y Cultura Ciudadana">
         <image data-card-logo="alcaldia" href={logos[0]} x="152" y="1244" width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
         <image data-card-logo="escuela" href={logos[1]} x="608" y="1244" width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
+      </g>
+    </g>
+  </svg>
+}
+
+/** Una carta celeste: cada derecho forma parte de la misma constelación.
+ *  El dibujo usa sólo SVG y los recursos existentes; sin filtros pesados. */
+export function ConstellationCard({svgRef,right,name,actions,image,logos}:Props){
+  const night='#122C36', deep='#0C2028', cream='#FFF7E4'
+  const glow=right?.background??'#F4D36E', accent=right?.accent??'#79A995'
+  const named=Boolean(name.trim())
+  const title=right?.title??'Diferentes historias. Los mismos derechos.'
+  const nameFit=fit(name,86,42,936,2,700,DISPLAY_FONT)
+  const nameY=135+nameFit.size*.84
+  const nameBottom=nameY+(nameFit.lines.length-1)*nameFit.size*1.04
+  const labelY=named?nameBottom+52:158
+  const titleFit=fitRightTitle(title,named?65:90,930,2,800,BODY_FONT,176)
+  const titleY=labelY+titleFit.size*.94+16
+  const titleBottom=titleY+(titleFit.lines.length-1)*titleFit.size*1.06
+  const orbitTop=titleBottom+32
+  const orbitBottom=824
+  const orbitHeight=orbitBottom-orbitTop
+  const cy=orbitTop+orbitHeight*.5
+  const rx=418, ry=orbitHeight*.42
+  const nodes=rights.map((item,i)=>{
+    const angle=(i/rights.length)*Math.PI*2-Math.PI/2
+    return {item,x:540+Math.cos(angle)*rx,y:cy+Math.sin(angle)*ry}
+  })
+  const items=actions.length?actions:[{id:'general',symbol:'heart',text:'La dignidad, el respeto y la igualdad nos unen.'}]
+  const count=items.length
+  const rowTop=851,rowBottom=1157,step=(rowBottom-rowTop)/count
+  const rows=items.map(item=>({...item,fit:fitRightTitle(item.text,count===1?48:count===2?42:37,790,3,650,DISPLAY_FONT,step-15)}))
+  const starPath='M0 -13L3 -3L13 0L3 3L0 13L-3 3L-13 0L-3 -3Z'
+  return <svg ref={svgRef} className="share-card constellation-card" data-card-style="constellation" data-card-layout={named?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta estilo Constelación '+(named?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')}>
+    <defs>
+      <radialGradient id="constellation-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor={accent} stopOpacity=".55"/><stop offset="1" stopColor={night} stopOpacity="0"/></radialGradient>
+      <linearGradient id="constellation-sky" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor={night}/><stop offset="1" stopColor={deep}/></linearGradient>
+    </defs>
+    <rect width="1080" height="1350" fill="url(#constellation-sky)"/>
+    <g className="constellation-field" aria-hidden="true">
+      <ellipse cx="540" cy={cy} rx="530" ry={Math.max(150,orbitHeight*.7)} fill="url(#constellation-halo)"/>
+      {Array.from({length:48},(_,i)=>{const x=32+(i*173+39)%1016,y=115+(i*137+21)%1055;return <circle key={i} cx={x} cy={y} r={i%7===0?3:1.5} fill={glow} opacity={i%7===0?.5:.18}/>})}
+      <path d="M0 130Q540 -35 1080 130M0 1210Q540 1080 1080 1210" stroke={glow} strokeWidth="2" opacity=".14" fill="none"/>
+      {[[79,133],[1001,130],[80,810],[1000,808],[75,1187],[1005,1187]].map(([x,y],i)=><g key={i} transform={'translate('+x+' '+y+')'}><path d={starPath} fill={glow} opacity=".85"/></g>)}
+    </g>
+    <g className="constellation-heading">
+      <CardText lines={['GACHETÁ · 10 DE DICIEMBRE DE 2026']} x={540} y={55} size={28} weight={800} family={BODY_FONT} ink={glow} anchor="middle"/>
+      <CardText lines={['Día Internacional de los Derechos Humanos']} x={540} y={94} size={28} weight={600} family={DISPLAY_FONT} ink={cream} anchor="middle"/>
+    </g>
+    {named&&<g className="constellation-name" data-card-name="true">
+      <CardText lines={nameFit.lines} x={540} y={nameY} size={nameFit.size} step={nameFit.size*1.04} weight={700} family={DISPLAY_FONT} ink={cream} anchor="middle"/>
+    </g>}
+    <g className="constellation-title">
+      <CardText lines={[actions.length?'Mi compromiso con':'Un mensaje que nos une']} x={540} y={labelY} size={30} weight={600} family={DISPLAY_FONT} ink={cream} anchor="middle"/>
+      <g data-right-title="true" data-title-width="930"><CardText lines={titleFit.lines} x={540} y={titleY} size={titleFit.size} step={titleFit.size*1.06} weight={800} family={BODY_FONT} ink={glow} anchor="middle"/></g>
+    </g>
+    <g className="constellation-orbits" aria-hidden="true" fill="none" stroke={glow}>
+      <ellipse cx="540" cy={cy} rx={rx} ry={ry} strokeWidth="2.5" strokeDasharray="5 9" opacity=".7"/>
+      <ellipse cx="540" cy={cy} rx={rx-40} ry={ry*.76} strokeWidth="1.4" opacity=".35"/>
+      <path className="constellation-route" pathLength="1" d={nodes.map((node,i)=>(i?'L':'M')+node.x+' '+node.y).join(' ')+' Z'} strokeWidth="2.5" strokeLinejoin="round" opacity=".55"/>
+      <path d={'M'+(540-rx)+' '+cy+' Q540 '+(cy-ry*.98)+' '+(540+rx)+' '+cy+' Q540 '+(cy+ry*.98)+' '+(540-rx)+' '+cy} strokeWidth="1.4" opacity=".28"/>
+    </g>
+    <g className="constellation-person">
+      <ellipse cx="540" cy={cy} rx={Math.min(190,orbitHeight*.34)} ry={orbitHeight*.35} fill={glow} opacity=".16"/>
+      <ellipse cx="540" cy={cy} rx={Math.min(197,orbitHeight*.36)} ry={orbitHeight*.37} fill="none" stroke={glow} strokeWidth="2" opacity=".5"/>
+      <image data-card-image="true" href={image} x="312" y={cy-orbitHeight*.36} width="456" height={orbitHeight*.72} preserveAspectRatio="xMidYMid meet"/>
+    </g>
+    <g className="constellation-nodes" aria-hidden="true">
+      {nodes.map(({item,x,y},i)=>{
+        const active=item.id===right?.id
+        return <g key={item.id} data-background-right={item.id} transform={'translate('+x+' '+y+')'}>
+          <g className="constellation-node" style={{'--card-delay':(420+i*65)+'ms'} as CSSProperties}>
+            <circle r={active?37:28} fill={active?glow:deep} stroke={glow} strokeWidth={active?3:1.5}/>
+            {active&&<circle r="44" stroke={glow} fill="none" strokeDasharray="3 5" strokeWidth="2"/>}
+            <path d={motifs[item.motif]??motifs.star} transform={'scale('+(active?1.4:1.06)+')'} fill="none" stroke={active?deep:glow} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+          </g>
+        </g>
+      })}
+    </g>
+    <g className="constellation-actions">
+      {rows.map((row,i)=>{
+        const center=rowTop+step*(i+.5),flip=i%2===1
+        const iconX=flip?946:134
+        const baseline=center-(row.fit.lines.length-1)*row.fit.size*1.12/2+row.fit.size*.34
+        return <g key={row.id} className="constellation-action" data-card-action={row.id} style={{'--card-delay':(1150+i*145)+'ms'} as CSSProperties}>
+          <g transform={'translate('+iconX+' '+center+')'} data-symbol={row.symbol}>
+            <circle r="35" fill={glow}/>
+            <path d={motifs[row.symbol]??motifs.star} pathLength="1" className="constellation-action-icon" transform="scale(1.65)" stroke={deep} fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d={starPath} transform="translate(34 -33) scale(.65)" fill={glow}/>
+          </g>
+          <CardText lines={row.fit.lines} x={flip?875:205} y={baseline} size={row.fit.size} step={row.fit.size*1.12} weight={650} family={DISPLAY_FONT} ink={cream} anchor={flip?'end':'start'}/>
+        </g>
+      })}
+    </g>
+    <g className="constellation-footer">
+      <CardText lines={[HASHTAG]} x={540} y={1208} size={40} weight={800} family={BODY_FONT} ink={glow} anchor="middle"/>
+      <path d="M0 1250Q540 1219 1080 1250V1350H0Z" fill="#fff"/>
+      <g className="card-brands" aria-label="Alcaldía de Gachetá y Escuela de Liderazgo y Cultura Ciudadana">
+        <image data-card-logo="alcaldia" href={logos[0]} x="152" y="1248" width="320" height="90" preserveAspectRatio="xMidYMid meet"/>
+        <image data-card-logo="escuela" href={logos[1]} x="608" y="1248" width="320" height="90" preserveAspectRatio="xMidYMid meet"/>
       </g>
     </g>
   </svg>

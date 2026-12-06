@@ -215,3 +215,43 @@
 @media (max-width:760px) and (orientation:portrait) {
  .card-stack-face[data-active="false"][data-depth="3"] { transform:translate(0,-13px) rotate(-2deg) scale(.94); }
 }
+
+/* Constelación: la quinta pieza del abanico. La guía ocupa una línea
+   independiente, nunca cubre el arte ni aparece en el archivo exportado. */
+.card-stack-face[data-depth="0"] { z-index:5; }
+.card-stack-face[data-active="false"][data-depth="1"] { z-index:4; }
+.card-stack-face[data-active="false"][data-depth="2"] { z-index:3; }
+.card-stack-face[data-active="false"][data-depth="3"] { z-index:2; }
+.card-stack-face[data-active="false"][data-depth="4"] { z-index:1;transform:translate(8px,-22px) rotate(3deg) scale(.91); }
+.closing-deck { width:min(calc(100cqw - 54px),calc(80cqh - 55px),490px);gap:4px; }
+.deck-guide { display:flex;align-items:center;justify-content:center;gap:5px;color:var(--accent);font-size:11px;line-height:1.2;font-weight:650;white-space:normal;text-align:center;min-height:17px; }
+.deck-guide svg { flex:none; }
+.deck-guide[data-seen="true"] { color:var(--muted); }
+[data-motion="on"] .deck-guide[data-seen="false"] .deck-guide-hand { animation:deck-guide-swipe 1.45s ease-in-out .6s 3 both; }
+@keyframes deck-guide-swipe { 0%,100%{transform:translateX(0)}35%{transform:translateX(-10px)}70%{transform:translateX(7px)} }
+[data-motion="on"] .card-stack-face[data-active="true"] .constellation-field { animation:constellation-field-in .85s ease-out both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .constellation-name { animation:closing-copy-in .65s var(--ease) .2s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .constellation-title { animation:closing-copy-in .8s var(--ease) .35s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .constellation-route { stroke-dasharray:1;animation:card-stroke-in 1.2s var(--ease) .45s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .constellation-node { transform-box:fill-box;transform-origin:center;animation:constellation-node-in .65s var(--ease) var(--card-delay) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .constellation-person { transform-box:fill-box;transform-origin:center;animation:constellation-person-in 1s var(--ease) .55s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .constellation-action { animation:manifesto-action .65s var(--ease) var(--card-delay) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .constellation-action-icon { stroke-dasharray:1;animation:card-stroke-in .75s var(--ease) calc(var(--card-delay) + 150ms) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .constellation-footer { animation:manifesto-block .65s var(--ease) 1.6s both; }
+@keyframes constellation-field-in { from{opacity:0}to{opacity:1} }
+@keyframes constellation-node-in { from{transform:scale(.1) rotate(-90deg);opacity:0}75%{transform:scale(1.15) rotate(8deg);opacity:1}to{transform:scale(1) rotate(0);opacity:1} }
+@keyframes constellation-person-in { from{transform:scale(.45) translateY(30px);opacity:0;clip-path:circle(0% at 50% 50%)}to{transform:scale(1) translateY(0);opacity:1;clip-path:circle(75% at 50% 50%)} }
+@media (max-width:760px) and (orientation:portrait) {
+ .closing-deck { width:min(calc(100cqw - 38px),calc(80cqh - 44px),390px);gap:2px; }
+ .deck-guide { font-size:10px;min-height:14px; }
+ .deck-guide svg { width:29px;height:14px; }
+ .card-stack-face[data-active="false"][data-depth="4"] { transform:translate(5px,-13px) rotate(3deg) scale(.91); }
+}
+@media (max-width:420px) and (orientation:portrait) and (max-height:650px) {
+ .closing-deck { width:min(calc(100cqw - 34px),calc(80cqh - 40px),290px);gap:1px; }
+ .deck-guide { font-size:9px; }
+}
+@media (orientation:landscape) and (max-height:570px) {
+ .closing-deck { width:min(calc(100cqw - 40px),calc(80cqh - 44px),390px);gap:1px; }
+ .deck-guide { font-size:10px; }
+}
