@@ -10,6 +10,29 @@ import './ClosingScene.css'
 
 type Props={heading:RefObject<HTMLHeadingElement|null>;value:Commitment;signature:string|null;onSignature:(name:string|null)=>void}
 type Network='WhatsApp'|'Facebook'|'Instagram'
+
+// Solo un cambio voluntario fija un diseño. La última sorpresa se recuerda
+// aparte para evitar repetirla inmediatamente al volver sin haber elegido.
+const PREFERRED_STYLE_KEY='ddhh-gacheta:card-style:v1'
+const LAST_RANDOM_STYLE_KEY='ddhh-gacheta:last-random-card-style:v1'
+const fallbackStyles:Record<string,CardStyle>={}
+function readStyle(key:string):CardStyle|null{
+  let value:string|null
+  try{value=sessionStorage.getItem(key)}
+  catch{value=fallbackStyles[key]??null}
+  return CARD_STYLES.find(variant=>variant===value)??null
+}
+function rememberStyle(key:string,value:CardStyle){
+  fallbackStyles[key]=value
+  try{sessionStorage.setItem(key,value)}catch{/* La navegación interna conserva la elección en memoria. */}
+}
+function initialCardStyle():CardStyle{
+  const preferred=readStyle(PREFERRED_STYLE_KEY)
+  if(preferred)return preferred
+  const previous=readStyle(LAST_RANDOM_STYLE_KEY)
+  const candidates=CARD_STYLES.filter(variant=>variant!==previous)
+  return candidates[Math.floor(Math.random()*candidates.length)]??CARD_STYLES[0]
+}
 function SocialIcon({network}:{network:Network}) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     {network==='Instagram'?<><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></>:network==='Facebook'?<path d="M14 22v-9h3l.5-3.5H14V7.2c0-1 .3-1.7 1.8-1.7H18V2.3a23 23 0 0 0-3-.3c-3 0-5 1.8-5 5v2.5H7V13h3v9Z" fill="currentColor"/>:<><path d="M20.8 11.6a8.8 8.8 0 0 1-13 7.8L3 20.8l1.3-4.6a8.8 8.8 0 1 1 16.5-4.6Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M8.3 7.5c-.6.2-1.2 1.1-1.1 2 .2 2.8 4.3 6.7 7 6.7 1.1 0 2-.6 2.1-1.5l-2.7-1.4-1 1c-1.7-.8-2.9-2-3.5-3.6l.8-1.1-1.1-2.1Z" fill="currentColor"/></>}
@@ -18,7 +41,8 @@ function SocialIcon({network}:{network:Network}) {
 export function ClosingScene({heading,value,signature,onSignature}:Props){
   const [draft,setDraft]=useState(signature??'')
   const [resources,setResources]=useState<{image:string;logos:[string,string]}|null>(null)
-  const [style,setStyle]=useState<CardStyle>('editorial')
+  const [style,setStyle]=useState<CardStyle>(initialCardStyle)
+  const entryStyle=useRef(style)
   const [files,setFiles]=useState<Partial<Record<CardStyle,File>>>({})
   const file=files[style]
   const [dragging,setDragging]=useState(false)
@@ -48,6 +72,9 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   const revealed=signature!==null
 
   useEffect(()=>{
+    if(revealed&&!readStyle(PREFERRED_STYLE_KEY))rememberStyle(LAST_RANDOM_STYLE_KEY,style)
+  },[revealed,style])
+  useEffect(()=>{
     let cancelled=false
     if(!revealed)return
     Promise.all([embedCharacter(asset.webp800),embedCharacter('assets/identidad/alcaldia.webp'),embedCharacter('assets/identidad/escuela.webp'),loadCardFonts()])
@@ -59,9 +86,12 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
     let cancelled=false
     if(!revealed||!resources||!svg.current||!poster.current||!collage.current||!manifesto.current||!constellation.current||!roots.current||!postcard.current||!mosaic.current||!ribbon.current||!cover.current)return
     const jobs=[['editorial',svg.current],['poster',poster.current],['collage',collage.current],['manifesto',manifesto.current],['constellation',constellation.current],['roots',roots.current],['postcard',postcard.current],['mosaic',mosaic.current],['ribbon',ribbon.current],['cover',cover.current]] as const
-    // Generar en serie evita diez canvas de alta resolución simultáneos en móviles.
+    // Preparar primero el diseño de entrada, incluso si es el décimo.
+    // El resto se genera en serie sin reiniciar el trabajo al deslizar.
+    const first=entryStyle.current
+    const ordered=[...jobs].sort(([a],[b])=>Number(b===first)-Number(a===first))
     async function prepare(){
-      for(const [variant,node] of jobs){
+      for(const [variant,node] of ordered){
         if(cancelled)return
         try{const result=await cardFile(node);if(!cancelled)setFiles(old=>({...old,[variant]:result}))}
         catch{if(!cancelled)setError('No se pudo preparar una tarjeta. Intenta nuevamente.')}
@@ -75,6 +105,8 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   },[revealed,heading])
 
   function selectStyle(next:CardStyle){
+    if(next===style)return
+    rememberStyle(PREFERRED_STYLE_KEY,next)
     setStyle(next);setGuideSeen(true);setNotice('');setShowDescription(false)
   }
   function shiftStyle(direction:number){
@@ -105,6 +137,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
     if(event.key==='Home')selectStyle('editorial');else if(event.key==='End')selectStyle(CARD_STYLES[CARD_STYLES.length-1]);else shiftStyle(event.key==='ArrowRight'?1:-1)
   }
   function confirm(name:string){
+    entryStyle.current=style
     setError('');setNotice('');setShowDescription(false);setFiles({});setResources(null)
     onSignature(Array.from(name.trim().replace(/\s+/g,' ')).slice(0,32).join(''))
   }
