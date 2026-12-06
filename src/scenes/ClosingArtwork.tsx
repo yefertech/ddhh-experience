@@ -359,7 +359,7 @@ export function ManifestoCard({svgRef,right,name,actions,image,logos}:Props){
   const nameBottom=nameY+(nameFit.lines.length-1)*nameFit.size*1.06
   const bandTop=named?nameBottom+38:134
   const titleFit=fitRightTitle(title,named?92:112,936,3,800,BODY_FONT,205)
-  const titleY=bandTop+68+titleFit.size*.84
+  const titleY=bandTop+84+titleFit.size*.84
   const bandBottom=titleY+(titleFit.lines.length-1)*titleFit.size*1.08+40
   const artTop=bandBottom+28
   const artBottom=1150

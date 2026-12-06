@@ -575,6 +575,13 @@ test('collage: nombre largo y tres recortes sin desbordar, también anónimo',as
   await expect(active.locator('.share-card')).toHaveAttribute('data-card-layout','anonymous')
   await expect(active.locator('[data-card-name]')).toHaveCount(0)
   await expect(active.locator('[data-card-action]')).toHaveCount(3)
+  await page.getByRole('button',{name:'Elegir diseño Manifiesto'}).click()
+  await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:15000})
+  await expect(active.locator('.share-card')).toHaveAttribute('data-card-layout','anonymous')
+  await expect(active.locator('[data-card-name]')).toHaveCount(0)
+  await expect(active.locator('[data-card-action]')).toHaveCount(3)
+  const manifestoBounds=await active.locator('.share-card').evaluate(svg=>Array.from(svg.querySelectorAll<SVGTextElement>('[data-card-text]')).map(node=>{const b=node.getBBox();return{x:b.x,y:b.y,w:b.width,h:b.height}}))
+  for(const b of manifestoBounds){expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.w).toBeLessThanOrEqual(1080);expect(b.y+b.h).toBeLessThan(1350)}
 })
 
 test('titulares completos en los cuatro diseños: 11 derechos con nombre largo',async({page})=>{
