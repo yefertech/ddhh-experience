@@ -3,7 +3,7 @@ import qrcode from '../vendor/qrcode.mjs'
 function secureUrl(value:string):string|null {
   try {
     const url=new URL(value.trim())
-    if(url.protocol!=='https:'||url.username||url.password||['localhost','127.0.0.1','[::1]'].includes(url.hostname)||!url.hostname.includes('.'))return null
+    if(url.protocol!=='https:'||url.username||url.password||!url.hostname.includes('.')||/^(?:\d+\.){3}\d+$/.test(url.hostname)||/\.(?:localhost|local|internal|test|invalid)$/.test(url.hostname))return null
     url.hash='';url.search=''
     return url.href
   } catch { return null }
@@ -20,7 +20,7 @@ export function qrArtwork(url:string){
   const code=qrcode(0,'Q')
   code.addData(url,'Byte');code.make()
   const modules=code.getModuleCount()
-  const cell=Math.floor(290/(modules+8))
+  const cell=Math.floor(260/(modules+8))
   if(cell<2)throw new Error('La URL es demasiado extensa para un QR de impresión.')
   const size=(modules+8)*cell
   let path=''

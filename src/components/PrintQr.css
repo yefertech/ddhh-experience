@@ -59,7 +59,7 @@
 @media(prefers-reduced-motion:reduce){.qr-dialog,.qr-dialog *{animation:none!important;transition:none!important}}
 @page {size:letter portrait;margin:0;}
 @media print {
- html,body {margin:0!important;padding:0!important;background:white!important;width:8.5in!important;min-height:0!important;height:auto!important;overflow:visible!important;}
+ html:has(.qr-dialog[open]),body:has(.qr-dialog[open]) {margin:0!important;padding:0!important;background:white!important;width:8.5in!important;min-height:0!important;height:auto!important;overflow:visible!important;}
  body:has(.qr-dialog[open]) > :not(.qr-dialog) {display:none!important;}
  .qr-dialog[open] {position:absolute!important;inset:0 auto auto 0!important;margin:0!important;width:8.5in!important;height:11in!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:white!important;box-shadow:none!important;clip-path:none!important;transform:none!important;animation:none!important;opacity:1!important;}
  .qr-dialog::backdrop {display:none!important;}

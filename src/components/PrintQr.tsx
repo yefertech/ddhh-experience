@@ -54,7 +54,7 @@ export default function PrintQr({activeMotion,onClose}:{activeMotion:boolean;onC
     return ()=>URL.revokeObjectURL(src)
   },[file])
   const qrX=code?Math.round(425-code.size/2):0
-  const qrY=code?Math.round(714-code.size/2):0
+  const qrY=code?Math.round(710-code.size/2):0
   return createPortal(<dialog ref={dialog} className="qr-dialog" data-motion={activeMotion?'on':'off'} aria-labelledby="qr-title" onCancel={event=>{event.preventDefault();onClose()}} onClick={event=>{if(event.target===event.currentTarget)onClose()}}>
     <div className="qr-panel">
       <button type="button" className="qr-close" aria-label="Cerrar tarjeta QR" onClick={onClose}><X size={22}/></button>
@@ -121,6 +121,6 @@ export default function PrintQr({activeMotion,onClose}:{activeMotion:boolean;onC
         <div className="qr-status" role="status">{error?<>{error} <button type="button" onClick={()=>{setError('');setRetry(n=>n+1)}}>Reintentar</button></>:url&&!code?'No se pudo generar el código QR.':url&&!ready?'Preparando imagen de alta resolución…':ready?'Lista para imprimir.':''}</div>
       </div>
     </div>
-    {imageUrl&&<img className="qr-print-image" src={imageUrl} alt="Tarjeta QR para imprimir" onLoad={()=>setPrintReady(true)}/>}
+    {imageUrl&&<img className="qr-print-image" src={imageUrl} aria-hidden="true" alt="" onLoad={()=>setPrintReady(true)}/>}
   </dialog>,document.body)
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { ArrowDown, ArrowUp, Pause, Play, CreditCard, Pencil, QrCode } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
@@ -13,7 +13,6 @@ import { type Commitment, emptyCommitment, getCommitmentSuggestions } from './co
 import { ClosingScene } from './scenes/ClosingScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
-import { lazy, Suspense } from 'react'
 import './App.css'
 
 const PrintQr = lazy(() => import('./components/PrintQr'))
