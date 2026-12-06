@@ -1080,14 +1080,21 @@ test('paisaje sonoro: opt-in, fragmentos originales, silencio y navegación',asy
   const audioRequests:string[]=[]
   page.on('request',request=>{if(request.url().includes('/assets/audio/'))audioRequests.push(request.url())})
   await page.addInitScript(()=>{
-    const target=window as Window&{__ddhhStarts:number[]}
+    const target=window as Window&{__ddhhStarts:number[];__ddhhStops:number}
     target.__ddhhStarts=[]
+    target.__ddhhStops=0
     const original=AudioBufferSourceNode.prototype.start
     AudioBufferSourceNode.prototype.start=function(when?:number,offset?:number,duration?:number){
       if((this.buffer?.duration??0)>20)target.__ddhhStarts.push(offset??0)
-      return original.call(this,when,offset,duration)
+      return Reflect.apply(original,this,arguments)
+    }
+    const stop=AudioBufferSourceNode.prototype.stop
+    AudioBufferSourceNode.prototype.stop=function(){
+      if((this.buffer?.duration??0)>20)target.__ddhhStops++
+      return Reflect.apply(stop,this,arguments)
     }
   })
+  const stops=()=>page.evaluate(()=>(window as Window&{__ddhhStops:number}).__ddhhStops)
   const starts=()=>page.evaluate(()=>(window as Window&{__ddhhStarts:number[]}).__ddhhStarts.slice())
   await page.goto('/')
   const activate=page.getByRole('button',{name:'Activar paisaje sonoro'})
@@ -1104,6 +1111,15 @@ test('paisaje sonoro: opt-in, fragmentos originales, silencio y navegación',asy
   expect((await starts()).at(-1)).toBeCloseTo(2.88,1)
   await page.getByRole('button',{name:'Universalidad',exact:true}).click()
   await expect.poll(async()=> (await starts()).at(-1)).toBeCloseTo(7.26,1)
+  await page.getByRole('button',{name:'Identidad territorial',exact:true}).click()
+  await expect.poll(async()=> (await starts()).at(-1)).toBeCloseTo(11.64,1)
+  const stoppedBefore=await stops()
+  await page.getByRole('button',{name:'QR para imprimir'}).click()
+  await expect.poll(stops).toBeGreaterThan(stoppedBefore)
+  const beforeClose=(await starts()).length
+  await page.getByRole('button',{name:'Cerrar tarjeta QR'}).click()
+  await page.waitForTimeout(150)
+  expect((await starts()).length).toBe(beforeClose)
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await page.locator('.pledge-right[data-right="educacion"]').click()
   await expect.poll(async()=> (await starts()).at(-1)).toBeCloseTo(25.22,1)

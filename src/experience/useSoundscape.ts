@@ -19,15 +19,16 @@ export function useSoundscape(scene:string,revealed:boolean,blocked:boolean){
 
   function silence(){
     wanted.current=null
-    player.current?.stop()
+    // No encolar stop() mientras se descarga: basta con invalidar el evento pendiente.
+    if(player.current?.state()==='loaded')player.current.stop()
   }
   function play(cue:Cue){
     if(!enabledRef.current||blockedRef.current||document.hidden)return
     const sound=player.current
     if(!sound)return
-    sound.stop()
     wanted.current=cue
     if(sound.state()==='loaded'){
+      sound.stop()
       wanted.current=null
       sound.play(cue)
     }
