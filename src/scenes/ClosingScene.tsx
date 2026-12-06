@@ -4,7 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Download, Share2, Copy, Pencil }
 import { rights } from '../content/rights'
 import { getDonCivico } from '../content/donCivico'
 import { getCommitmentSuggestions, type Commitment } from '../content/commitments'
-import { CardIcon, ClosingMotif, ShareCard, PosterCard, HASHTAG, type CardStyle } from './ClosingArtwork'
+import { CardIcon, ClosingMotif, ShareCard, PosterCard, CollageCard, CARD_STYLES, CARD_STYLE_LABELS, HASHTAG, type CardStyle } from './ClosingArtwork'
 import { cardFile, downloadCard, embedCharacter, loadCardFonts, publicExperienceUrl, shareMessage } from './shareCard'
 import './ClosingScene.css'
 
@@ -29,6 +29,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   const [retry,setRetry]=useState(0)
   const svg=useRef<SVGSVGElement>(null)
   const poster=useRef<SVGSVGElement>(null)
+  const collage=useRef<SVGSVGElement>(null)
   const choices=getCommitmentSuggestions(value)
   const right=choices.length?rights.find(r=>r.id===value.rightId):undefined
   const actions=choices.map(item=>item.text)
@@ -47,12 +48,17 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   },[revealed,asset.webp800,retry])
   useEffect(()=>{
     let cancelled=false
-    if(!revealed||!resources||!svg.current||!poster.current)return
-    const jobs=[['editorial',svg.current],['poster',poster.current]] as const
-    for(const [variant,node] of jobs){
-      cardFile(node).then(result=>{if(!cancelled)setFiles(old=>({...old,[variant]:result}))})
-        .catch(()=>{if(!cancelled)setError('No se pudo preparar una tarjeta. Intenta nuevamente.')})
+    if(!revealed||!resources||!svg.current||!poster.current||!collage.current)return
+    const jobs=[['editorial',svg.current],['poster',poster.current],['collage',collage.current]] as const
+    // Generar en serie evita tres canvas de alta resolución simultáneos en móviles.
+    async function prepare(){
+      for(const [variant,node] of jobs){
+        if(cancelled)return
+        try{const result=await cardFile(node);if(!cancelled)setFiles(old=>({...old,[variant]:result}))}
+        catch{if(!cancelled)setError('No se pudo preparar una tarjeta. Intenta nuevamente.')}
+      }
     }
+    void prepare()
     return ()=>{cancelled=true}
   },[revealed,resources,signature,retry])
   useEffect(()=>{
@@ -62,7 +68,11 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   function selectStyle(next:CardStyle){
     setStyle(next);setNotice('');setNetwork(null)
   }
-  function toggleStyle(){selectStyle(style==='editorial'?'poster':'editorial')}
+  function shiftStyle(direction:number){
+    const index=CARD_STYLES.indexOf(style)
+    selectStyle(CARD_STYLES[(index+direction+CARD_STYLES.length)%CARD_STYLES.length])
+  }
+  function depth(variant:CardStyle){return (CARD_STYLES.indexOf(variant)-CARD_STYLES.indexOf(style)+CARD_STYLES.length)%CARD_STYLES.length}
   function startGesture(event:PointerEvent<HTMLDivElement>){
     if(!event.isPrimary||event.button!==0)return
     gesture.current={x:event.clientX,y:event.clientY,id:event.pointerId}
@@ -78,12 +88,12 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
     const start=gesture.current
     if(!start||start.id!==event.pointerId)return
     gesture.current=null;setDragging(false);event.currentTarget.style.removeProperty('--deck-drag')
-    if(!cancelled&&Math.abs(event.clientX-start.x)>42&&Math.abs(event.clientX-start.x)>Math.abs(event.clientY-start.y)*1.25)toggleStyle()
+    if(!cancelled&&Math.abs(event.clientX-start.x)>42&&Math.abs(event.clientX-start.x)>Math.abs(event.clientY-start.y)*1.25)shiftStyle(event.clientX<start.x?1:-1)
   }
   function deckKey(event:KeyboardEvent<HTMLDivElement>){
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return
     event.preventDefault();event.stopPropagation()
-    if(event.key==='Home')selectStyle('editorial');else if(event.key==='End')selectStyle('poster');else toggleStyle()
+    if(event.key==='Home')selectStyle('editorial');else if(event.key==='End')selectStyle('collage');else shiftStyle(event.key==='ArrowRight'?1:-1)
   }
   function confirm(name:string){
     setError('');setNotice('');setNetwork(null);setFiles({});setResources(null)
@@ -127,17 +137,20 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
     </div>:<>
       <div className="closing-preview">{resources?<div className="closing-deck" aria-label="Elige el diseño de tu tarjeta">
         <div className="card-stack" role="group" aria-label="Desliza o usa las flechas del teclado para cambiar el diseño" tabIndex={0} data-dragging={dragging} onKeyDown={deckKey} onPointerDown={startGesture} onPointerMove={moveGesture} onPointerUp={event=>finishGesture(event)} onPointerCancel={event=>finishGesture(event,true)} onLostPointerCapture={event=>finishGesture(event,true)}>
-          <div className="card-stack-face" data-face="editorial" data-active={style==='editorial'} aria-hidden={style!=='editorial'}>
+          <div className="card-stack-face" data-face="editorial" data-depth={depth("editorial")} data-active={style==='editorial'} aria-hidden={style!=='editorial'}>
             <div className="closing-paper"><ShareCard svgRef={svg} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
           </div>
-          <div className="card-stack-face" data-face="poster" data-active={style==='poster'} aria-hidden={style!=='poster'}>
+          <div className="card-stack-face" data-face="poster" data-depth={depth("poster")} data-active={style==='poster'} aria-hidden={style!=='poster'}>
             <div className="closing-paper"><PosterCard svgRef={poster} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
+          </div>
+          <div className="card-stack-face" data-face="collage" data-depth={depth("collage")} data-active={style==='collage'} aria-hidden={style!=='collage'}>
+            <div className="closing-paper"><CollageCard svgRef={collage} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
           </div>
         </div>
         <div className="card-deck-controls">
-          <button type="button" className="deck-arrow" aria-label="Diseño anterior" onClick={toggleStyle}><ChevronLeft size={21}/></button>
-          <div className="deck-choice" aria-live="polite"><span>{style==='editorial'?'Editorial':'Póster'}</span><span className="deck-marks" aria-hidden="true"><i data-current={style==='editorial'}/><i data-current={style==='poster'}/></span></div>
-          <button type="button" className="deck-arrow" aria-label="Siguiente diseño" onClick={toggleStyle}><ChevronRight size={21}/></button>
+          <button type="button" className="deck-arrow" aria-label="Diseño anterior" onClick={()=>shiftStyle(-1)}><ChevronLeft size={21}/></button>
+          <div className="deck-choice"><span aria-live="polite">{CARD_STYLE_LABELS[style]}</span><span className="deck-marks">{CARD_STYLES.map(variant=><button key={variant} type="button" aria-label={'Elegir diseño '+CARD_STYLE_LABELS[variant]} aria-pressed={style===variant} onClick={()=>selectStyle(variant)}><i data-current={style===variant}/></button>)}</span></div>
+          <button type="button" className="deck-arrow" aria-label="Siguiente diseño" onClick={()=>shiftStyle(1)}><ChevronRight size={21}/></button>
         </div>
       </div>:<div className="closing-preparing" aria-label="Preparando tarjeta"><CardIcon/></div>}</div>
       <div className="closing-copy">
@@ -158,7 +171,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
           <div><button type="button" onClick={copyCaption}><Copy size={14}/> Copiar texto</button><a href={link} target="_blank" rel="noopener noreferrer">Abrir {network}</a><button type="button" onClick={()=>setNetwork(null)}>Cerrar</button></div>
           <textarea aria-label="Mensaje para compartir" readOnly value={caption+' '+publicUrl} rows={2} onFocus={e=>e.target.select()}/>
         </div>:<div className="closing-meta"><span>{HASHTAG}</span><button type="button" onClick={edit}><Pencil size={14}/> Cambiar nombre</button><button type="button" onClick={copyCaption}><Copy size={14}/> Copiar texto</button></div>}
-        <div className="closing-status" role="status">{error?<>{error} <button type="button" onClick={()=>{setError('');setRetry(v=>v+1)}}>Reintentar</button></>:notice||(!file?'Preparando tu imagen…':(style==='editorial'?'Editorial':'Póster')+' · PNG 1080 × 1350')}</div>
+        <div className="closing-status" role="status">{error?<>{error} <button type="button" onClick={()=>{setError('');setRetry(v=>v+1)}}>Reintentar</button></>:notice||(!file?'Preparando tu imagen…':CARD_STYLE_LABELS[style]+' · PNG 1080 × 1350')}</div>
       </div>
     </>}
   </div>

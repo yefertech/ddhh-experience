@@ -166,3 +166,30 @@
  .closing-deck { width:min(calc(100cqw - 40px),calc(80cqh - 29px),390px);gap:2px; }
  .deck-arrow { height:26px; }
 }
+
+/* Tres piezas físicas, una sola cara interactiva. Profundidad circular. */
+.card-stack-face[data-depth="0"] { z-index:3; }
+.card-stack-face[data-depth="1"] { z-index:2;transform:translate(17px,-8px) rotate(5deg) scale(.96); }
+.card-stack-face[data-depth="2"] { z-index:1;transform:translate(-17px,-7px) rotate(-5deg) scale(.93); }
+.deck-marks { gap:2px; }
+.deck-marks button { border:0;background:none;color:inherit;display:grid;place-items:center;padding:3px 2px;min-height:12px; }
+.deck-marks button i { width:13px; }
+.deck-marks button:focus-visible { outline-offset:1px; }
+[data-motion="on"] .card-stack-face[data-active="true"] .collage-paper-cut { animation:collage-cut-in .8s var(--ease) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .collage-name { animation:closing-copy-in .7s var(--ease) .18s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .collage-underline { stroke-dasharray:1;animation:card-stroke-in .65s var(--ease) .65s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .collage-character { transform-origin:260px 550px;animation:collage-photo-in .9s var(--ease) .35s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .collage-title { animation:closing-copy-in .8s var(--ease) .48s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .collage-tile { transform-box:fill-box;transform-origin:center;animation:collage-tile-in .75s var(--ease) var(--card-delay) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .collage-motif-line { stroke-dasharray:1;animation:card-stroke-in .8s var(--ease) calc(var(--card-delay,640ms) + 200ms) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .collage-star { transform-origin:0 0;animation:card-symbol-in .7s var(--ease) .85s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .collage-footer { animation:closing-copy-in .65s var(--ease) 1.2s both; }
+@keyframes collage-cut-in { from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)} }
+@keyframes collage-photo-in { from{transform:translate(-100px,35px) rotate(-16deg) scale(.6);opacity:0}to{transform:translate(0,0) rotate(0) scale(1);opacity:1} }
+@keyframes collage-tile-in { from{transform:translateY(90px) rotate(9deg) scale(.82);opacity:0}to{transform:translateY(0) rotate(0) scale(1);opacity:1} }
+@media (max-width:760px) and (orientation:portrait) {
+ .card-stack-face[data-depth="1"] { transform:translate(10px,-5px) rotate(4deg) scale(.96); }
+ .card-stack-face[data-depth="2"] { transform:translate(-10px,-4px) rotate(-4deg) scale(.93); }
+ .closing-title .word-mask + .word-mask { margin-inline-start:.17em; }
+ .deck-marks button { padding-block:1px;min-height:8px; }
+}
