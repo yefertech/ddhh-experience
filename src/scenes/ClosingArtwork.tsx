@@ -172,9 +172,9 @@ export function ClosingMotif({right}:{right?:Right}) { return <PledgeSymbol name
 
 /** Segunda composición: un cartel cívico de alto contraste, con una
  *  retícula asimétrica y el personaje en un sol recortado por cintas. */
-export type CardStyle='editorial'|'poster'|'collage'|'manifesto'|'constellation'
-export const CARD_STYLES = ['editorial','poster','collage','manifesto','constellation'] as const
-export const CARD_STYLE_LABELS: Record<CardStyle,string> = { editorial:'Editorial',poster:'Póster',collage:'Collage',manifesto:'Manifiesto',constellation:'Constelación' }
+export type CardStyle='editorial'|'poster'|'collage'|'manifesto'|'constellation'|'roots'|'postcard'
+export const CARD_STYLES = ['editorial','poster','collage','manifesto','constellation','roots','postcard'] as const
+export const CARD_STYLE_LABELS: Record<CardStyle,string> = { editorial:'Editorial',poster:'Póster',collage:'Collage',manifesto:'Manifiesto',constellation:'Constelación',roots:'Raíces',postcard:'Correspondencia' }
 export function PosterCard({svgRef,right,name,actions,image,logos}:Props){
   const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
   const personalized=Boolean(name.trim())
@@ -530,6 +530,174 @@ export function ConstellationCard({svgRef,right,name,actions,image,logos}:Props)
         <image data-card-logo="alcaldia" href={logos[0]} x="152" y="1248" width="320" height="90" preserveAspectRatio="xMidYMid meet"/>
         <image data-card-logo="escuela" href={logos[1]} x="608" y="1248" width="320" height="90" preserveAspectRatio="xMidYMid meet"/>
       </g>
+    </g>
+  </svg>
+}
+
+const POSTAL_SERIF = "Georgia, 'Times New Roman', serif"
+
+/** Paisaje gráfico original, inspirado en las montañas del Guavio.
+ * El territorio abre la narración; la firma ocupa el centro, no la cabecera. */
+export function RootsCard({svgRef,right,name,actions,image,logos}:Props){
+  const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
+  const named=Boolean(name.trim()), title=right?.title??'Diferentes historias. Los mismos derechos.'
+  const titleFit=fitRightTitle(title,78,936,2,800,DISPLAY_FONT,174)
+  const titleY=500+titleFit.size*.83
+  const titleEnd=titleY+(titleFit.lines.length-1)*titleFit.size*1.08
+  const nameFit=fit(name,63,34,936,2,700,POSTAL_SERIF)
+  const nameY=titleEnd+43+nameFit.size*.8
+  const nameEnd=nameY+(nameFit.lines.length-1)*nameFit.size*1.08
+  const actionTop=named?Math.max(765,nameEnd+30):Math.max(674,titleEnd+48)
+  const actionBottom=1110
+  const items=actions.length?actions:[{id:'general',symbol:'heart',text:'La dignidad, el respeto y la igualdad nos unen.'}]
+  const step=(actionBottom-actionTop)/items.length
+  const rows=items.map(item=>({...item,fit:fitRightTitle(item.text,items.length===1?48:items.length===2?41:36,792,3,650,BODY_FONT,step-12)}))
+  return <svg ref={svgRef} className="share-card roots-card" data-card-style="roots" data-card-layout={named?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta Raíces '+(named?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')}>
+    <rect width="1080" height="1350" fill={light}/>
+    <g className="roots-sky">
+      <path d="M0 0H1080V490H0Z" fill={bg}/>
+      <circle cx="770" cy="193" r="146" fill="#fff7df" opacity=".92"/>
+      <circle cx="770" cy="193" r="161" stroke={ink} strokeWidth="2" fill="none" opacity=".27" strokeDasharray="3 8"/>
+      <g stroke={ink} fill="none" strokeWidth="3" strokeLinecap="round" opacity=".48"><path d="M87 116q22 -20 44 0q22 -20 44 0M221 73q17 -15 34 0q17 -15 34 0M438 135q19 -16 38 0q19 -16 38 0"/></g>
+    </g>
+    <g className="roots-ridge roots-ridge-back">
+      <path d="M0 279L139 151 256 238 384 98 533 243 648 158 821 280 934 146 1080 250V495H0Z" fill={accent} opacity=".63"/>
+      <path d="M256 238L384 98 432 198 381 174 343 218 320 209Z M934 146L1002 194 951 185 922 202 897 190Z" fill={light} opacity=".45"/>
+    </g>
+    <g className="roots-ridge roots-ridge-front">
+      <path d="M0 344Q164 230 311 301T595 318T862 303T1080 308V500H0Z" fill="#466a50"/>
+      <path d="M0 405Q174 305 327 371T661 374T1080 355V500H0Z" fill="#729065"/>
+      <path d="M0 462Q146 350 300 410T620 432T1080 400V500H0Z" fill="#a0af72"/>
+      <path className="roots-road" d="M362 485Q573 403 426 371Q368 350 444 327Q502 307 458 284" pathLength="1" fill="none" stroke="#f5deb0" strokeWidth="22" strokeLinecap="round"/>
+      <path d="M0 478Q186 455 382 477T782 480T1080 475V509H0Z" fill={light}/>
+    </g>
+    <g className="roots-village" aria-hidden="true">
+      <g fill="#fff3d4" stroke="#40513e" strokeWidth="2" strokeLinejoin="round">
+        <path d="M100 354V300L150 265 200 300V354Z"/><path d="M93 302L150 259 207 302Z" fill="#af6348"/>
+        <path d="M136 354V322Q150 305 164 322V354Z" fill="#805940"/>
+        <path d="M221 354V311H278V354Z"/><path d="M211 314L249 286 288 314Z" fill="#af6348"/>
+        <path d="M295 354V278H338V354Z"/><path d="M289 279L316 236 344 279Z" fill="#af6348"/>
+        <path d="M305 315h22v39h-22z" fill="#805940"/><path d="M316 236V222M309 229h14" fill="none"/>
+      </g>
+      <g stroke="#315c40" strokeWidth="3" fill="#779664">
+        {[35,69,373,405].map((x,i)=><g key={i} transform={'translate('+x+' '+(386-i%2*19)+')'}><path d="M0 0V-38"/><path d="M0 -66L-21 -27H21Z"/></g>)}
+      </g>
+    </g>
+    <g className="roots-person">
+      <ellipse cx="801" cy="461" rx="145" ry="20" fill="#153e33" opacity=".22"/>
+      <image data-card-image="true" href={image} x="563" y="37" width="480" height="428" preserveAspectRatio="xMidYMax meet"/>
+    </g>
+    <RightsPattern ink={ink}/>
+    <g className="roots-title">
+      <CardText lines={[actions.length?'Desde Gachetá, mi compromiso con':'Desde Gachetá, un mensaje que nos une']} x={72} y={494} size={29} weight={700} family={BODY_FONT} ink={ink}/>
+      <g data-right-title="true" data-title-width="936"><CardText lines={titleFit.lines} x={72} y={titleY} size={titleFit.size} step={titleFit.size*1.08} weight={800} family={DISPLAY_FONT} ink={ink}/></g>
+    </g>
+    {named&&<g className="roots-name" data-card-name="true">
+      <CardText lines={nameFit.lines} x={1008} y={nameY} size={nameFit.size} step={nameFit.size*1.08} weight={700} family={POSTAL_SERIF} ink={ink} anchor="end"/>
+    </g>}
+    <g className="roots-actions">
+      {rows.map((row,i)=>{
+        const center=actionTop+step*(i+.5),baseline=center-(row.fit.lines.length-1)*row.fit.size*1.12/2+row.fit.size*.34
+        return <g key={row.id} className="roots-action" data-card-action={row.id} style={{'--card-delay':(830+i*150)+'ms'} as CSSProperties}>
+          <g transform={'translate(116 '+center+')'} data-symbol={row.symbol}>
+            <path d="M0 -38Q34 -41 40 -7Q44 26 17 38Q-16 46 -35 17Q-48 -10 -22 -31Q-13 -38 0 -38Z" fill={bg}/>
+            <path className="roots-icon" d={motifs[row.symbol]??motifs.star} pathLength="1" transform="scale(2)" stroke={ink} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+          </g>
+          <CardText lines={row.fit.lines} x={181} y={baseline} size={row.fit.size} step={row.fit.size*1.12} weight={650} family={BODY_FONT} ink={ink}/>
+        </g>
+      })}
+    </g>
+    <g className="roots-footer">
+      <path d="M0 1120Q270 1096 540 1120T1080 1116V1240H0Z" fill={bg}/>
+      <CardText lines={['10 DE DICIEMBRE · 2026']} x={72} y={1162} size={31} weight={800} family={BODY_FONT} ink={ink}/>
+      <CardText lines={['Día Internacional de los Derechos Humanos']} x={72} y={1201} size={24} weight={650} family={BODY_FONT} ink={ink}/>
+      <CardText lines={[HASHTAG]} x={1008} y={1162} size={30} weight={800} family={BODY_FONT} ink={ink} anchor="end"/>
+      <rect y="1240" width="1080" height="110" fill="#fff"/>
+      <g aria-label="Alcaldía de Gachetá y Escuela de Liderazgo y Cultura Ciudadana">
+        <image data-card-logo="alcaldia" href={logos[0]} x="152" y="1244" width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
+        <image data-card-logo="escuela" href={logos[1]} x="608" y="1244" width="320" height="94" preserveAspectRatio="xMidYMid meet"/>
+      </g>
+    </g>
+  </svg>
+}
+
+/** Correspondencia: una postal de compromiso, no un documento oficial.
+ * Cabecera de marcas, sello ilustrado, mensaje manuscrito en espíritu
+ * y nombre al pie como firma. La fecha pertenece al matasellos. */
+export function PostcardCard({svgRef,right,name,actions,image,logos}:Props){
+  const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
+  const paper='#fffaf0', named=Boolean(name.trim())
+  const title=right?.title??'Diferentes historias. Los mismos derechos.'
+  const titleFit=fitRightTitle(title,76,494,4,700,POSTAL_SERIF,327)
+  const titleY=233+titleFit.size*.82
+  const titleEnd=titleY+(titleFit.lines.length-1)*titleFit.size*1.08
+  const nameFit=fitRightTitle(name,69,936,2,700,POSTAL_SERIF,143)
+  const items=actions.length?actions:[{id:'general',symbol:'heart',text:'La dignidad, el respeto y la igualdad nos unen.'}]
+  const actionTop=588,actionBottom=named?955:1102,step=(actionBottom-actionTop)/items.length
+  const rows=items.map(item=>({...item,fit:fitRightTitle(item.text,items.length===1?52:items.length===2?44:39,790,3,600,DISPLAY_FONT,step-18)}))
+  return <svg ref={svgRef} className="share-card postcard-card" data-card-style="postcard" data-card-layout={named?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta Correspondencia '+(named?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')}>
+    <rect width="1080" height="1350" fill={paper}/>
+    <g className="postcard-frame">
+      <rect x="24" y="24" width="1032" height="1302" rx="12" fill="none" stroke={accent} strokeWidth="2"/>
+      {Array.from({length:24},(_,i)=><g key={i} fill={i%2===0?ink:accent} opacity=".9">
+        <path d={'M'+(33+i*42)+' 12h25l-14 12h-25Z'}/>
+        <path d={'M'+(33+i*42)+' 1326h25l-14 12h-25Z'}/>
+      </g>)}
+      <path d="M44 1117Q280 1088 540 1117T1036 1117V1305H44Z" fill={bg} opacity=".82"/>
+    </g>
+    <RightsPattern ink={ink}/>
+    <g className="postcard-brands">
+      <rect x="45" y="40" width="990" height="106" fill="#fff"/>
+      <image data-card-logo="alcaldia" href={logos[0]} x="76" y="51" width="285" height="85" preserveAspectRatio="xMidYMid meet"/>
+      <image data-card-logo="escuela" href={logos[1]} x="719" y="51" width="285" height="85" preserveAspectRatio="xMidYMid meet"/>
+      <g transform="translate(540 94)" stroke={ink} fill="none" strokeWidth="2"><path d="M-25 -15h50v30h-50zM-25 -15L0 4 25 -15"/><path d="M-25 15L-7 0M25 15L7 0"/></g>
+    </g>
+    <g className="postcard-title">
+      <CardText lines={['DESDE GACHETÁ,']} x={72} y={192} size={30} weight={800} family={BODY_FONT} ink={ink}/>
+      <CardText lines={[actions.length?'Mi compromiso con':'Un mensaje que nos une']} x={72} y={225} size={25} weight={650} family={DISPLAY_FONT} ink={ink}/>
+      <g data-right-title="true" data-title-width="494"><CardText lines={titleFit.lines} x={72} y={titleY} size={titleFit.size} step={titleFit.size*1.08} weight={700} family={POSTAL_SERIF} ink={ink}/></g>
+      {titleEnd+62<556&&<g transform={'translate(110 '+(titleEnd+52)+')'} fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round"><path d={motifs[right?.motif??'heart']??motifs.heart} transform="scale(1.65)"/><path d="M48 -7h101M48 8h68" stroke={accent} opacity=".75"/></g>}
+    </g>
+    <g className="postcard-stamp">
+      <g transform="rotate(5 818 357)">
+        <rect x="617" y="169" width="402" height="376" rx="7" fill="#fff" stroke={ink} strokeWidth="2"/>
+        {Array.from({length:12},(_,i)=><g key={i} fill={paper}><circle cx={632+i*34} cy="169" r="7"/><circle cx={632+i*34} cy="545" r="7"/></g>)}
+        {Array.from({length:11},(_,i)=><g key={i} fill={paper}><circle cx="617" cy={184+i*34} r="7"/><circle cx="1019" cy={184+i*34} r="7"/></g>)}
+        <rect x="639" y="191" width="358" height="332" fill={bg}/>
+        <circle cx="818" cy="352" r="132" fill={light}/>
+        <path d="M639 465Q818 399 997 465V523H639Z" fill={accent} opacity=".5"/>
+        <image data-card-image="true" href={image} x="646" y="196" width="344" height="320" preserveAspectRatio="xMidYMid meet"/>
+      </g>
+      <g transform="translate(930 510)" fill="none" stroke={ink} opacity=".65" strokeWidth="3">
+        <circle r="48"/><circle r="39" strokeDasharray="2 5"/>
+        <path d="M-19 0L-6 13 20 -15" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+        <path className="postcard-cancel" pathLength="1" d="M-48 -19Q-80 -35 -111 -19T-174 -19M-48 0Q-80 -16 -111 0T-174 0M-48 19Q-80 3 -111 19T-174 19"/>
+      </g>
+    </g>
+    <g className="postcard-message">
+      <CardText lines={[actions.length?'Mis acciones, todos los días:':'Un mensaje para compartir:']} x={72} y={574} size={32} weight={700} family={POSTAL_SERIF} ink={ink}/>
+      {rows.map((row,i)=>{
+        const center=actionTop+step*(i+.5),baseline=center-(row.fit.lines.length-1)*row.fit.size*1.12/2+row.fit.size*.34
+        return <g key={row.id} className="postcard-action" data-card-action={row.id} style={{'--card-delay':(780+i*150)+'ms'} as CSSProperties}>
+          <g transform={'translate(111 '+center+')'} data-symbol={row.symbol}>
+            <circle r="37" fill={light} stroke={accent} strokeWidth="2"/>
+            <path className="postcard-icon" d={motifs[row.symbol]??motifs.star} pathLength="1" transform="scale(1.9)" fill="none" stroke={ink} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+          </g>
+          <CardText lines={row.fit.lines} x={178} y={baseline} size={row.fit.size} step={row.fit.size*1.12} weight={600} family={DISPLAY_FONT} ink={ink}/>
+        </g>
+      })}
+    </g>
+    {named&&<g className="postcard-signature" data-card-name="true">
+      <CardText lines={['Con compromiso,']} x={72} y={989} size={27} weight={650} family={BODY_FONT} ink={ink}/>
+      <CardText lines={nameFit.lines} x={72} y={1014+nameFit.size*.82} size={nameFit.size} step={nameFit.size*1.08} weight={700} family={POSTAL_SERIF} ink={ink}/>
+      <path className="postcard-sign-line" pathLength="1" d={'M73 '+(1024+nameFit.size*(.82+(nameFit.lines.length-1)*1.08))+'q82 8 182 -3'} stroke={accent} strokeWidth="4" strokeLinecap="round" fill="none"/>
+    </g>}
+    <g className="postcard-footer">
+      <g transform="translate(124 1238)" fill="none" stroke={ink} strokeWidth="2.4"><circle r="63"/><circle r="55" strokeDasharray="3 5"/><path d="M-42 -15H42M-42 19H42" opacity=".4"/></g>
+      <CardText lines={['10·12']} x={124} y={1237} size={35} weight={800} family={DISPLAY_FONT} ink={ink} anchor="middle"/>
+      <CardText lines={['2026']} x={124} y={1269} size={23} weight={700} family={BODY_FONT} ink={ink} anchor="middle"/>
+      <CardText lines={['Día Internacional de los Derechos Humanos']} x={223} y={1230} size={29} weight={700} family={BODY_FONT} ink={ink}/>
+      <CardText lines={[HASHTAG]} x={223} y={1271} size={32} weight={800} family={BODY_FONT} ink={ink}/>
     </g>
   </svg>
 }

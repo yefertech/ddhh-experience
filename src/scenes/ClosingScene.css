@@ -257,3 +257,45 @@
 }
 
 .closing-socials button:disabled { opacity:.48;cursor:default; }
+
+/* Siete piezas en el abanico; todas conservan su tamaño de exportación. */
+.card-stack-face[data-depth="0"] { z-index:7; }
+.card-stack-face[data-active="false"][data-depth="1"] { z-index:6; }
+.card-stack-face[data-active="false"][data-depth="2"] { z-index:5; }
+.card-stack-face[data-active="false"][data-depth="3"] { z-index:4; }
+.card-stack-face[data-active="false"][data-depth="4"] { z-index:3; }
+.card-stack-face[data-active="false"][data-depth="5"] { z-index:2;transform:translate(-21px,-15px) rotate(-4deg) scale(.91); }
+.card-stack-face[data-active="false"][data-depth="6"] { z-index:1;transform:translate(0,-24px) rotate(2deg) scale(.88); }
+.deck-marks { gap:1px; }
+.deck-marks button i { width:11px; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-sky { animation:roots-land-in .75s var(--ease) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-ridge-back { animation:roots-land-in .85s var(--ease) .12s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-ridge-front { animation:roots-land-in .85s var(--ease) .27s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-road { stroke-dasharray:1;animation:card-stroke-in .9s var(--ease) .4s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-village { animation:roots-land-in .8s var(--ease) .4s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-person { transform-box:fill-box;transform-origin:center bottom;animation:roots-person-in .9s var(--ease) .5s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-title { animation:closing-copy-in .7s var(--ease) .65s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-name { animation:manifesto-band .75s var(--ease) .78s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-action { animation:manifesto-action .65s var(--ease) var(--card-delay) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-icon { stroke-dasharray:1;animation:card-stroke-in .7s var(--ease) calc(var(--card-delay) + 150ms) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .roots-footer { animation:roots-land-in .65s var(--ease) 1.35s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-frame { animation:postcard-paper-in .75s var(--ease) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-brands { animation:closing-copy-in .6s var(--ease) .1s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-title { animation:manifesto-band .75s var(--ease) .25s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-stamp { transform-box:fill-box;transform-origin:center;animation:postcard-stamp-in .95s var(--ease) .4s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-cancel { stroke-dasharray:1;animation:card-stroke-in .8s var(--ease) .75s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-message { animation:closing-copy-in .6s var(--ease) .68s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-action { animation:manifesto-action .6s var(--ease) var(--card-delay) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-icon { stroke-dasharray:1;animation:card-stroke-in .7s var(--ease) calc(var(--card-delay) + 120ms) both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-signature { animation:postcard-paper-in .7s var(--ease) 1.2s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-sign-line { stroke-dasharray:1;animation:card-stroke-in .75s var(--ease) 1.6s both; }
+[data-motion="on"] .card-stack-face[data-active="true"] .postcard-footer { animation:roots-land-in .65s var(--ease) 1.4s both; }
+@keyframes roots-land-in { from{clip-path:inset(100% 0 0);transform:translateY(24px)}to{clip-path:inset(0);transform:none} }
+@keyframes roots-person-in { from{transform:translateY(65px) scale(.75);opacity:0}to{transform:none;opacity:1} }
+@keyframes postcard-paper-in { from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)} }
+@keyframes postcard-stamp-in { 0%{transform:translate(60px,-50px) rotate(-16deg) scale(1.35);opacity:0}70%{transform:rotate(2deg) scale(.96);opacity:1}100%{transform:none;opacity:1} }
+@media(max-width:760px) and (orientation:portrait) {
+ .card-stack-face[data-active="false"][data-depth="5"] { transform:translate(-11px,-9px) rotate(-4deg) scale(.91); }
+ .card-stack-face[data-active="false"][data-depth="6"] { transform:translate(0,-15px) rotate(2deg) scale(.88); }
+ .deck-marks button i { width:9px; }
+}

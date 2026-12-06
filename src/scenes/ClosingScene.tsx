@@ -4,7 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Download, Share2, Copy, Pencil }
 import { rights } from '../content/rights'
 import { getDonCivico } from '../content/donCivico'
 import { getCommitmentSuggestions, type Commitment } from '../content/commitments'
-import { CardIcon, ClosingMotif, ShareCard, PosterCard, CollageCard, ManifestoCard, ConstellationCard, CARD_STYLES, CARD_STYLE_LABELS, HASHTAG, type CardStyle } from './ClosingArtwork'
+import { CardIcon, ClosingMotif, ShareCard, PosterCard, CollageCard, ManifestoCard, ConstellationCard, RootsCard, PostcardCard, CARD_STYLES, CARD_STYLE_LABELS, HASHTAG, type CardStyle } from './ClosingArtwork'
 import { cardFile, downloadCard, embedCharacter, loadCardFonts, shareMessage } from './shareCard'
 import './ClosingScene.css'
 
@@ -35,6 +35,8 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   const collage=useRef<SVGSVGElement>(null)
   const manifesto=useRef<SVGSVGElement>(null)
   const constellation=useRef<SVGSVGElement>(null)
+  const roots=useRef<SVGSVGElement>(null)
+  const postcard=useRef<SVGSVGElement>(null)
   const choices=getCommitmentSuggestions(value)
   const right=choices.length?rights.find(r=>r.id===value.rightId):undefined
   const actions=choices.map(item=>item.text)
@@ -52,9 +54,9 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   },[revealed,asset.webp800,retry])
   useEffect(()=>{
     let cancelled=false
-    if(!revealed||!resources||!svg.current||!poster.current||!collage.current||!manifesto.current||!constellation.current)return
-    const jobs=[['editorial',svg.current],['poster',poster.current],['collage',collage.current],['manifesto',manifesto.current],['constellation',constellation.current]] as const
-    // Generar en serie evita cinco canvas de alta resolución simultáneos en móviles.
+    if(!revealed||!resources||!svg.current||!poster.current||!collage.current||!manifesto.current||!constellation.current||!roots.current||!postcard.current)return
+    const jobs=[['editorial',svg.current],['poster',poster.current],['collage',collage.current],['manifesto',manifesto.current],['constellation',constellation.current],['roots',roots.current],['postcard',postcard.current]] as const
+    // Generar en serie evita siete canvas de alta resolución simultáneos en móviles.
     async function prepare(){
       for(const [variant,node] of jobs){
         if(cancelled)return
@@ -171,6 +173,12 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
           </div>
           <div className="card-stack-face" data-face="constellation" data-depth={depth("constellation")} data-active={style==='constellation'} aria-hidden={style!=='constellation'}>
             <div className="closing-paper"><ConstellationCard svgRef={constellation} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
+          </div>
+          <div className="card-stack-face" data-face="roots" data-depth={depth("roots")} data-active={style==='roots'} aria-hidden={style!=='roots'}>
+            <div className="closing-paper"><RootsCard svgRef={roots} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
+          </div>
+          <div className="card-stack-face" data-face="postcard" data-depth={depth("postcard")} data-active={style==='postcard'} aria-hidden={style!=='postcard'}>
+            <div className="closing-paper"><PostcardCard svgRef={postcard} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>
           </div>
         </div>
         <div className="card-deck-controls">
