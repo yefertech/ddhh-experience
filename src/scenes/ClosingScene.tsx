@@ -5,7 +5,7 @@ import { rights } from '../content/rights'
 import { getDonCivico } from '../content/donCivico'
 import { getCommitmentSuggestions, type Commitment } from '../content/commitments'
 import { CardIcon, ClosingMotif, ShareCard, HASHTAG } from './ClosingArtwork'
-import { cardFile, downloadCard, embedCharacter, publicExperienceUrl, shareMessage } from './shareCard'
+import { cardFile, downloadCard, embedCharacter, loadCardFonts, publicExperienceUrl, shareMessage } from './shareCard'
 import './ClosingScene.css'
 
 type Props={heading:RefObject<HTMLHeadingElement|null>;value:Commitment;signature:string|null;onSignature:(name:string|null)=>void}
@@ -17,7 +17,7 @@ function SocialIcon({network}:{network:Network}) {
 }
 export function ClosingScene({heading,value,signature,onSignature}:Props){
   const [draft,setDraft]=useState(signature??'')
-  const [image,setImage]=useState('')
+  const [resources,setResources]=useState<{image:string;logos:[string,string]}|null>(null)
   const [file,setFile]=useState<File|null>(null)
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
@@ -35,25 +35,27 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   useEffect(()=>{
     let cancelled=false
     if(!revealed)return
-    embedCharacter(asset.webp800).then(src=>{if(!cancelled)setImage(src)}).catch(()=>{if(!cancelled)setError('No se pudo cargar el personaje. Intenta nuevamente.')})
+    Promise.all([embedCharacter(asset.webp800),embedCharacter('assets/identidad/alcaldia.webp'),embedCharacter('assets/identidad/escuela.webp'),loadCardFonts()])
+      .then(([image,alcaldia,escuela])=>{if(!cancelled)setResources({image,logos:[alcaldia,escuela]})})
+      .catch(()=>{if(!cancelled)setError('No se pudieron cargar las ilustraciones o tipografías. Intenta nuevamente.')})
     return ()=>{cancelled=true}
   },[revealed,asset.webp800,retry])
   useEffect(()=>{
     let cancelled=false
-    if(!revealed||!image||!svg.current)return
+    if(!revealed||!resources||!svg.current)return
     cardFile(svg.current).then(result=>{if(!cancelled)setFile(result)}).catch(()=>{if(!cancelled)setError('No se pudo preparar el PNG. Intenta nuevamente.')})
     return ()=>{cancelled=true}
-  },[revealed,image,signature,retry])
+  },[revealed,resources,signature,retry])
   useEffect(()=>{
     if(revealed)heading.current?.focus({preventScroll:true})
   },[revealed,heading])
 
   function confirm(name:string){
-    setError('');setNotice('');setNetwork(null);setFile(null);setImage('')
+    setError('');setNotice('');setNetwork(null);setFile(null);setResources(null)
     onSignature(Array.from(name.trim().replace(/\s+/g,' ')).slice(0,32).join(''))
   }
   function edit(){
-    setDraft(signature??'');setFile(null);setImage('');setNetwork(null);setNotice('');setError('')
+    setDraft(signature??'');setFile(null);setResources(null);setNetwork(null);setNotice('');setError('')
     onSignature(null)
   }
   async function nativeShare(){
@@ -88,7 +90,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
       </form>
       <small>Solo se usa en tu tarjeta. No guardamos ni enviamos tu nombre.</small>
     </div>:<>
-      <div className="closing-preview"><div className="closing-paper"><ShareCard svgRef={svg} right={right} name={signature} actions={actions} image={image}/></div></div>
+      <div className="closing-preview">{resources?<div className="closing-paper"><ShareCard svgRef={svg} right={right} name={signature} actions={choices} image={resources.image} logos={resources.logos}/></div>:<div className="closing-preparing" aria-label="Preparando tarjeta"><CardIcon/></div>}</div>
       <div className="closing-copy">
         <ClosingMotif right={right}/>
         <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline closing-title"><span className="word-mask"><span>Lleva este mensaje</span></span><span className="word-mask accent"><span>contigo.</span></span></h1>

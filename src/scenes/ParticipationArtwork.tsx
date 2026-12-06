@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-const motifs: Record<string,string> = {
+export const motifs: Record<string,string> = {
   play:'M0 -14A14 14 0 1 0 .01 -14Z M0 -6L6 -1L4 6H-4L-6 -1Z M0 -6V-14M6 -1L13 -5M4 6L8 12M-4 6L-8 12M-6 -1L-13 -5',
   home:'M-14 -2L0 -14L14 -2M-11 -4V13H11V-4M-4 13V3H4V13',
   years:'M-12 9Q-19 -6 -8 -12Q0 -17 8 -12Q19 -6 12 9M-8 13L0 8L8 13M-7 -2Q0 -9 7 -2Q0 8 -7 -2Z',

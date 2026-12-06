@@ -95,3 +95,23 @@
  .closing-revealed { grid-template-columns:minmax(0,1fr);grid-template-rows:260px auto; }
  .closing-copy { align-items:center;text-align:center; }
 }
+
+/* Cierre editorial: cada capa se construye por separado. SVG final estático al exportar. */
+.closing-preparing { display:grid;place-items:center;width:100%;height:100%; }
+.share-card { isolation:isolate; }
+[data-motion="on"] .card-name { animation:card-name-in .85s var(--ease) .35s both; }
+[data-motion="on"] .card-rights-pattern .card-pattern-icon { transform-box:fill-box;transform-origin:center;animation:card-pattern-in .75s var(--ease) var(--card-delay) both; }
+[data-motion="on"] .card-rights-pattern .card-pattern-icon path { stroke-dasharray:1;animation:card-stroke-in .9s var(--ease) var(--card-delay) both; }
+[data-motion="on"] .card-person { transform-origin:540px var(--hero-y,480px);animation-delay:.68s; }
+[data-motion="on"] .card-title { animation-delay:.55s; }
+[data-motion="on"] .card-actions { animation:none; }
+[data-motion="on"] .card-action-row { animation:card-action-reveal .65s var(--ease) var(--card-delay) both; }
+[data-motion="on"] .card-action-symbol { transform-origin:0 0;animation:card-symbol-in .7s var(--ease) var(--card-delay) both; }
+[data-motion="on"] .card-action-stroke { stroke-dasharray:1;animation:card-stroke-in .7s var(--ease) calc(var(--card-delay) + 160ms) both; }
+[data-motion="on"] .card-art-spark { transform-origin:0 0;animation:card-symbol-in .8s var(--ease) 1.05s both; }
+[data-motion="on"] .card-signature { animation-delay:1.55s; }
+@keyframes card-name-in { from{clip-path:inset(100% 0 0);transform:translateY(30px) scale(.94);transform-origin:540px 180px}to{clip-path:inset(0);transform:translateY(0) scale(1);transform-origin:540px 180px} }
+@keyframes card-pattern-in { from{opacity:0;transform:scale(.15) rotate(-35deg)}to{opacity:.095;transform:scale(1) rotate(0)} }
+@keyframes card-stroke-in { from{stroke-dashoffset:1}to{stroke-dashoffset:0} }
+@keyframes card-action-reveal { from{clip-path:inset(0 100% 0 0);transform:translateX(-20px)}to{clip-path:inset(0);transform:translateX(0)} }
+@keyframes card-symbol-in { from{transform:scale(.1) rotate(-90deg)}70%{transform:scale(1.08) rotate(8deg)}to{transform:scale(1) rotate(0)} }

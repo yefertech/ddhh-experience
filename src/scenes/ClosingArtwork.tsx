@@ -1,34 +1,42 @@
-import type { Ref } from 'react'
-import type { Right } from '../content/rights'
-import { PledgeSymbol } from './ParticipationArtwork'
+import type { CSSProperties, Ref } from 'react'
+import { rights, type Right } from '../content/rights'
+import type { Suggestion } from '../content/commitments'
+import { motifs, PledgeSymbol } from './ParticipationArtwork'
 
 export const HASHTAG = '#DDHHGacheta'
 export const CARD_WIDTH = 1080
 export const CARD_HEIGHT = 1350
 
-// Se mide con la misma familia que usa el SVG, de modo que la vista previa
-// y el PNG comparten geometría incluso con nombres largos.
-function lines(text:string,size:number,width:number,weight=700) {
+export const DISPLAY_FONT = "'Space Grotesk Variable', sans-serif"
+export const BODY_FONT = "'Manrope Variable', sans-serif"
+const measure = (text:string,size:number,weight:number,family:string) => {
   const ctx=document.createElement('canvas').getContext('2d')
-  if(!ctx) return [text]
-  ctx.font=weight+' '+size+'px Arial, sans-serif'
+  if(!ctx)return text.length*size*.6
+  ctx.font=weight+' '+size+'px '+family
+  return ctx.measureText(text).width
+}
+function wrap(text:string,size:number,width:number,weight:number,family:string) {
   const result:string[]=[]
   let line=''
-  for(const word of text.split(/\s+/)) {
-    const chars=Array.from(word)
-    if(ctx.measureText(word).width>width){
+  for(const word of text.split(/\s+/)){
+    if(measure(word,size,weight,family)>width){
       if(line){result.push(line);line=''}
-      let piece=''
-      for(const char of chars){
-        if(piece&&ctx.measureText(piece+char).width>width){result.push(piece);piece=char}
-        else piece+=char
+      for(const char of Array.from(word)){
+        if(line&&measure(line+char,size,weight,family)>width){result.push(line);line=char}
+        else line+=char
       }
-      line=piece
-    } else if(line&&ctx.measureText(line+' '+word).width>width){result.push(line);line=word}
+    }else if(line&&measure(line+' '+word,size,weight,family)>width){result.push(line);line=word}
     else line+=(line?' ':'')+word
   }
   if(line)result.push(line)
   return result
+}
+function fit(text:string,max:number,min:number,width:number,maxLines:number,weight:number,family:string){
+  for(let size=max;size>=min;size-=2){
+    const lines=wrap(text,size,width,weight,family)
+    if(lines.length<=maxLines)return {size,lines}
+  }
+  return {size:min,lines:wrap(text,min,width,weight,family)}
 }
 export function CardIcon() {
   return <svg viewBox="0 0 260 240" className="closing-envelope" aria-hidden="true" fill="none">
@@ -43,45 +51,100 @@ export function CardIcon() {
     {[[-1,51,52],[1,211,45],[1,233,154]].map(([sign,x,y],i)=><g key={i} transform={'translate('+x+' '+y+') rotate('+sign*15+')'}><path className="closing-spark" d="M0 -14L4 -4L14 0L4 4L0 14L-4 4L-14 0L-4 -4Z" fill="#f6d784"/></g>)}
   </svg>
 }
-type Props={svgRef:Ref<SVGSVGElement>;right?:Right;name:string;actions:string[];image:string}
-export function ShareCard({svgRef,right,name,actions,image}:Props) {
-  const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce'
+
+type TextProps={lines:string[];x:number;y:number;size:number;weight:number;family:string;ink:string;anchor?:'start'|'middle'|'end';step?:number}
+function CardText({lines,x,y,size,weight,family,ink,anchor='start',step=size*1.12}:TextProps){
+  // Coordenadas absolutas: el exportador dibuja estas mismas líneas con Canvas
+  // y las fuentes ya cargadas, sin depender de fuentes externas dentro de SVG.
+  return <>{lines.map((line,i)=><text key={i} data-card-text="true" x={x} y={y+i*step} fontSize={size} fontWeight={weight} fontFamily={family} fill={ink} textAnchor={anchor}>{line}{i<lines.length-1?' ':''}</text>)}</>
+}
+function RightsPattern({ink}:{ink:string}){
+  const positions=[[92,174],[982,169],[103,372],[972,386],[75,570],[1002,581],[105,760],[983,792],[98,990],[978,1000],[540,1140]]
+  return <g className="card-rights-pattern" aria-hidden="true" fill="none" stroke={ink} strokeLinecap="round" strokeLinejoin="round">
+    {rights.map((right,i)=><g key={right.id} data-background-right={right.id} transform={'translate('+positions[i][0]+' '+positions[i][1]+') rotate('+(-22+i%4*14)+') scale('+(2.2+i%3*.28)+')'}>
+      <g className="card-pattern-icon" style={{'--card-delay':(160+i*65)+'ms'} as CSSProperties} opacity=".095">
+        <circle r="21" strokeWidth=".6" strokeDasharray="1 3"/>
+        <path d={motifs[right.motif]??motifs.star} strokeWidth="1.35" pathLength="1"/>
+      </g>
+    </g>)}
+  </g>
+}
+type Props={svgRef:Ref<SVGSVGElement>;right?:Right;name:string;actions:readonly Suggestion[];image:string;logos:readonly [string,string]}
+export function ShareCard({svgRef,right,name,actions,image,logos}:Props){
+  const ink=right?.foreground??'#164638', bg=right?.background??'#e7d8a6', light=right?.light??'#f8edce', accent=right?.accent??'#57917b'
+  const personalized=Boolean(name.trim())
   const title=right?.title??'Diferentes historias. Los mismos derechos.'
-  const titleLines=lines(title,62,910)
-  const nameLines=lines(name||'Gachetá',45,900)
-  const actionLines=actions.length?actions.flatMap((action,i)=>lines(action,38,855,600).map((line,j)=>({line,first:j===0,key:i+'-'+j}))):[{line:'La dignidad, el respeto y la igualdad',first:false,key:'a'},{line:'nos unen.',first:false,key:'b'}]
-  return <svg ref={svgRef} className="share-card" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta de '+(name||'Gachetá')+': '+title+'. '+actions.join(' ')} fontFamily="Arial, sans-serif" fill={ink}>
+  const nameFit=fit(name,102,48,930,2,700,DISPLAY_FONT)
+  const titleFit=fit(title,personalized?58:78,44,930,2,700,DISPLAY_FONT)
+  const nameTop=128
+  const nameEnd=personalized?nameTop+nameFit.lines.length*nameFit.size*1.04:128
+  const kicker=actions.length?'Mi compromiso con':'Un mensaje que nos une'
+  const kickerY=nameEnd+(personalized?34:24)
+  const titleY=kickerY+titleFit.size+12
+  const titleEnd=titleY+(titleFit.lines.length-1)*titleFit.size*1.07+14
+  const actionSize=actions.length===1?50:actions.length===2?45:40
+  const rows=actions.length?actions.map(item=>({id:item.id,symbol:item.symbol,lines:wrap(item.text,actionSize,778,650,BODY_FONT)})):[{id:'general',symbol:'heart',lines:wrap('La dignidad, el respeto y la igualdad nos unen.',47,778,650,BODY_FONT)}]
+  const fontSize=actions.length?actionSize:47
+  const rowHeights=rows.map(row=>Math.max(88,row.lines.length*fontSize*1.16+25))
+  const rowGap=13
+  const rowsHeight=rowHeights.reduce((sum,h)=>sum+h,0)+rowGap*(rows.length-1)
+  const artTop=titleEnd+12
+  const artHeight=Math.min(personalized?440:510,Math.max(160,1160-artTop-rowsHeight-24))
+  const rowStart=artTop+artHeight+Math.max(15,(1160-artTop-artHeight-rowsHeight)/2)
+  const cy=artTop+artHeight*.5
+  const rad=artHeight*.48
+  return <svg ref={svgRef} className="share-card" data-card-layout={personalized?'named':'anonymous'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label={'Tarjeta '+(personalized?'de '+name:'conmemorativa')+': '+title+'. '+actions.map(a=>a.text).join(' ')} fill={ink}>
     <rect width="1080" height="1350" fill={bg}/>
     <g className="card-landscape">
-      <path d="M0 489Q190 311 393 474T1080 351V0H0Z" fill={light}/>
-      <path d="M0 412Q230 240 469 386T1080 271" stroke={ink} strokeWidth="2" fill="none" opacity=".26"/>
-      {Array.from({length:6},(_,i)=><path key={i} d={'M0 '+(430+i*17)+'Q230 '+(260+i*17)+' 469 '+(405+i*17)+'T1080 '+(290+i*17)} stroke={ink} strokeWidth="2" fill="none" opacity=".13"/>)}
-      <circle cx="540" cy="340" r="242" fill={light}/>
-      {[252,268,284].map((r,i)=><ellipse key={r} cx="540" cy="340" rx={r} ry={r*.86} transform={'rotate('+(-30+i*30)+' 540 340)'} fill="none" stroke={ink} strokeWidth="2" opacity=".36"/>)}
+      <path d="M0 0H1080V470Q888 398 660 492T0 448Z" fill={light}/>
+      <path d="M-40 435Q180 300 405 433T1120 357" stroke={accent} strokeWidth="3" fill="none" opacity=".3"/>
+      {Array.from({length:6},(_,i)=><path key={i} d={'M-40 '+(440+i*20)+'Q180 '+(305+i*20)+' 405 '+(438+i*20)+'T1120 '+(362+i*20)} stroke={ink} strokeWidth="2" fill="none" opacity=".1"/>)}
+      <path d="M0 1040Q230 1160 450 1090T1080 1050V1350H0Z" fill={light} opacity=".28"/>
     </g>
+    <RightsPattern ink={ink}/>
     <g className="card-heading">
-      <text x="540" y="68" textAnchor="middle" fontSize="29" fontWeight="700" letterSpacing="1.5">GACHETÁ · 10 DE DICIEMBRE DE 2026</text>
-      <text x="540" y="107" textAnchor="middle" fontSize="27">Día Internacional de los Derechos Humanos</text>
+      <CardText lines={['10 DE DICIEMBRE · 2026']} x={540} y={55} size={29} weight={750} family={BODY_FONT} ink={ink} anchor="middle"/>
+      <CardText lines={['Día Internacional de los Derechos Humanos']} x={540} y={94} size={29} weight={600} family={BODY_FONT} ink={ink} anchor="middle"/>
     </g>
-    <g className="card-person">
-      {image&&<image data-card-image="true" href={image} x="265" y="132" width="550" height="480" preserveAspectRatio="xMidYMid meet"/>}
-      {[[246,221],[835,184],[827,487]].map(([x,y],i)=><path key={i} d="M0 -22L5 -5L22 0L5 5L0 22L-5 5L-22 0L-5 -5Z" transform={'translate('+x+' '+y+')'} fill={ink} opacity=".8"/>)}
-    </g>
+    {personalized&&<g className="card-name" data-card-name="true">
+      <CardText lines={nameFit.lines} x={540} y={nameTop+nameFit.size*.87} size={nameFit.size} step={nameFit.size*1.04} weight={700} family={DISPLAY_FONT} ink={ink} anchor="middle"/>
+    </g>}
     <g className="card-title">
-      <text x="76" y="654" fontSize="30" fontWeight="700">{actions.length?'Mi compromiso con':'Un mensaje que nos une'}</text>
-      <text x="74" y="727" fontSize="62" fontWeight="700" letterSpacing="-2">{titleLines.map((line,i)=><tspan key={i} x="74" dy={i?65:0}>{line}</tspan>)}</text>
+      <CardText lines={[kicker]} x={540} y={kickerY} size={31} weight={650} family={BODY_FONT} ink={ink} anchor="middle"/>
+      <CardText lines={titleFit.lines} x={540} y={titleY} size={titleFit.size} step={titleFit.size*1.07} weight={700} family={DISPLAY_FONT} ink={ink} anchor="middle"/>
     </g>
-    <g className="card-actions" fontSize="38" fontWeight="600">
-      {actionLines.map((entry,i)=><g key={entry.key} transform={'translate(0 '+(727+(titleLines.length-1)*65+64+i*46)+')'}>
-        {entry.first&&<path d="M78 -13L91 0L111 -24" stroke={ink} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>}
-        <text x={actions.length?128:76} y="0">{entry.line}</text>
-      </g>)}
+    <g className="card-person" style={{'--hero-y':cy+'px'} as CSSProperties}>
+      <circle cx="540" cy={cy} r={rad} fill={light}/>
+      <path d={'M '+(540-rad*.95)+' '+(cy+rad*.52)+' Q 540 '+(cy+rad*.9)+' '+(540+rad*.95)+' '+(cy-rad*.35)} fill="none" stroke={accent} strokeWidth="7" strokeLinecap="round" opacity=".32"/>
+      {[1.04,1.14,1.22].map((ratio,i)=><ellipse key={ratio} cx="540" cy={cy} rx={rad*ratio} ry={rad*ratio*.84} transform={'rotate('+(-28+i*28)+' 540 '+cy+')'} fill="none" stroke={ink} strokeWidth="2" opacity=".28"/>)}
+      <image data-card-image="true" href={image} x={540-artHeight*.69} y={artTop} width={artHeight*1.38} height={artHeight} preserveAspectRatio="xMidYMid meet"/>
+      {[[540-rad*1.23,cy-rad*.48],[540+rad*1.19,cy-rad*.65],[540+rad*1.28,cy+rad*.63]].map(([x,y],i)=><g key={i} transform={'translate('+x+' '+y+')'}><path className="card-art-spark" d="M0 -22L5 -5L22 0L5 5L0 22L-5 5L-22 0L-5 -5Z" fill={accent}/></g>)}
+    </g>
+    <g className="card-actions">
+      {rows.map((row,i)=>{
+        const top=rowStart+rowHeights.slice(0,i).reduce((sum,h)=>sum+h+rowGap,0)
+        const middle=top+rowHeights[i]/2
+        const baseline=middle-(row.lines.length-1)*fontSize*1.16/2+fontSize*.34
+        return <g key={row.id} className="card-action-row" data-card-action={row.id} style={{'--card-delay':(1050+i*150)+'ms'} as CSSProperties}>
+          <g transform={'translate(123 '+middle+') rotate('+(-8+i*8)+')'}>
+            <g className="card-action-symbol" data-symbol={row.symbol}>
+              <path d="M-43 -19Q-31 -48 1 -45Q35 -46 47 -14Q53 22 25 39Q-5 51 -35 30Q-54 12 -43 -19Z" fill={light}/>
+              <path d="M-46 11Q-57 -23 -23 -45M25 42Q51 27 50 -3" fill="none" stroke={accent} strokeWidth="2.4" strokeLinecap="round"/>
+              <path className="card-action-stroke" pathLength="1" d={motifs[row.symbol]??motifs.star} transform="scale(2.05)" stroke={ink} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+              <path d="M35 -43L38 -35L46 -32L38 -29L35 -21L32 -29L24 -32L32 -35Z" fill={accent}/>
+            </g>
+          </g>
+          <CardText lines={row.lines} x={192} y={baseline} size={fontSize} step={fontSize*1.16} weight={650} family={BODY_FONT} ink={ink}/>
+        </g>
+      })}
     </g>
     <g className="card-signature">
-      <path d="M76 1183H1004" stroke={ink} strokeWidth="2" opacity=".45"/>
-      <text x="76" y={nameLines.length>1?1230:1250} fontSize="45" fontWeight="700">{nameLines.map((line,i)=><tspan key={i} x="76" dy={i?48:0}>{line}</tspan>)}</text>
-      <text x="1004" y="1310" textAnchor="end" fontSize="30" fontWeight="700">{HASHTAG}</text>
-      <path d="M76 1296H130" stroke={ink} strokeWidth="6" strokeLinecap="round"/>
+      <CardText lines={[HASHTAG]} x={540} y={1202} size={38} weight={700} family={DISPLAY_FONT} ink={ink} anchor="middle"/>
+      <path d="M0 1240Q260 1208 540 1230T1080 1230V1350H0Z" fill="#ffffff"/>
+      <g className="card-brands" aria-label="Alcaldía de Gachetá y Escuela de Liderazgo y Cultura Ciudadana">
+        <image data-card-logo="alcaldia" href={logos[0]} x="190" y="1240" width="290" height="100" preserveAspectRatio="xMidYMid meet"/>
+        <image data-card-logo="escuela" href={logos[1]} x="600" y="1240" width="290" height="100" preserveAspectRatio="xMidYMid meet"/>
+      </g>
     </g>
   </svg>
 }
