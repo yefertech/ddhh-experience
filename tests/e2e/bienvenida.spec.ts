@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 
 const viewports = [
   { width: 320, height: 568 }, { width: 360, height: 640 },
@@ -108,7 +109,13 @@ for (const viewport of viewports) {
     expect(pledgeBounds!.y + pledgeBounds!.height).toBeLessThanOrEqual(pledgeFooter!.y+1)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width+1)
     expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height+1)
-    await page.getByRole('button', { name: 'Identidad territorial', exact:true }).click()
+    await page.getByRole('button', { name: 'Crea tu tarjeta' }).click()
+    await page.getByRole('button', { name: 'Continuar sin nombre' }).click()
+    await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:15000})
+    const closingCopy=await page.locator('.closing-copy').boundingBox()
+    const closingFooter=await page.locator('.experience-footer').boundingBox()
+    expect(closingCopy!.y+closingCopy!.height).toBeLessThanOrEqual(closingFooter!.y+1)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width+1)
     await page.getByRole('button', { name: 'Derechos', exact:true }).click()
     await expect(page.locator('.rights-experience')).toHaveAttribute('data-right-index', '10')
     await page.getByRole('button', { name: 'Cotidianidad', exact: true }).click()
@@ -402,6 +409,10 @@ test('cierre: botón condicional, firma opcional, descarga real y redes',async({
   const download=await pending
   expect(download.suggestedFilename()).toBe('DDHH-Gacheta-2026.png')
   expect(await download.failure()).toBeNull()
+  const bytes=await readFile((await download.path())!)
+  expect(bytes.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a')
+  expect(bytes.readUInt32BE(16)).toBe(1080)
+  expect(bytes.readUInt32BE(20)).toBe(1350)
   await page.getByRole('button',{name:'WhatsApp',exact:true}).click()
   await expect(page.getByRole('link',{name:'Abrir WhatsApp'})).toHaveAttribute('href',/wa\.me/)
   await expect(page.getByLabel('Mensaje para compartir')).toHaveValue(/#DDHHGacheta/)

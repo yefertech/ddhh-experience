@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { ArrowRight, Download, Share2, Copy, Pencil, MessageCircle, Instagram, Facebook } from 'lucide-react'
+import { ArrowRight, Download, Share2, Copy, Pencil } from 'lucide-react'
 import { rights } from '../content/rights'
 import { getDonCivico } from '../content/donCivico'
 import { getCommitmentSuggestions, type Commitment } from '../content/commitments'
@@ -10,6 +10,11 @@ import './ClosingScene.css'
 
 type Props={heading:RefObject<HTMLHeadingElement|null>;value:Commitment;signature:string|null;onSignature:(name:string|null)=>void}
 type Network='WhatsApp'|'Facebook'|'Instagram'
+function SocialIcon({network}:{network:Network}) {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    {network==='Instagram'?<><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></>:network==='Facebook'?<path d="M14 22v-9h3l.5-3.5H14V7.2c0-1 .3-1.7 1.8-1.7H18V2.3a23 23 0 0 0-3-.3c-3 0-5 1.8-5 5v2.5H7V13h3v9Z" fill="currentColor"/>:<><path d="M20.8 11.6a8.8 8.8 0 0 1-13 7.8L3 20.8l1.3-4.6a8.8 8.8 0 1 1 16.5-4.6Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M8.3 7.5c-.6.2-1.2 1.1-1.1 2 .2 2.8 4.3 6.7 7 6.7 1.1 0 2-.6 2.1-1.5l-2.7-1.4-1 1c-1.7-.8-2.9-2-3.5-3.6l.8-1.1-1.1-2.1Z" fill="currentColor"/></>}
+  </svg>
+}
 export function ClosingScene({heading,value,signature,onSignature}:Props){
   const [draft,setDraft]=useState(signature??'')
   const [image,setImage]=useState('')
@@ -93,9 +98,9 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
           <button type="button" className="closing-secondary" disabled={!file} onClick={nativeShare}><Share2 size={18}/> Compartir tarjeta</button>
         </div>
         <div className="closing-socials" aria-label="Compartir en redes sociales">
-          <button type="button" aria-pressed={network==='WhatsApp'} onClick={()=>chooseNetwork('WhatsApp')}><MessageCircle size={20}/> WhatsApp</button>
-          <button type="button" aria-pressed={network==='Facebook'} onClick={()=>chooseNetwork('Facebook')}><Facebook size={20}/> Facebook</button>
-          <button type="button" aria-pressed={network==='Instagram'} onClick={()=>chooseNetwork('Instagram')}><Instagram size={20}/> Instagram</button>
+          <button type="button" aria-pressed={network==='WhatsApp'} onClick={()=>chooseNetwork('WhatsApp')}><SocialIcon network="WhatsApp"/> WhatsApp</button>
+          <button type="button" aria-pressed={network==='Facebook'} onClick={()=>chooseNetwork('Facebook')}><SocialIcon network="Facebook"/> Facebook</button>
+          <button type="button" aria-pressed={network==='Instagram'} onClick={()=>chooseNetwork('Instagram')}><SocialIcon network="Instagram"/> Instagram</button>
         </div>
         {network?<div className="closing-network" role="region" aria-label={'Compartir en '+network}>
           <p>{network==='WhatsApp'?'Comparte la imagen desde el menú del dispositivo o abre WhatsApp con el mensaje.':network==='Facebook'?'Descarga la tarjeta y copia el mensaje para publicarlos; también puedes compartir el enlace.':'Descarga la tarjeta, copia el mensaje y súbelos a una publicación o historia.'}</p>
