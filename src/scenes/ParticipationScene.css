@@ -137,3 +137,47 @@
   .pledge-result { margin-block:12px; }
   .pledge-headline .word-mask { display:block; }
 }
+
+.pledge-label small { font:600 .66em/1.1 'Manrope Variable',sans-serif; white-space:nowrap; }
+.pledge-chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.pledge-chip { min-width:0; justify-content:flex-start; font-size:clamp(11px,1.05vw,14px); }
+.pledge-chip>span:nth-child(2) { flex:1; text-align:left; overflow-wrap:anywhere; line-height:1.1; }
+.pledge-chip>svg { flex:none; }
+.pledge-chip:disabled { opacity:.44; }
+@media (max-width:760px) and (orientation:portrait) {
+ .pledge-chip { font-size:11px; gap:2px; padding:3px 4px; }
+ .pledge-chip>svg { width:19px; height:19px; }
+ .pledge-chip-mark { font-size:12px; }
+}
+@media (max-width:420px) and (orientation:portrait) and (max-height:650px) {
+ .experience[data-scene="participation"] { --gutter:12px; gap:2px; padding-block: max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom)); }
+ [data-scene="participation"] .icon-control { width:34px; min-height:34px; }
+ [data-scene="participation"] .experience-footer { flex-direction:column; gap:0; }
+ [data-scene="participation"] .direction-control { height:33px; }
+ [data-scene="participation"] .scene-dot { min-height:28px; }
+ .pledge-experience { row-gap:2px; }
+ .headline.pledge-headline { font-size:clamp(23px,7.5vw,30px); }
+ .pledge-lead { font-size:11px; margin-top:2px; }
+ .pledge-label { min-height:18px; }
+ .pledge-token-art { width:35px; }
+ .pledge-right { flex-basis:72px; gap:1px; }
+ .pledge-token-name { font-size:10px; }
+ .pledge-track { padding-block:3px; }
+ .pledge-controls { gap:2px; }
+ .pledge-chips { gap:3px; }
+ .pledge-chip { min-height:29px; font-size:10px; }
+ .pledge-chip>svg { width:15px;height:15px; }
+ .pledge-random { min-height:27px; }
+ .pledge-random-symbol { width:24px;height:24px; }
+ .pledge-result { grid-template-columns:43px minmax(0,1fr); gap:2px 5px; }
+ .pledge-result-copy { gap:2px; }
+ .pledge-result-copy h2 { font-size:17px; }
+ .pledge-selected-right,.pledge-lines li { font-size:11px; line-height:1.15; }
+ .pledge-lines svg { width:14px;height:14px; }
+ .pledge-lines { gap:2px; }
+ .pledge-note button { min-height:22px; }
+}
+@media (orientation:landscape) and (max-height:570px) {
+ .pledge-chip { font-size:10px; padding:2px 4px; gap:2px; min-height:29px; }
+ .pledge-chip>svg { width:17px; height:17px; }
+}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { rights } from '../content/rights'
-import { emptyCommitment, getCommitmentSuggestions, randomCommitment, selectCommitmentRight, suggestions, toggleCommitmentSuggestion, type Commitment } from '../content/commitments'
+import { MAX_COMMITMENTS, emptyCommitment, getCommitmentSuggestions, randomCommitment, selectCommitmentRight, suggestions, toggleCommitmentSuggestion, type Commitment } from '../content/commitments'
 import { GestureHint, PledgeSeal, PledgeSymbol, RandomSymbol } from './ParticipationArtwork'
 import { DonCivico } from '../components/DonCivico'
 import './ParticipationScene.css'
@@ -80,9 +80,9 @@ export function ParticipationScene({heading,value,onChange,activeMotion}:Props) 
         <button type="button" className="pledge-arrow" aria-label="Ver más derechos" onClick={()=>slide(1)}><ArrowRight size={19}/></button>
       </div>
       <div className="pledge-suggestions" aria-label="Sugerencias de compromiso">
-        <div className="pledge-label"><h2>Pequeñas acciones</h2>{right&&!hasTouchedSuggestion&&<span className="pledge-hint"><GestureHint tap/> Toca para sumar</span>}</div>
+        <div className="pledge-label"><h2>Pequeñas acciones <small>(hasta 3)</small></h2>{right&&!hasTouchedSuggestion&&<span className="pledge-hint"><GestureHint tap/> Toca para sumar</span>}</div>
         {right?<div className="pledge-chips" key={right.id}>
-          {options.map((option,i)=><button type="button" key={option.id} className="pledge-chip" data-suggestion={option.id} aria-pressed={value.suggestionIds.includes(option.id)} style={{'--pledge-delay':i*85+'ms'} as CSSProperties} onClick={()=>{setHasTouchedSuggestion(true);onChange(toggleCommitmentSuggestion(value,option.id))}}>
+          {options.map((option,i)=><button type="button" key={option.id} className="pledge-chip" data-suggestion={option.id} aria-pressed={value.suggestionIds.includes(option.id)} disabled={selected.length>=MAX_COMMITMENTS&&!value.suggestionIds.includes(option.id)} style={{'--pledge-delay':i*85+'ms'} as CSSProperties} onClick={()=>{setHasTouchedSuggestion(true);onChange(toggleCommitmentSuggestion(value,option.id))}}>
             <PledgeSymbol name={option.symbol}/><span>{option.label}</span><span className="pledge-chip-mark" aria-hidden="true">{value.suggestionIds.includes(option.id)?'✓':'+'}</span>
           </button>)}
         </div>:<p className="pledge-empty">Al elegir un derecho, encontrarás ideas para tu compromiso.</p>}

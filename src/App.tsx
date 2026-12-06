@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
-import { ArrowDown, ArrowUp, Pause, Play } from 'lucide-react'
+import { ArrowDown, ArrowUp, Pause, Play, CreditCard } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
 import { WelcomeArtwork } from './artwork/ExperienceArtwork'
 import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
@@ -9,7 +9,8 @@ import { EverydayArtwork, EverydayCopy } from './scenes/EverydayScene'
 import { RightsScene, rightsPalette } from './scenes/RightsScene'
 import { TerritoryArtwork, TerritoryCopy } from './scenes/TerritoryScene'
 import { ParticipationScene } from './scenes/ParticipationScene'
-import { type Commitment, emptyCommitment } from './content/commitments'
+import { type Commitment, emptyCommitment, getCommitmentSuggestions } from './content/commitments'
+import { ClosingScene } from './scenes/ClosingScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
 import './App.css'
@@ -23,6 +24,7 @@ const SCENES = [
   { id: 'rights', label: 'Derechos', nextLabel: 'Conocer los derechos' },
   { id: 'territory', label: 'Identidad territorial', nextLabel: 'Continuar a Gachetá' },
   { id: 'participation', label: 'Compromiso personal', nextLabel: 'Elegir mi compromiso' },
+  { id: 'closing', label: 'Tarjeta compartible', nextLabel: 'Crea tu tarjeta' },
 ] as const
 type Scene = typeof SCENES[number]['id']
 
@@ -53,6 +55,7 @@ export default function App() {
   const [scene, setScene] = useState<Scene>('welcome')
   const [rightIndex, setRightIndex] = useState(0)
   const [commitment, setCommitment] = useState<Commitment>(emptyCommitment)
+  const [signature, setSignature] = useState<string | null>(null)
   const [paused, setPaused] = useState(false)
   const [opening, setOpening] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const finishOpening = useCallback(() => setOpening(false), [])
@@ -68,6 +71,7 @@ export default function App() {
   }, [reduced, finishOpening])
   const go = useCallback((next: Scene) => {
     if (opening || next === scene) return
+    if (next === 'closing') setSignature(null)
     changed.current = true
     setDirection(SCENES.findIndex(item => item.id === next) > SCENES.findIndex(item => item.id === scene) ? 'forward' : 'back')
     setScene(next)
@@ -106,6 +110,7 @@ export default function App() {
     if (!element) return
     const onWheel = (event: WheelEvent) => {
       if (opening) return
+      if (scene === 'closing' && event.target instanceof Element && event.target.closest('.closing-experience')) return
       if (event.target instanceof Element && ((scene === 'rights' && event.target.closest('.rights-track')) || (scene === 'participation' && event.target.closest('.pledge-track')))) return
       if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
       if (document.documentElement.scrollHeight > window.innerHeight + 2) return
@@ -135,7 +140,7 @@ export default function App() {
     if (opening || event.pointerType !== 'touch') return
     if (!event.isPrimary) { touchStart.current = null; return }
     if (document.documentElement.scrollHeight > window.innerHeight + 2) return
-    if (!(event.target as Element).closest('button, a')) {
+    if (!(event.target as Element).closest('button, a, input, textarea, .pledge-track, .closing-experience')) {
       touchStart.current = { x: event.clientX, y: event.clientY, id: event.pointerId }
     }
   }
@@ -167,8 +172,10 @@ export default function App() {
   const welcome = scene === 'welcome'
   const next = adjacent(scene, 1)
   const previous = adjacent(scene, -1)
-  const nextLabel = SCENES.find(item => item.id === next)?.nextLabel
-  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : previous === 'universality' ? 'Volver a la universalidad' : previous === 'everyday' ? 'Volver a la cotidianidad' : previous === 'rights' ? 'Volver a los derechos' : 'Volver a Gachetá'
+  const canPersonalize = Boolean(commitment.rightId && getCommitmentSuggestions(commitment).length)
+  const cardAction = scene === 'participation' && canPersonalize
+  const nextLabel = scene === 'participation' && !canPersonalize ? 'Continuar sin compromiso' : SCENES.find(item => item.id === next)?.nextLabel
+  const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : previous === 'universality' ? 'Volver a la universalidad' : previous === 'everyday' ? 'Volver a la cotidianidad' : previous === 'rights' ? 'Volver a los derechos' : previous === 'territory' ? 'Volver a Gachetá' : 'Editar mi compromiso'
   return (
     <main ref={stage} className="experience" data-scene={scene} data-direction={direction}
       data-motion={activeMotion ? 'on' : 'off'} data-visible={visible} data-opening={opening}
@@ -189,8 +196,8 @@ export default function App() {
         </div>
       </header>
 
-      <section key={scene} className={scene === 'rights' ? 'scene rights-section' : scene === 'participation' ? 'scene pledge-section' : 'scene'} aria-labelledby="scene-heading" inert={opening}>
-        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={setCommitment} activeMotion={activeMotion} /> : <>
+      <section key={scene} className={scene === 'rights' ? 'scene rights-section' : scene === 'participation' ? 'scene pledge-section' : scene === 'closing' ? 'scene closing-section' : 'scene'} aria-labelledby="scene-heading" inert={opening}>
+        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={setCommitment} activeMotion={activeMotion} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={setSignature} /> : <>
         {welcome ? <div className="scene-copy">
             <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline welcome-headline">
               <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Te damos la</span></span>
@@ -209,11 +216,11 @@ export default function App() {
       </section>
 
       <footer className="experience-footer" inert={opening}>
-        <button className="direction-control primary-action" type="button"
+        <button className={cardAction ? "direction-control primary-action card-action" : "direction-control primary-action"} type="button"
           aria-label={next ? nextLabel : previousLabel}
           data-step={next ? 'next' : 'previous'}
           onClick={() => { const destination = next ?? previous; if (destination) go(destination) }}>
-          <span className="direction-icon">{next ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>
+          <span className="direction-icon" key={cardAction ? "card" : "arrow"}>{cardAction ? <CreditCard size={23} strokeWidth={1.8} aria-hidden="true" /> : next ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>{cardAction && <span className="card-action-label">Crea tu tarjeta</span>}
         </button>
         <nav className="scene-nav" aria-label="Escenas de la experiencia">
           {SCENES.map(item => <button key={item.id} type="button" className="scene-dot" aria-label={item.label} aria-current={scene === item.id ? 'step' : undefined} onClick={() => go(item.id)}><span /></button>)}
