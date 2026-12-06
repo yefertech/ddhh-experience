@@ -419,14 +419,51 @@ test('cierre: botón condicional, firma opcional, descarga real y redes',async({
   expect(bytes.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a')
   expect(bytes.readUInt32BE(16)).toBe(1080)
   expect(bytes.readUInt32BE(20)).toBe(1350)
+  // Simular Web Share del dispositivo: comprobar archivo, descripción y
+  // ausencia de URL en los cuatro botones, sin abrir aplicaciones externas.
+  await page.evaluate(()=>{
+    const calls:ShareData[]=[]
+    Object.defineProperty(window,'__shareCalls',{value:calls,configurable:true})
+    Object.defineProperty(navigator,'canShare',{value:(data:ShareData)=>Boolean(data.files?.length),configurable:true})
+    Object.defineProperty(navigator,'share',{value:async(data:ShareData)=>{calls.push(data)},configurable:true})
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text:string)=>{Object.defineProperty(window,'__copiedDescription',{value:text,configurable:true})}},configurable:true})
+  })
+  await page.getByRole('button',{name:'Elegir diseño Constelación'}).click()
+  await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:15000})
+  for(const button of ['Compartir tarjeta','WhatsApp','Facebook','Instagram']){
+    await page.getByRole('button',{name:button,exact:true}).click()
+  }
+  const shared=await page.evaluate(async()=>{
+    const calls=(window as unknown as {__shareCalls:ShareData[]}).__shareCalls
+    return Promise.all(calls.map(async data=>{
+      const file=data.files?.[0]
+      const bytes=file?new Uint8Array(await file.slice(0,24).arrayBuffer()):new Uint8Array()
+      return {text:data.text??'',keys:Object.keys(data).sort(),name:file?.name,type:file?.type,header:Array.from(bytes.slice(0,8)),width:new DataView(bytes.buffer).getUint32(16),height:new DataView(bytes.buffer).getUint32(20)}
+    }))
+  })
+  expect(shared).toHaveLength(4)
+  for(const data of shared){
+    expect(data.keys).toEqual(['files','text'])
+    expect(data.name).toBe('DDHH-Gacheta-2026-constellation.png')
+    expect(data.type).toBe('image/png')
+    expect(data.header).toEqual([137,80,78,71,13,10,26,10])
+    expect(data.width).toBe(1080)
+    expect(data.height).toBe(1350)
+    expect(data.text).toContain('#DDHHGacheta')
+    expect(data.text).toContain('Resolver conflictos con diálogo.')
+    expect(data.text).not.toMatch(/https?:|localhost|www\./i)
+  }
+  await page.getByRole('button',{name:'Copiar texto',exact:true}).click()
+  expect(await page.evaluate(()=>(window as unknown as {__copiedDescription:string}).__copiedDescription)).toBe(shared[0].text)
+  // Si no puede compartir archivos, descargar la tarjeta seleccionada.
+  await page.evaluate(()=>Object.defineProperty(navigator,'canShare',{value:()=>false,configurable:true}))
+  const fallback=page.waitForEvent('download')
   await page.getByRole('button',{name:'WhatsApp',exact:true}).click()
-  await expect(page.getByRole('link',{name:'Abrir WhatsApp'})).toHaveAttribute('href',/wa\.me/)
-  await expect(page.getByLabel('Mensaje para compartir')).toHaveValue(/#DDHHGacheta/)
-  await page.getByRole('button',{name:'Facebook',exact:true}).click()
-  await expect(page.getByRole('link',{name:'Abrir Facebook'})).toHaveAttribute('href',/facebook\.com/)
-  await page.getByRole('button',{name:'Instagram',exact:true}).click()
-  await expect(page.getByRole('link',{name:'Abrir Instagram'})).toHaveAttribute('href','https://www.instagram.com/')
-  await page.getByRole('button',{name:'Cerrar',exact:true}).click()
+  expect((await fallback).suggestedFilename()).toBe('DDHH-Gacheta-2026-constellation.png')
+  await expect(page.locator('.closing-status')).toContainText('Adjunta el PNG descargado en WhatsApp')
+  await expect(page.locator('.closing-experience a[href*="wa.me"], .closing-experience a[href*="sharer"]')).toHaveCount(0)
+  expect(await page.evaluate(()=>(window as unknown as {__shareCalls:ShareData[]}).__shareCalls.length)).toBe(4)
+  await page.getByRole('button',{name:'Elegir diseño Editorial'}).click()
   await page.getByRole('button',{name:'Cambiar nombre'}).click()
   await page.getByRole('button',{name:'Continuar sin nombre'}).click()
   await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:15000})
@@ -670,4 +707,28 @@ test('la firma confirmada se conserva al cambiar de derecho y al recargar; anón
   await expect(active.locator('.share-card')).toHaveAttribute('data-card-layout','anonymous')
   await expect(active.locator('[data-card-name]')).toHaveCount(0)
   await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:15000})
+})
+
+test('descripción de libre expresión sin la frase anterior ni enlaces',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'canShare',{value:(data:ShareData)=>Boolean(data.files?.length),configurable:true})
+    Object.defineProperty(navigator,'share',{value:async(data:ShareData)=>{Object.defineProperty(window,'__lastShare',{value:data,configurable:true})},configurable:true})
+  })
+  await page.goto('/')
+  await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
+  await page.locator('.pledge-right[data-right="libre-expresion"]').click()
+  await page.locator('.pledge-chip[data-suggestion="verificar"]').click()
+  await page.getByRole('button',{name:'Crea tu tarjeta'}).click()
+  await page.getByRole('button',{name:'Continuar sin nombre'}).click()
+  await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:15000})
+  await page.getByRole('button',{name:'Instagram',exact:true}).click()
+  const result=await page.evaluate(()=>{
+    const data=(window as unknown as {__lastShare:ShareData}).__lastShare
+    return {text:data.text,file:data.files?.[0].name,url:data.url}
+  })
+  expect(result.text).toContain('Comprobar la información que difundo.')
+  expect(result.text).not.toMatch(/Verificar antes de compartir|https?:|localhost/i)
+  expect(result.file).toBe('DDHH-Gacheta-2026.png')
+  expect(result.url).toBeUndefined()
 })

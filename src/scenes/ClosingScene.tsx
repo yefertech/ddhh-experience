@@ -5,7 +5,7 @@ import { rights } from '../content/rights'
 import { getDonCivico } from '../content/donCivico'
 import { getCommitmentSuggestions, type Commitment } from '../content/commitments'
 import { CardIcon, ClosingMotif, ShareCard, PosterCard, CollageCard, ManifestoCard, ConstellationCard, CARD_STYLES, CARD_STYLE_LABELS, HASHTAG, type CardStyle } from './ClosingArtwork'
-import { cardFile, downloadCard, embedCharacter, loadCardFonts, publicExperienceUrl, shareMessage } from './shareCard'
+import { cardFile, downloadCard, embedCharacter, loadCardFonts, shareMessage } from './shareCard'
 import './ClosingScene.css'
 
 type Props={heading:RefObject<HTMLHeadingElement|null>;value:Commitment;signature:string|null;onSignature:(name:string|null)=>void}
@@ -26,7 +26,9 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   const gesture=useRef<{x:number;y:number;id:number}|null>(null)
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
-  const [network,setNetwork]=useState<Network|null>(null)
+  const [showDescription,setShowDescription]=useState(false)
+  const [sharing,setSharing]=useState(false)
+  const shareLock=useRef(false)
   const [retry,setRetry]=useState(0)
   const svg=useRef<SVGSVGElement>(null)
   const poster=useRef<SVGSVGElement>(null)
@@ -38,7 +40,6 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   const actions=choices.map(item=>item.text)
   const asset=getDonCivico(right?.id??'bienvenida')
   const caption=shareMessage(right?.title,actions)
-  const publicUrl=publicExperienceUrl()
   const revealed=signature!==null
 
   useEffect(()=>{
@@ -69,7 +70,7 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
   },[revealed,heading])
 
   function selectStyle(next:CardStyle){
-    setStyle(next);setGuideSeen(true);setNotice('');setNetwork(null)
+    setStyle(next);setGuideSeen(true);setNotice('');setShowDescription(false)
   }
   function shiftStyle(direction:number){
     const index=CARD_STYLES.indexOf(style)
@@ -99,33 +100,49 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
     if(event.key==='Home')selectStyle('editorial');else if(event.key==='End')selectStyle(CARD_STYLES[CARD_STYLES.length-1]);else shiftStyle(event.key==='ArrowRight'?1:-1)
   }
   function confirm(name:string){
-    setError('');setNotice('');setNetwork(null);setFiles({});setResources(null)
+    setError('');setNotice('');setShowDescription(false);setFiles({});setResources(null)
     onSignature(Array.from(name.trim().replace(/\s+/g,' ')).slice(0,32).join(''))
   }
   function edit(){
-    setDraft(signature??'');setFiles({});setResources(null);setNetwork(null);setNotice('');setError('')
+    setDraft(signature??'');setFiles({});setResources(null);setShowDescription(false);setNotice('');setError('')
     onSignature(null)
   }
-  async function nativeShare(){
-    if(!file)return
+  // El archivo seleccionado es obligatorio: nunca se sustituye por una URL
+  // ni por una publicación de texto. La aplicación receptora la elige el usuario.
+  async function nativeShare(target?:Network){
+    if(!file||shareLock.current)return
+    setNotice('');setShowDescription(false)
+    const files=[file]
+    shareLock.current=true
+    setSharing(true)
     try{
-      if(navigator.share&&navigator.canShare?.({files:[file]})){
-        await navigator.share({files:[file],title:'DDHH Gachetá',text:caption+' '+publicUrl})
+      if(typeof navigator.share==='function'&&navigator.canShare?.({files})){
+        const data:ShareData={files,text:caption}
+        if(navigator.canShare(data)){
+          await navigator.share(data)
+        }else{
+          await navigator.share({files})
+          setNotice('Puedes copiar la descripción para acompañar tu imagen.')
+        }
       }else{
-        setNotice('Tu navegador no admite compartir imágenes directamente. Descarga la tarjeta y usa una de las redes.')
+        // En escritorio, navegadores sin Web Share o conexiones no seguras,
+        // la alternativa conserva el PNG y no abre un diálogo de texto.
+        downloadCard(file)
+        setNotice(target?'Adjunta el PNG descargado en '+target+'. Puedes copiar la descripción.':'Adjunta el PNG descargado en tu red social. Puedes copiar la descripción.')
       }
     }catch(e){
-      if(!(e instanceof DOMException&&e.name==='AbortError'))setNotice('No fue posible abrir el menú de compartir. Puedes descargar la tarjeta.')
+      if(!(e instanceof DOMException&&e.name==='AbortError')){
+        setNotice('No se pudo compartir la imagen. Descarga el PNG y adjúntalo en '+(target??'tu red social')+'.')
+      }
+    }finally{
+      shareLock.current=false
+      setSharing(false)
     }
   }
   async function copyCaption(){
-    try{await navigator.clipboard.writeText(caption+' '+publicUrl);setNotice('Mensaje copiado.')}
-    catch{setNotice('No se pudo copiar automáticamente. Selecciona el texto del mensaje.')}
+    try{await navigator.clipboard.writeText(caption);setShowDescription(false);setNotice('Descripción copiada.')}
+    catch{setShowDescription(true);setNotice('Selecciona y copia la descripción.')}
   }
-  function chooseNetwork(target:Network){
-    setNetwork(target);setNotice('')
-  }
-  const link=network==='WhatsApp'?'https://wa.me/?text='+encodeURIComponent(caption+' '+publicUrl):network==='Facebook'?'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(publicUrl):'https://www.instagram.com/'
   return <div className={'closing-experience '+(revealed?'closing-revealed':'closing-question')} data-card-ready={Boolean(file)} data-card-style={style}>
     {!revealed?<div className="closing-name">
       <CardIcon/>
@@ -175,18 +192,18 @@ export function ClosingScene({heading,value,signature,onSignature}:Props){
         <p className="closing-lead">{signature?signature+', tu mensaje puede inspirar a otros.':'Un mensaje de Gachetá para compartir con el mundo.'}</p>
         <div className="closing-actions">
           <button type="button" className="closing-primary" disabled={!file} onClick={()=>{if(file)downloadCard(file)}}><Download size={18}/> Descargar PNG</button>
-          <button type="button" className="closing-secondary" disabled={!file} onClick={nativeShare}><Share2 size={18}/> Compartir tarjeta</button>
+          <button type="button" className="closing-secondary" disabled={!file||sharing} onClick={()=>void nativeShare()}><Share2 size={18}/> Compartir tarjeta</button>
         </div>
         <div className="closing-socials" aria-label="Compartir en redes sociales">
-          <button type="button" aria-pressed={network==='WhatsApp'} onClick={()=>chooseNetwork('WhatsApp')}><SocialIcon network="WhatsApp"/> WhatsApp</button>
-          <button type="button" aria-pressed={network==='Facebook'} onClick={()=>chooseNetwork('Facebook')}><SocialIcon network="Facebook"/> Facebook</button>
-          <button type="button" aria-pressed={network==='Instagram'} onClick={()=>chooseNetwork('Instagram')}><SocialIcon network="Instagram"/> Instagram</button>
+          <button type="button" disabled={!file||sharing} onClick={()=>void nativeShare('WhatsApp')}><SocialIcon network="WhatsApp"/> WhatsApp</button>
+          <button type="button" disabled={!file||sharing} onClick={()=>void nativeShare('Facebook')}><SocialIcon network="Facebook"/> Facebook</button>
+          <button type="button" disabled={!file||sharing} onClick={()=>void nativeShare('Instagram')}><SocialIcon network="Instagram"/> Instagram</button>
         </div>
-        {network?<div className="closing-network" role="region" aria-label={'Compartir en '+network}>
-          <p>{network==='WhatsApp'?'Comparte la imagen desde el menú del dispositivo o abre WhatsApp con el mensaje.':network==='Facebook'?'Descarga la tarjeta y copia el mensaje para publicarlos; también puedes compartir el enlace.':'Descarga la tarjeta, copia el mensaje y súbelos a una publicación o historia.'}</p>
-          <div><button type="button" onClick={copyCaption}><Copy size={14}/> Copiar texto</button><a href={link} target="_blank" rel="noopener noreferrer">Abrir {network}</a><button type="button" onClick={()=>setNetwork(null)}>Cerrar</button></div>
-          <textarea aria-label="Mensaje para compartir" readOnly value={caption+' '+publicUrl} rows={2} onFocus={e=>e.target.select()}/>
-        </div>:<div className="closing-meta"><span>{HASHTAG}</span><button type="button" onClick={edit}><Pencil size={14}/> Cambiar nombre</button><button type="button" onClick={copyCaption}><Copy size={14}/> Copiar texto</button></div>}
+        <div className="closing-meta"><span>{HASHTAG}</span><button type="button" onClick={edit}><Pencil size={14}/> Cambiar nombre</button><button type="button" onClick={copyCaption}><Copy size={14}/> Copiar texto</button></div>
+        {showDescription&&<div className="closing-network" role="region" aria-label="Descripción de la tarjeta">
+          <textarea aria-label="Descripción para compartir" readOnly value={caption} rows={2} onFocus={e=>e.target.select()}/>
+          <button type="button" onClick={()=>setShowDescription(false)}>Cerrar</button>
+        </div>}
         <div className="closing-status" role="status">{error?<>{error} <button type="button" onClick={()=>{setError('');setRetry(v=>v+1)}}>Reintentar</button></>:notice||(!file?'Preparando tu imagen…':CARD_STYLE_LABELS[style]+' · PNG 1080 × 1350')}</div>
       </div>
     </>}

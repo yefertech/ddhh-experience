@@ -255,3 +255,5 @@
  .closing-deck { width:min(calc(100cqw - 40px),calc(80cqh - 44px),390px);gap:1px; }
  .deck-guide { font-size:10px; }
 }
+
+.closing-socials button:disabled { opacity:.48;cursor:default; }

@@ -63,11 +63,7 @@ export function downloadCard(file:File){
   document.body.appendChild(link);link.click();link.remove()
   window.setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
-export function publicExperienceUrl(){
-  const url=new URL(import.meta.env.BASE_URL,window.location.origin)
-  return url.href
-}
 export function shareMessage(right:string|undefined,actions:string[]){
-  const commitment=actions.length&&right?' Elegí '+right.toLocaleLowerCase('es')+' y me comprometo a: '+actions.join(' '):''
-  return 'Desde Gachetá conmemoramos el Día Internacional de los Derechos Humanos. Diferentes historias, los mismos derechos.'+commitment+' '+HASHTAG
+  const commitment=actions.length&&right?' Mi compromiso con el '+right.toLocaleLowerCase('es')+': '+actions.join(' '):''
+  return 'Desde Gachetá conmemoro el Día Internacional de los Derechos Humanos. Diferentes historias, los mismos derechos.'+commitment+' '+HASHTAG
 }
