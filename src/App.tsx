@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
-import { ArrowDown, ArrowUp, Pause, Play, CreditCard, Pencil, QrCode } from 'lucide-react'
+import { ArrowDown, ArrowUp, Pause, Play, CreditCard, Pencil, QrCode, Volume2, VolumeX } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
 import { WelcomeArtwork } from './artwork/ExperienceArtwork'
 import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
@@ -13,6 +13,7 @@ import { type Commitment, emptyCommitment, getCommitmentSuggestions } from './co
 import { ClosingScene } from './scenes/ClosingScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
+import { useSoundscape } from './experience/useSoundscape'
 import './App.css'
 
 const PrintQr = lazy(() => import('./components/PrintQr'))
@@ -88,6 +89,14 @@ export default function App() {
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const wheelState = useRef({ sum: 0, last: 0, lockUntil: 0 })
   const activeMotion = !paused && !reduced
+  const soundscape = useSoundscape(scene, signature!==null, opening || !visible || qrOpen || paused)
+  function changeCommitment(next:Commitment){
+    if(next.rightId!==commitment.rightId||next.suggestionIds.join('|')!==commitment.suggestionIds.join('|')){
+      const cue=next.rightId!==commitment.rightId?(next.rightId?'choose':'remove'):next.suggestionIds.length>commitment.suggestionIds.length?'add':'remove'
+      soundscape.feedback(cue)
+    }
+    setCommitment(next)
+  }
   useEffect(() => {
     if (reduced) finishOpening()
   }, [reduced, finishOpening])
@@ -217,6 +226,9 @@ export default function App() {
       <header className="experience-header" inert={opening}>
         <div className="header-controls">
           <button ref={qrButton} className="icon-control" type="button" aria-label="QR para imprimir" title="QR para imprimir" aria-haspopup="dialog" aria-expanded={qrOpen} onClick={()=>setQrOpen(true)}><QrCode size={19} strokeWidth={1.7} aria-hidden="true"/></button>
+          <button className="icon-control sound-control" type="button" aria-label={soundscape.enabled?'Silenciar paisaje sonoro':'Activar paisaje sonoro'} title={soundscape.failed?'No se pudo iniciar el sonido. Intenta nuevamente.':soundscape.enabled?'Silenciar paisaje sonoro':'Activar paisaje sonoro'} aria-pressed={soundscape.enabled} onClick={soundscape.toggle}>
+            {soundscape.enabled?<Volume2 size={19} strokeWidth={1.7} aria-hidden="true"/>:<VolumeX size={19} strokeWidth={1.7} aria-hidden="true"/>}
+          </button>
           <button className="icon-control" type="button"
             onClick={() => setPaused(value => !value)} disabled={reduced}
             aria-label={reduced ? 'Movimiento reducido por preferencia del dispositivo' : paused ? 'Activar animaciones' : 'Pausar animaciones'}
@@ -227,7 +239,7 @@ export default function App() {
       </header>
 
       <section key={scene} className={scene === 'rights' ? 'scene rights-section' : scene === 'participation' ? 'scene pledge-section' : scene === 'closing' ? 'scene closing-section' : 'scene'} aria-labelledby="scene-heading" inert={opening}>
-        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={setCommitment} activeMotion={activeMotion} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={changeSignature} activeMotion={activeMotion&&visible} /> : <>
+        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={changeCommitment} activeMotion={activeMotion} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={changeSignature} activeMotion={activeMotion&&visible} /> : <>
         {welcome ? <div className="scene-copy">
             <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline welcome-headline">
               <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Te damos la</span></span>

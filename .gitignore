@@ -28,3 +28,6 @@ dist-ssr
 
 # Identidad social generada a partir de los recursos originales en dev/build
 /public/assets/social/
+
+# Audio original generado en dev/build
+/public/assets/audio/

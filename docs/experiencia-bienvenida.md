@@ -19,3 +19,5 @@ Primera composición de la campaña, inspirada en la narrativa visual de experie
 `pnpm build`, `pnpm lint`, `pnpm exec playwright install chromium`, `pnpm exec playwright test`. Se incluyen pruebas de viewport, carga del personaje, navegación, foco y preferencia de movimiento reducido. Revisar visualmente en dispositivos físicos antes de publicar.
 
 La interfaz de bienvenida no incluye encabezados institucionales, eslóganes, contador de escenas ni control de repetición. Se conserva la identificación institucional en los metadatos y el mensaje territorial en la composición. La paleta de campaña es una propuesta gráfica. La vista de galería independiente anterior se retira.
+
+El paisaje sonoro opcional se documenta en [paisaje sonoro](paisaje-sonoro.md). La apertura inicial sigue siendo silenciosa: el sonido solo puede empezar con una interacción voluntaria.

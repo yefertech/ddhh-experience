@@ -4,12 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/preparar-vectores.mjs && node scripts/preparar-identidad.mjs && vite",
-    "build": "node scripts/preparar-vectores.mjs && node scripts/preparar-identidad.mjs && tsc -b && vite build",
+    "dev": "node scripts/preparar-vectores.mjs && node scripts/preparar-identidad.mjs && node scripts/preparar-sonido.mjs && vite",
+    "build": "node scripts/preparar-vectores.mjs && node scripts/preparar-identidad.mjs && node scripts/preparar-sonido.mjs && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "preparar:svg": "node scripts/preparar-vectores.mjs",
-    "preparar:identidad": "node scripts/preparar-identidad.mjs"
+    "preparar:identidad": "node scripts/preparar-identidad.mjs",
+    "preparar:sonido": "node scripts/preparar-sonido.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

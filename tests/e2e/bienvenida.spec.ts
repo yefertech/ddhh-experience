@@ -1073,3 +1073,55 @@ test('galería rápida: diez miniaturas, selección directa, sorpresa, foco y de
   await page.getByRole('button',{name:'Siguiente diseño'}).click()
   await expect(active).toHaveAttribute('data-face','poster')
 })
+
+test('paisaje sonoro: opt-in, fragmentos originales, silencio y navegación',async({page})=>{
+  test.setTimeout(60000)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  const audioRequests:string[]=[]
+  page.on('request',request=>{if(request.url().includes('/assets/audio/'))audioRequests.push(request.url())})
+  await page.addInitScript(()=>{
+    const target=window as Window&{__ddhhStarts:number[]}
+    target.__ddhhStarts=[]
+    const original=AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start=function(when?:number,offset?:number,duration?:number){
+      if((this.buffer?.duration??0)>20)target.__ddhhStarts.push(offset??0)
+      return original.call(this,when,offset,duration)
+    }
+  })
+  const starts=()=>page.evaluate(()=>(window as Window&{__ddhhStarts:number[]}).__ddhhStarts.slice())
+  await page.goto('/')
+  const activate=page.getByRole('button',{name:'Activar paisaje sonoro'})
+  await expect(activate).toHaveAttribute('aria-pressed','false')
+  await page.getByRole('button',{name:'Historia',exact:true}).click()
+  expect(audioRequests).toHaveLength(0)
+  expect(await starts()).toHaveLength(0)
+  await activate.click()
+  const mute=page.getByRole('button',{name:'Silenciar paisaje sonoro'})
+  await expect(mute).toHaveAttribute('aria-pressed','true')
+  await expect.poll(async()=> (await starts()).length,{timeout:15000}).toBeGreaterThan(0)
+  expect(audioRequests).toHaveLength(1)
+  // Historia es el segundo fragmento; Universalidad, el tercero.
+  expect((await starts()).at(-1)).toBeCloseTo(2.88,1)
+  await page.getByRole('button',{name:'Universalidad',exact:true}).click()
+  await expect.poll(async()=> (await starts()).at(-1)).toBeCloseTo(7.26,1)
+  await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
+  await page.locator('.pledge-right[data-right="educacion"]').click()
+  await expect.poll(async()=> (await starts()).at(-1)).toBeCloseTo(25.22,1)
+  await page.waitForTimeout(200)
+  await page.locator('.pledge-chip').first().click()
+  await expect.poll(async()=> (await starts()).at(-1)).toBeCloseTo(25.72,1)
+  await page.getByRole('button',{name:'Crea tu tarjeta'}).click()
+  const before=await starts()
+  await page.getByRole('button',{name:'Continuar sin nombre'}).click()
+  await expect.poll(async()=> (await starts()).length).toBeGreaterThan(before.length)
+  expect((await starts()).at(-1)).toBeCloseTo(26.78,1)
+  await mute.click()
+  await expect(activate).toHaveAttribute('aria-pressed','false')
+  const count=(await starts()).length
+  await page.getByRole('button',{name:'Identidad territorial',exact:true}).click()
+  await page.waitForTimeout(150)
+  expect((await starts()).length).toBe(count)
+  await page.reload()
+  await expect(activate).toHaveAttribute('aria-pressed','false')
+  expect(audioRequests).toHaveLength(1)
+})
