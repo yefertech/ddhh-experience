@@ -999,19 +999,23 @@ test('identidad social: metadatos en HTML sin React e imágenes estáticas',asyn
   const response=await request.get('/')
   const html=await response.text()
   expect(response.ok()).toBeTruthy()
-  expect(html).toContain('property="og:image"')
+  expect(html).toMatch(/property="og:image" content="[^"]*\/assets\/social\/ddhh-gacheta-2026-v2\.jpg"/)
+  expect(html).toMatch(/name="twitter:image" content="[^"]*\/assets\/social\/ddhh-gacheta-2026-v2\.jpg"/)
+  expect(html).toContain('Día de los Derechos Humanos | Gachetá 2026')
   expect(html).toContain('content="1200"')
   expect(html).toContain('content="630"')
   expect(html).toContain('name="twitter:card" content="summary_large_image"')
   expect(html).toContain('rel="apple-touch-icon"')
-  const social=await request.get('/assets/social/ddhh-gacheta-2026.jpg')
+  const social=await request.get('/assets/social/ddhh-gacheta-2026-v2.jpg')
   expect(social.ok()).toBeTruthy()
   expect(social.headers()['content-type']).toContain('image/jpeg')
   const bytes=await social.body()
   expect(bytes.subarray(0,2).toString('hex')).toBe('ffd8')
   expect(bytes.length).toBeLessThan(500000)
+  const legacy=await request.get('/assets/social/ddhh-gacheta-2026.jpg')
+  expect((await legacy.body()).equals(bytes)).toBeTruthy()
   await page.goto('/')
-  for(const [file,w,h] of [['ddhh-gacheta-2026.jpg',1200,630],['favicon-32.png',32,32],['apple-touch-icon.png',180,180]] as const){
+  for(const [file,w,h] of [['ddhh-gacheta-2026-v2.jpg',1200,630],['favicon-32.png',32,32],['apple-touch-icon.png',180,180]] as const){
     const dimensions=await page.evaluate(async file=>{
       const img=new Image()
       img.src='/assets/social/'+file

@@ -24,10 +24,10 @@ export function socialMetadata(configured, deployed) {
       order: 'pre',
       handler(html) {
         if (!site) return html
-        const image = new URL('assets/social/ddhh-gacheta-2026.jpg', site).href
+        const image = new URL('assets/social/ddhh-gacheta-2026-v2.jpg', site).href
         const safe = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
         return {
-          html: html.replaceAll('content="/assets/social/ddhh-gacheta-2026.jpg"', 'content="' + safe(image) + '"'),
+          html: html.replaceAll('content="/assets/social/ddhh-gacheta-2026-v2.jpg"', 'content="' + safe(image) + '"'),
           tags: [
             { tag: 'link', attrs: { rel: 'canonical', href: site }, injectTo: 'head' },
             { tag: 'meta', attrs: { property: 'og:url', content: site }, injectTo: 'head' },

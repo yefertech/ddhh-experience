@@ -1,4 +1,4 @@
-import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -7,16 +7,13 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const out = join(root, 'public/assets/social')
 await mkdir(out, { recursive: true })
 
-// Fuentes locales: no se consulta ninguna API ni se descarga nada durante el render.
-const display = GlobalFonts.registerFromPath(join(root, 'node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2'), 'DDHH Display')
-const body = GlobalFonts.registerFromPath(join(root, 'node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2'), 'DDHH Body')
-if (!display || !body) console.warn('Identidad social: la plataforma no pudo registrar alguna fuente WOFF2; se usará su alternativa sans-serif.')
-const displayFont = display ? '"DDHH Display", sans-serif' : 'sans-serif'
-const bodyFont = body ? '"DDHH Body", sans-serif' : 'sans-serif'
-const [family, alcaldia, escuela] = await Promise.all([
+// El texto fijo se convierte en trazados antes del build. No se usa fillText,
+// measureText ni fuentes variables en el rasterizador del servidor.
+const [family, alcaldia, escuela, lettering] = await Promise.all([
   loadImage(join(root, 'public/assets/don-civico/webp/bienvenida-800.webp')),
   loadImage(join(root, 'public/assets/identidad/alcaldia.webp')),
   loadImage(join(root, 'public/assets/identidad/escuela.webp')),
+  loadImage(await readFile(join(root, 'resources/social/portada-texto.svg'))),
 ])
 const canvas = createCanvas(1200, 630)
 const ctx = canvas.getContext('2d')
@@ -27,61 +24,53 @@ function circle(x,y,r,color) {
 function star(x,y,r,color) {
   ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.23,y-r*.23);ctx.lineTo(x+r,y);ctx.lineTo(x+r*.23,y+r*.23);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.23,y+r*.23);ctx.lineTo(x-r,y);ctx.lineTo(x-r*.23,y-r*.23);ctx.closePath();ctx.fillStyle=color;ctx.fill()
 }
-function text(value,x,y,size,weight,color,font=displayFont,maxWidth=550) {
-  ctx.font=weight+' '+size+'px '+font
-  while(ctx.measureText(value).width>maxWidth&&size>14)ctx.font=weight+' '+(--size)+'px '+font
-  ctx.fillStyle=color;ctx.fillText(value,x,y)
-}
 function contain(img,x,y,w,h) {
   const scale=Math.min(w/img.width,h/img.height)
   ctx.drawImage(img,x+(w-img.width*scale)/2,y+(h-img.height*scale)/2,img.width*scale,img.height*scale)
 }
 
-// Portada horizontal: gran mensaje a la izquierda, familia y órbitas a la derecha.
+// Contenido esencial dentro de x=285..915: sobrevive a recortes centrados
+// de formato cuadrado y 3:2 sin cortar el lema ni la familia.
 const field=ctx.createLinearGradient(0,0,1200,630)
-field.addColorStop(0,'#12382f');field.addColorStop(.62,'#1b4b3e');field.addColorStop(1,'#29574a')
+field.addColorStop(0,'#12382f');field.addColorStop(.5,'#1b4b3e');field.addColorStop(1,'#29574a')
 ctx.fillStyle=field;ctx.fillRect(0,0,1200,630)
-const glow=ctx.createRadialGradient(900,190,0,900,190,420)
+const glow=ctx.createRadialGradient(600,360,20,600,360,420)
 glow.addColorStop(0,'rgba(244,211,110,.17)');glow.addColorStop(1,'rgba(244,211,110,0)')
-ctx.fillStyle=glow;ctx.fillRect(0,0,1200,540)
-ctx.save();ctx.globalAlpha=.15;ctx.strokeStyle=cream;ctx.lineWidth=1.3
+ctx.fillStyle=glow;ctx.fillRect(0,0,1200,548)
+ctx.save();ctx.globalAlpha=.17;ctx.strokeStyle=cream;ctx.lineWidth=1.5
 for(let i=0;i<7;i++){
-  ctx.beginPath();ctx.moveTo(-40,445+i*12);ctx.bezierCurveTo(230,347+i*14,409,565+i*7,1240,356+i*14);ctx.stroke()
+  ctx.beginPath();ctx.moveTo(-30,280+i*28);ctx.bezierCurveTo(250,190+i*30,830,610-i*23,1230,240+i*28);ctx.stroke()
 }
 ctx.restore()
-circle(899,254,197,gold)
-ctx.save();ctx.strokeStyle=cream;ctx.lineWidth=1.2;ctx.globalAlpha=.5
-for(let i=0;i<4;i++){
-  ctx.beginPath();ctx.ellipse(899,254,217+i*7,130+i*9,(-30+i*21)*Math.PI/180,0,Math.PI*2)
-  ctx.setLineDash(i%2?[3,6]:[]);ctx.stroke()
+circle(600,366,164,gold)
+ctx.save();ctx.strokeStyle=cream;ctx.lineWidth=1.4;ctx.globalAlpha=.48
+for(let i=0;i<3;i++){
+  ctx.beginPath();ctx.ellipse(600,366,253+i*12,118+i*12,(-20+i*20)*Math.PI/180,0,Math.PI*2)
+  ctx.setLineDash(i===1?[3,7]:[]);ctx.stroke()
 }
 ctx.restore()
-star(1068,88,21,cream);star(678,211,12,cream);star(1118,402,15,gold);star(642,440,9,gold)
-circle(686,112,3,gold);circle(1124,148,4,cream)
-// La ilustración original es cuadrada con margen transparente arriba y abajo.
-ctx.drawImage(family,0,100,family.width, family.height-190, 613,104,550,419.375)
-text('GACHETÁ  /  10 DE DICIEMBRE DE 2026',64,78,23,750,gold,bodyFont,535)
-text('Diferentes',64,169,78,700,cream,displayFont,540)
-text('historias.',64,251,78,700,cream,displayFont,540)
-text('Los mismos',64,333,78,700,gold,displayFont,540)
-text('derechos.',64,415,78,700,gold,displayFont,540)
-text('Descubre tus derechos junto a Don Cívico.',67,468,26,650,cream,bodyFont,535)
-text('Vive la experiencia · Crea tu tarjeta',67,504,24,750,cream,bodyFont,535)
-// Pie de marca en blanco para preservar la legibilidad de ambos logos originales.
-ctx.fillStyle='#fff';ctx.fillRect(0,540,1200,90)
-contain(alcaldia,62,548,225,72)
-contain(escuela,314,548,225,72)
-text('Día Internacional de los Derechos Humanos',645,573,22,750,ink,bodyFont,490)
-text('#DDHHGacheta',645,604,25,800,ink,displayFont,490)
-const jpeg=await canvas.encode('jpeg',88)
+star(337,270,15,gold);star(863,286,18,cream);star(319,480,10,cream);star(894,465,12,gold)
+// Mantener la proporción de la imagen original y recortar solo su transparencia.
+const cropTop=family.height*.115, cropHeight=family.height*.73
+const imageWidth=500, imageHeight=imageWidth*cropHeight/family.width
+ctx.drawImage(family,0,cropTop,family.width,cropHeight,350,197,imageWidth,imageHeight)
+ctx.drawImage(lettering,0,0,1200,630)
+
+// Logos originales centrados: legibles también en el recorte cuadrado.
+ctx.fillStyle='#fff';ctx.fillRect(0,548,1200,82)
+contain(alcaldia,330,556,250,66)
+contain(escuela,620,556,250,66)
+ctx.fillStyle='#dce3df';ctx.fillRect(599,565,1,48)
+const jpeg=await canvas.encode('jpeg',90)
+await writeFile(join(out,'ddhh-gacheta-2026-v2.jpg'),jpeg)
+// Mantener el recurso anterior para clientes que conservan su URL en caché.
 await writeFile(join(out,'ddhh-gacheta-2026.jpg'),jpeg)
 
-const iconSvg=await readFile(join(root,'public/favicon.svg'))
-const icon=await loadImage(iconSvg)
+const iconSvg = await readFile(join(root,'public/favicon.svg'))
+const icon = await loadImage(iconSvg)
 for(const [file,size] of [['favicon-32.png',32],['apple-touch-icon.png',180]]){
   const image=createCanvas(size,size)
   const g=image.getContext('2d')
-  // Fondo opaco en Apple para que iOS aplique su propia máscara.
   if(size===180){g.fillStyle=ink;g.fillRect(0,0,size,size)}
   g.drawImage(icon,0,0,size,size)
   await writeFile(join(out,file),await image.encode('png'))
