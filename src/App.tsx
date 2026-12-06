@@ -62,6 +62,7 @@ function readSignature():string|null {
 }
 export default function App() {
   const [scene, setScene] = useState<Scene>('welcome')
+  const [welcomeHint, setWelcomeHint] = useState(true)
   const [rightIndex, setRightIndex] = useState(0)
   const [commitment, setCommitment] = useState<Commitment>(emptyCommitment)
   const [signature, setSignature] = useState<string | null>(readSignature)
@@ -90,8 +91,15 @@ export default function App() {
   useEffect(() => {
     if (reduced) finishOpening()
   }, [reduced, finishOpening])
+  // La ayuda empieza tras el telón y no vuelve a interrumpir al regresar.
+  useEffect(() => {
+    if (opening || scene !== 'welcome' || !welcomeHint) return
+    const timer = window.setTimeout(() => setWelcomeHint(false), 6500)
+    return () => window.clearTimeout(timer)
+  }, [opening, scene, welcomeHint])
   const go = useCallback((next: Scene) => {
     if (opening || qrOpen || next === scene) return
+    if (scene === 'welcome') setWelcomeHint(false)
     changed.current = true
     setDirection(SCENES.findIndex(item => item.id === next) > SCENES.findIndex(item => item.id === scene) ? 'forward' : 'back')
     setScene(next)
@@ -238,12 +246,28 @@ export default function App() {
       </section>
 
       <footer className="experience-footer" inert={opening}>
+        <div className={welcome ? 'welcome-actions' : 'scene-actions'}>
         <button className={cardAction ? "direction-control primary-action card-action" : scene === "closing" ? "direction-control primary-action change-right-action" : "direction-control primary-action"} type="button"
           aria-label={next ? nextLabel : previousLabel}
           data-step={next ? 'next' : 'previous'}
           onClick={() => { const destination = next ?? previous; if (destination) go(destination) }}>
           <span className="direction-icon" key={cardAction ? "card" : "arrow"}>{cardAction ? <CreditCard size={23} strokeWidth={1.8} aria-hidden="true" /> : next ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : scene === "closing" ? <Pencil size={19} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>{cardAction && <span className="card-action-label">Crea tu tarjeta</span>}{scene === "closing" && <span className="card-action-label">Cambiar mi derecho</span>}
         </button>
+        {welcome && <div className="welcome-card-shortcut">
+          <span id="welcome-card-hint" className="welcome-card-hint" data-shown={welcomeHint} aria-hidden={!welcomeHint}>
+            Clic aquí para ir directo a tu tarjeta.
+            <svg viewBox="0 0 12 9" width="12" height="9" fill="none" aria-hidden="true"><path d="M6 1v6M2 4l4 3 4-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </span>
+          <button className="welcome-card-button" type="button" aria-describedby={welcomeHint?'welcome-card-hint':undefined} onClick={()=>go('participation')}>
+            <svg viewBox="0 0 28 28" width="22" height="22" fill="none" aria-hidden="true">
+              <rect x="3.5" y="5.5" width="20" height="16" rx="3" stroke="currentColor" strokeWidth="1.6"/>
+              <path d="M7 17h8M7 13h5M17 9l1.5 3.5L22 14l-3.5 1.5L17 19l-1.5-3.5L12 14l3.5-1.5L17 9Z" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+              <path className="welcome-card-spark" d="M24 1.5v4M22 3.5h4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+            </svg>
+            <span>Crea tu tarjeta</span>
+          </button>
+        </div>}
+        </div>
         <nav className="scene-nav" aria-label="Escenas de la experiencia">
           {SCENES.map(item => <button key={item.id} type="button" className="scene-dot" aria-label={item.label} aria-current={scene === item.id ? 'step' : undefined} onClick={() => go(item.id)}><span /></button>)}
         </nav>

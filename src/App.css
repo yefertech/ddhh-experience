@@ -189,3 +189,33 @@
 @media (max-width:420px) and (orientation:portrait) and (max-height:650px) {
  [data-scene="closing"] .direction-control.change-right-action { min-height:30px;height:30px;padding:0 12px;font-size:11px; }
 }
+
+/* Acceso rápido: conserva la flecha y la altura estable del pie. */
+.scene-actions { display:contents; }
+.welcome-actions { display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,18px);max-width:100%;min-width:0; }
+.welcome-card-shortcut { position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0; }
+.welcome-card-hint { display:flex;align-items:center;justify-content:center;gap:4px;color:var(--accent);font-size:clamp(10px,1.2vw,12px);font-weight:650;line-height:1.15;text-align:center;min-height:14px;white-space:normal; }
+.welcome-card-hint svg { flex:none; }
+.welcome-card-hint[data-shown="false"] { visibility:hidden; }
+.welcome-card-button { display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 17px;border:1px solid var(--accent);border-radius:99px;background:var(--accent);color:#153e33;font-weight:800;font-size:13px;white-space:nowrap;transition:transform .22s var(--ease),background .22s; }
+.welcome-card-button:hover { background:#fff0b7;transform:translateY(-2px); }
+.welcome-card-button:active { transform:scale(.97); }
+[data-motion="on"][data-opening="false"] .welcome-card-button { animation:welcome-card-enter .65s var(--ease) .75s both; }
+[data-motion="on"][data-opening="false"] .welcome-card-hint[data-shown="true"] { animation:welcome-hint-in .65s var(--ease) 1.3s both; }
+[data-motion="on"][data-opening="false"] .welcome-card-hint[data-shown="true"] svg { animation:welcome-hint-point 1.05s ease-in-out 1.9s 3; }
+[data-motion="on"][data-opening="false"] .welcome-card-spark { transform-box:fill-box;transform-origin:center;animation:welcome-card-twinkle .9s ease-in-out 1.4s 2; }
+@keyframes welcome-card-enter { from{clip-path:inset(0 100% 0 0 round 99px);transform:translateX(-9px)}to{clip-path:inset(0 round 99px);transform:none} }
+@keyframes welcome-hint-in { from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none} }
+@keyframes welcome-hint-point { 0%,100%{transform:none}50%{transform:translateY(3px)} }
+@keyframes welcome-card-twinkle { 0%,100%{transform:scale(1)}50%{transform:scale(1.65) rotate(35deg)} }
+@media(max-width:420px) and (orientation:portrait) {
+ .welcome-actions { gap:6px; }
+ .welcome-card-button { padding:0 13px;font-size:12px; }
+ .welcome-card-hint { font-size:10px; }
+}
+@media(orientation:landscape) and (max-height:570px) {
+ .welcome-actions { gap:6px; }
+ .welcome-card-hint { font-size:10px; }
+ .welcome-card-button { padding:0 12px;font-size:12px; }
+ [data-scene="welcome"] .experience-footer { flex-wrap:wrap;gap:4px 12px; }
+}
