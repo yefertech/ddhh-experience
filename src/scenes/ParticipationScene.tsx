@@ -7,9 +7,10 @@ import { GestureHint, PledgeSeal, PledgeSymbol, RandomSymbol } from './Participa
 import { DonCivico } from '../components/DonCivico'
 import './ParticipationScene.css'
 
-type Props = { heading:RefObject<HTMLHeadingElement|null>; value:Commitment; onChange:(value:Commitment)=>void; activeMotion:boolean }
-export function ParticipationScene({heading,value,onChange,activeMotion}:Props) {
+type Props = { heading:RefObject<HTMLHeadingElement|null>; value:Commitment; onChange:(value:Commitment)=>void; activeMotion:boolean; validationAttempt:number }
+export function ParticipationScene({heading,value,onChange,activeMotion,validationAttempt}:Props) {
   const track=useRef<HTMLDivElement>(null)
+  const suggestionGroup=useRef<HTMLDivElement>(null)
   const [explored,setExplored]=useState(false)
   const [randomVersion,setRandomVersion]=useState(0)
   const [hasTouchedSuggestion,setHasTouchedSuggestion]=useState(false)
@@ -17,6 +18,17 @@ export function ParticipationScene({heading,value,onChange,activeMotion}:Props) 
   const selected=getCommitmentSuggestions(value)
   const options=value.rightId?suggestions[value.rightId]:[]
   const tint=right?.foreground ?? '#81513b'
+  const missing=validationAttempt>0?(!right?'right':!selected.length?'commitment':null):null
+  useEffect(()=>{
+    if(!missing)return
+    const target=missing==='right'?track.current?.querySelector<HTMLButtonElement>('.pledge-right'):suggestionGroup.current?.querySelector<HTMLButtonElement>('.pledge-chip')
+    // Esperar al foco de navegación de App y guiar al primer control relevante.
+    const frame=requestAnimationFrame(()=>{
+      target?.focus({preventScroll:true})
+      target?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[validationAttempt,missing])
 
   useEffect(()=>{
     const el=track.current
@@ -57,13 +69,13 @@ export function ParticipationScene({heading,value,onChange,activeMotion}:Props) 
         <span className="word-mask"><span style={{'--delay':'120ms'} as CSSProperties}>El cambio también</span></span>
         <span className="word-mask accent"><span style={{'--delay':'320ms'} as CSSProperties}>empieza contigo.</span></span>
       </h1>
-      <p className="scene-description pledge-lead">Elige un derecho y conviértelo en acciones. Tú decides.</p>
+      <p className="scene-description pledge-lead">Elige un derecho y de uno a tres compromisos.</p>
     </div>
     <div className="pledge-controls">
-      <div className="pledge-label"><h2>Elige tu derecho</h2><span className="pledge-hint" data-explored={explored}>{!explored&&<GestureHint/>} Desliza y toca</span></div>
-      <div className="pledge-carousel">
+      <div className="pledge-label"><h2>Elige tu derecho</h2>{missing==='right'?<span key={validationAttempt} className="pledge-required-hint"><GestureHint tap/> Selecciona un derecho</span>:<span className="pledge-hint" data-explored={explored}>{!explored&&<GestureHint/>} Desliza y toca</span>}</div>
+      <div className="pledge-carousel" data-required={missing==='right'} data-attempt={validationAttempt%2}>
         <button type="button" className="pledge-arrow" aria-label="Ver derechos anteriores" onClick={()=>slide(-1)}><ArrowLeft size={19}/></button>
-        <div className="pledge-track" ref={track} role="group" aria-label="Elegir un derecho" onScroll={()=>setExplored(true)} onKeyDown={event=>{
+        <div className="pledge-track" ref={track} role="group" aria-label="Elegir un derecho" aria-describedby={missing==='right'?'pledge-validation-message':undefined} onScroll={()=>setExplored(true)} onKeyDown={event=>{
           if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return
           const buttons=Array.from(track.current?.querySelectorAll('button')??[])
           const pos=buttons.indexOf(document.activeElement as HTMLButtonElement)
@@ -79,8 +91,8 @@ export function ParticipationScene({heading,value,onChange,activeMotion}:Props) 
         </div>
         <button type="button" className="pledge-arrow" aria-label="Ver más derechos" onClick={()=>slide(1)}><ArrowRight size={19}/></button>
       </div>
-      <div className="pledge-suggestions" aria-label="Sugerencias de compromiso">
-        <div className="pledge-label"><h2>Pequeñas acciones <small>(hasta 3)</small></h2>{right&&!hasTouchedSuggestion&&<span className="pledge-hint"><GestureHint tap/> Toca para sumar</span>}</div>
+      <div className="pledge-suggestions" ref={suggestionGroup} role="group" aria-label="Sugerencias de compromiso" aria-describedby={missing==='commitment'?'pledge-validation-message':undefined} data-required={missing==='commitment'} data-attempt={validationAttempt%2}>
+        <div className="pledge-label"><h2>Compromisos <small>(1 a 3)</small></h2>{missing==='commitment'?<span key={validationAttempt} className="pledge-required-hint"><GestureHint tap/> Elige al menos uno</span>:right&&!hasTouchedSuggestion&&<span className="pledge-hint"><GestureHint tap/> Toca para sumar</span>}</div>
         {right?<div className="pledge-chips" key={right.id}>
           {options.map((option,i)=><button type="button" key={option.id} className="pledge-chip" data-suggestion={option.id} aria-pressed={value.suggestionIds.includes(option.id)} disabled={selected.length>=MAX_COMMITMENTS&&!value.suggestionIds.includes(option.id)} style={{'--pledge-delay':i*85+'ms'} as CSSProperties} onClick={()=>{setHasTouchedSuggestion(true);onChange(toggleCommitmentSuggestion(value,option.id))}}>
             <PledgeSymbol name={option.symbol}/><span>{option.label}</span><span className="pledge-chip-mark" aria-hidden="true">{value.suggestionIds.includes(option.id)?'✓':'+'}</span>
@@ -97,9 +109,9 @@ export function ParticipationScene({heading,value,onChange,activeMotion}:Props) 
       <div className="pledge-result-copy" role="status" aria-live="polite" aria-atomic="true">
         <h2>Mi compromiso</h2>
         {right&&<p className="pledge-selected-right">{right.title}</p>}
-        {selected.length?<ul className="pledge-lines">{selected.map(item=><li key={item.id} data-commitment-id={item.id}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10L8 15L17 5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>{item.text}</li>)}</ul>:<p className="pledge-empty">{right?'Toca una sugerencia para construirlo.':'Tu elección aparecerá aquí.'}</p>}
+        {selected.length?<ul className="pledge-lines">{selected.map(item=><li key={item.id} data-commitment-id={item.id}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10L8 15L17 5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>{item.text}</li>)}</ul>:<p className={'pledge-empty'+(missing?' pledge-validation-message':'')} id={missing?'pledge-validation-message':undefined} key={missing?validationAttempt:'empty'}>{missing==='right'?'Selecciona un derecho para continuar.':missing==='commitment'?'Selecciona al menos un compromiso para continuar.':right?'Elige al menos un compromiso.':'Tu elección aparecerá aquí.'}</p>}
       </div>
-      <div className="pledge-note"><span>Participar es voluntario.</span>{value.rightId&&<button type="button" onClick={()=>{onChange(emptyCommitment);setHasTouchedSuggestion(false)}}>Borrar elección</button>}</div>
+      <div className="pledge-note"><span>Elige entre 1 y 3 compromisos para tu tarjeta.</span>{value.rightId&&<button type="button" onClick={()=>{onChange(emptyCommitment);setHasTouchedSuggestion(false)}}>Borrar elección</button>}</div>
     </div>
   </div>
 }

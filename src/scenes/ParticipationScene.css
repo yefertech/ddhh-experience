@@ -181,3 +181,16 @@
  .pledge-chip { font-size:10px; padding:2px 4px; gap:2px; min-height:29px; }
  .pledge-chip>svg { width:17px; height:17px; }
 }
+
+/* Guía contextual al intentar avanzar: no deshabilita el botón ni añade
+   avisos superpuestos. Se conserva la geometría de la escena. */
+.pledge-required-hint{display:inline-flex;align-items:center;gap:3px;color:var(--accent);font-size:clamp(10px,1.05vw,13px);font-weight:800;text-align:right;line-height:1.15}
+.pledge-required-hint .pledge-gesture{width:30px;height:20px}
+.pledge-carousel[data-required="true"],.pledge-suggestions[data-required="true"] .pledge-chips{border-radius:12px;outline:2px solid color-mix(in srgb,var(--accent) 80%,transparent);outline-offset:2px}
+.pledge-validation-message{color:var(--accent);font-weight:800}
+[data-motion="on"][data-visible="true"] .pledge-carousel[data-required="true"][data-attempt="1"],[data-motion="on"][data-visible="true"] .pledge-suggestions[data-required="true"][data-attempt="1"] .pledge-chips{animation:pledge-required-pulse .75s ease-out both}
+[data-motion="on"][data-visible="true"] .pledge-carousel[data-required="true"][data-attempt="0"],[data-motion="on"][data-visible="true"] .pledge-suggestions[data-required="true"][data-attempt="0"] .pledge-chips{animation:pledge-required-repeat .75s ease-out both}
+@keyframes pledge-required-pulse{0%,100%{outline-offset:2px}50%{outline-offset:5px}}
+@keyframes pledge-required-repeat{0%,100%{outline-offset:2px}50%{outline-offset:5px}}
+@media(max-width:420px) and (max-height:650px){.pledge-required-hint .pledge-gesture{width:24px;height:16px}.pledge-note{gap:4px;text-align:center}}
+@media(prefers-reduced-motion:reduce){.pledge-required-hint *, .pledge-carousel[data-required="true"],.pledge-suggestions[data-required="true"] .pledge-chips{animation:none!important}}

@@ -73,7 +73,7 @@ export function ClosingScene({heading,value,signature,onSignature,activeMotion}:
   const caption=shareMessage(right?.title,actions)
   const revealed=signature!==null
   const showCelebration=celebrating&&revealed&&activeMotion
-  const celebrationMessage=choices.length?'Tu compromiso cuenta.':'Tu participación cuenta.'
+  const celebrationMessage='Tu compromiso cuenta.'
 
   useEffect(()=>{
     if(revealed&&!readStyle(PREFERRED_STYLE_KEY))rememberStyle(LAST_RANDOM_STYLE_KEY,style)

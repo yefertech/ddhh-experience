@@ -45,7 +45,7 @@ Cada escena tiene su propio lenguaje de color, ilustración y movimiento, conect
 | **04 · Cotidianidad** | Los derechos en el hogar, la escuela, el trabajo y la comunidad. |
 | **05 · Derechos** | Once mundos temáticos con mensajes, personajes y referencias normativas. |
 | **06 · Gachetá** | Paisaje, identidad territorial y vida comunitaria. |
-| **07 · Participación** | Elección de un derecho y hasta tres acciones concretas, o continuación sin compromiso. |
+| **07 · Participación** | Elección de un derecho y entre uno y tres compromisos concretos para crear la tarjeta. |
 | **08 · Tarjeta** | Firma opcional, celebración, selección de diseño, descarga y difusión. |
 
 ### Derechos que nos unen
@@ -75,7 +75,7 @@ Las once temáticas corresponden a las piezas de la campaña. Sus textos son ada
 
 ## Tu compromiso cuenta
 
-El recorrido culmina en una tarjeta que cada persona puede hacer suya. El nombre o apodo es opcional y también es posible continuar sin elegir compromisos.
+El recorrido culmina en una tarjeta que cada persona puede hacer suya. El nombre o apodo es opcional. Para generar la tarjeta se requiere elegir un derecho y al menos un compromiso (máximo tres); la navegación educativa sigue siendo libre.
 
 - **Celebración vectorial:** catorce símbolos convergen en una tarjeta durante una breve transición de 2,1 segundos, acompañada por una firma sonora si el audio está habilitado.
 - **Diez composiciones:** Editorial, Póster, Collage, Manifiesto, Constelación, Raíces, Correspondencia, Mosaico, Trama y Portada.

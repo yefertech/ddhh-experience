@@ -9,7 +9,7 @@ import { EverydayArtwork, EverydayCopy } from './scenes/EverydayScene'
 import { RightsScene, rightsPalette } from './scenes/RightsScene'
 import { TerritoryArtwork, TerritoryCopy } from './scenes/TerritoryScene'
 import { ParticipationScene } from './scenes/ParticipationScene'
-import { type Commitment, emptyCommitment, getCommitmentSuggestions } from './content/commitments'
+import { type Commitment, emptyCommitment, hasValidCommitment } from './content/commitments'
 import { ClosingScene } from './scenes/ClosingScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
@@ -66,6 +66,8 @@ export default function App() {
   const [welcomeHint, setWelcomeHint] = useState(true)
   const [rightIndex, setRightIndex] = useState(0)
   const [commitment, setCommitment] = useState<Commitment>(emptyCommitment)
+  const [pledgeAttempt,setPledgeAttempt]=useState(0)
+  const canPersonalize=hasValidCommitment(commitment)
   const [signature, setSignature] = useState<string | null>(readSignature)
   // null: aún no ha elegido; '': eligió expresamente continuar sin nombre.
   // El dato permanece únicamente en esta sesión del navegador.
@@ -95,6 +97,7 @@ export default function App() {
       const cue=next.rightId!==commitment.rightId?(next.rightId?'choose':'remove'):next.suggestionIds.length>commitment.suggestionIds.length?'add':'remove'
       soundscape.feedback(cue)
     }
+    setPledgeAttempt(0)
     setCommitment(next)
   }
   useEffect(() => {
@@ -108,11 +111,21 @@ export default function App() {
   }, [opening, scene, welcomeHint])
   const go = useCallback((next: Scene) => {
     if (opening || qrOpen || next === scene) return
+    // Todas las entradas al cierre (botón, navegación, rueda, teclado y gesto)
+    // comparten la misma validación; no se puede crear una tarjeta vacía.
+    if(next==='closing'&&!canPersonalize){
+      setPledgeAttempt(attempt=>attempt+1)
+      if(scene==='participation')return
+      next='participation'
+    }else{
+      setPledgeAttempt(0)
+    }
+    if(next===scene)return
     if (scene === 'welcome') setWelcomeHint(false)
     changed.current = true
     setDirection(SCENES.findIndex(item => item.id === next) > SCENES.findIndex(item => item.id === scene) ? 'forward' : 'back')
     setScene(next)
-  }, [scene, opening, qrOpen])
+  }, [scene, opening, qrOpen, canPersonalize])
 
   useEffect(() => {
     if (changed.current) {
@@ -210,9 +223,8 @@ export default function App() {
   const welcome = scene === 'welcome'
   const next = adjacent(scene, 1)
   const previous = adjacent(scene, -1)
-  const canPersonalize = Boolean(commitment.rightId && getCommitmentSuggestions(commitment).length)
-  const cardAction = scene === 'participation' && canPersonalize
-  const nextLabel = scene === 'participation' && !canPersonalize ? 'Continuar sin compromiso' : SCENES.find(item => item.id === next)?.nextLabel
+  const cardAction = scene === 'participation'
+  const nextLabel = SCENES.find(item => item.id === next)?.nextLabel
   const previousLabel = previous === 'welcome' ? 'Volver al inicio' : previous === 'intro' ? 'Volver a la historia' : previous === 'universality' ? 'Volver a la universalidad' : previous === 'everyday' ? 'Volver a la cotidianidad' : previous === 'rights' ? 'Volver a los derechos' : previous === 'territory' ? 'Volver a Gachetá' : 'Cambiar mi derecho'
   return (
     <main ref={stage} className="experience" data-scene={scene} data-direction={direction}
@@ -239,7 +251,7 @@ export default function App() {
       </header>
 
       <section key={scene} className={scene === 'rights' ? 'scene rights-section' : scene === 'participation' ? 'scene pledge-section' : scene === 'closing' ? 'scene closing-section' : 'scene'} aria-labelledby="scene-heading" inert={opening}>
-        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={changeCommitment} activeMotion={activeMotion} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={changeSignature} activeMotion={activeMotion&&visible} /> : <>
+        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={changeCommitment} activeMotion={activeMotion} validationAttempt={pledgeAttempt} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={changeSignature} activeMotion={activeMotion&&visible} /> : <>
         {welcome ? <div className="scene-copy">
             <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline welcome-headline">
               <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Te damos la</span></span>
@@ -261,6 +273,7 @@ export default function App() {
         <div className={welcome ? 'welcome-actions' : 'scene-actions'}>
         <button className={cardAction ? "direction-control primary-action card-action" : scene === "closing" ? "direction-control primary-action change-right-action" : "direction-control primary-action"} type="button"
           aria-label={next ? nextLabel : previousLabel}
+          aria-describedby={cardAction&&pledgeAttempt>0&&!canPersonalize?'pledge-validation-message':undefined}
           data-step={next ? 'next' : 'previous'}
           onClick={() => { const destination = next ?? previous; if (destination) go(destination) }}>
           <span className="direction-icon" key={cardAction ? "card" : "arrow"}>{cardAction ? <CreditCard size={23} strokeWidth={1.8} aria-hidden="true" /> : next ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : scene === "closing" ? <Pencil size={19} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>{cardAction && <span className="card-action-label">Crea tu tarjeta</span>}{scene === "closing" && <span className="card-action-label">Cambiar mi derecho</span>}
