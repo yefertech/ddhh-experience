@@ -62,7 +62,7 @@
 [data-motion="on"] .pledge-seal-trace { stroke-dasharray:1; animation:pledge-draw .8s var(--ease) var(--pledge-delay,0ms) both; }
 [data-motion="on"] .pledge-mascot { animation:pledge-mascot .7s var(--ease) both; }
 [data-motion="on"] .pledge-lines li { animation:pledge-line .45s var(--ease) both; }
-[data-motion="on"] .pledge-dice-roll { transform-origin:0 0; animation:pledge-dice .65s var(--ease) both; }
+[data-motion="on"] .pledge-dice-roll { transform-box:fill-box;transform-origin:center;animation:pledge-dice .58s var(--ease) both; }
 @keyframes pledge-arrive { from { clip-path:inset(0 100% 0 0); transform:translateX(-9px); } to { clip-path:inset(0); transform:translateX(0); } }
 @keyframes pledge-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
 @keyframes pledge-chip-in { from { transform:translateY(8px) scale(.86); opacity:0; } to { transform:translateY(0) scale(1); opacity:1; } }
@@ -72,7 +72,7 @@
 @keyframes pledge-seal-in { from { transform:scale(.1) rotate(-20deg); } to { transform:scale(1) rotate(0); } }
 @keyframes pledge-mascot { from { clip-path:inset(100% 0 0); transform:scale(.85) translateY(10px); } to { clip-path:inset(0); transform:scale(1) translateY(0); } }
 @keyframes pledge-line { from { clip-path:inset(0 100% 0 0); transform:translateX(-5px); } to { clip-path:inset(0); transform:translateX(0); } }
-@keyframes pledge-dice { from { transform:rotate(-145deg) scale(.6); } 65% { transform:rotate(14deg) scale(1.08); } to { transform:rotate(0) scale(1); } }
+@keyframes pledge-dice { from { transform:rotate(-105deg) scale(.82); } 70% { transform:rotate(8deg) scale(1); } to { transform:rotate(0) scale(1); } }
 @media (max-width:760px) and (orientation:portrait) {
   .pledge-experience { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr); row-gap:5px; align-items:start; }
   .pledge-intro { grid-column:auto; }
@@ -194,3 +194,17 @@
 @keyframes pledge-required-repeat{0%,100%{outline-offset:2px}50%{outline-offset:5px}}
 @media(max-width:420px) and (max-height:650px){.pledge-required-hint .pledge-gesture{width:24px;height:16px}.pledge-note{gap:4px;text-align:center}}
 @media(prefers-reduced-motion:reduce){.pledge-required-hint *, .pledge-carousel[data-required="true"],.pledge-suggestions[data-required="true"] .pledge-chips{animation:none!important}}
+
+/* Acción de descubrimiento, con el dado siempre centrado en su viewBox. */
+.pledge-random{align-self:stretch;width:100%;min-width:0;display:flex;align-items:center;gap:9px;padding:4px 10px;min-height:44px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:15px;background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--accent);text-align:left;transition:background .2s,border-color .2s}
+.pledge-random-medallion{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.pledge-random-symbol{width:30px;height:30px;display:block;overflow:visible}
+.pledge-random-copy{display:flex;flex:1;min-width:0;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:1px}
+.pledge-random-title{font-weight:800;line-height:1.1}
+.pledge-random-sub{font-size:clamp(10px,1vw,13px);line-height:1.15}
+.pledge-random-arrow{flex:none}
+.pledge-random:hover{background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:var(--accent)}
+.pledge-random:active{background:color-mix(in srgb,var(--accent) 19%,transparent)}
+@media(max-width:760px) and (orientation:portrait){.pledge-random{padding:3px 8px;min-height:36px;gap:6px}.pledge-random-medallion{width:28px;height:28px}.pledge-random-symbol{width:25px;height:25px}.pledge-random-copy{column-gap:7px}}
+@media(max-width:420px) and (orientation:portrait) and (max-height:650px){.pledge-random{min-height:29px;padding:2px 6px;gap:5px;font-size:12px;border-radius:10px}.pledge-random-medallion{width:23px;height:23px}.pledge-random-symbol{width:22px;height:22px}.pledge-random-arrow{width:15px;height:15px}.pledge-random-sub{font-size:10px}}
+@media(orientation:landscape) and (max-height:570px){.pledge-random{min-height:34px;padding:2px 7px;gap:5px}.pledge-random-medallion{width:26px;height:26px}.pledge-random-symbol{width:24px;height:24px}}

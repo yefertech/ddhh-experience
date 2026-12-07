@@ -39,13 +39,13 @@ Cada escena tiene su propio lenguaje de color, ilustración y movimiento, conect
 
 | Escena | Experiencia |
 | :--- | :--- |
-| **01 · Bienvenida** | Apertura cinematográfica, familia de Don Cívico y acceso directo a la participación. |
+| **01 · Bienvenida** | Apertura cinematográfica, familia de Don Cívico, guía gestual para continuar y acceso directo a la participación. |
 | **02 · Historia** | 1948–2026: los 78 años de la Declaración Universal y sus 30 artículos. |
 | **03 · Universalidad** | Libres, iguales y dignos; una composición de figuras conectadas. |
 | **04 · Cotidianidad** | Los derechos en el hogar, la escuela, el trabajo y la comunidad. |
 | **05 · Derechos** | Once mundos temáticos con mensajes, personajes y referencias normativas. |
 | **06 · Gachetá** | Paisaje, identidad territorial y vida comunitaria. |
-| **07 · Participación** | Elección de un derecho y entre uno y tres compromisos concretos para crear la tarjeta. |
+| **07 · Participación** | Elección de un derecho y entre uno y tres compromisos concretos para crear la tarjeta, con opción de sortear un derecho y tres acciones. |
 | **08 · Tarjeta** | Firma opcional, celebración, selección de diseño, descarga y difusión. |
 
 ### Derechos que nos unen

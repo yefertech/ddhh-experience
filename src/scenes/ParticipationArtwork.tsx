@@ -49,9 +49,9 @@ export function PledgeSeal({count,color}:{count:number;color:string}) {
 }
 export function RandomSymbol({version}:{version:number}) {
   return <svg viewBox="0 0 36 36" className="pledge-random-symbol" aria-hidden="true" fill="none">
-    <g key={version} className={version?'pledge-dice-roll':''} transform="translate(18 18)">
-      <rect x="-12" y="-12" width="24" height="24" rx="5" fill="none" stroke="currentColor" strokeWidth="2.2"/>
-      {[[-6,-6],[6,-6],[0,0],[-6,6],[6,6]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="1.9" fill="currentColor"/>)}
+    <g key={version} className={version?'pledge-dice-roll':''}>
+      <rect x="7" y="7" width="22" height="22" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/>
+      {[[12.5,12.5],[23.5,12.5],[18,18],[12.5,23.5],[23.5,23.5]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="1.65" fill="currentColor"/>)} 
     </g>
   </svg>
 }

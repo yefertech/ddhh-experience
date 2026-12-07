@@ -21,3 +21,6 @@ Primera composición de la campaña, inspirada en la narrativa visual de experie
 La interfaz de bienvenida no incluye encabezados institucionales, eslóganes, contador de escenas ni control de repetición. Se conserva la identificación institucional en los metadatos y el mensaje territorial en la composición. La paleta de campaña es una propuesta gráfica. La vista de galería independiente anterior se retira.
 
 El paisaje sonoro opcional se documenta en [paisaje sonoro](paisaje-sonoro.md). La apertura inicial sigue siendo silenciosa: el sonido solo puede empezar con una interacción voluntaria.
+
+## Acciones de bienvenida
+La acción principal «Continuar recorrido» utiliza una mano SVG con flecha ascendente y tres gestos suaves para indicar deslizar hacia arriba; al tocarla avanza a Historia. El acceso directo «Crea tu tarjeta» se mantiene como botón secundario de solo icono, con nombre accesible, título y ayuda temporal. La pausa y la preferencia de movimiento reducido conservan una guía estática.

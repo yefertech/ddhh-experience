@@ -99,7 +99,11 @@ export function ParticipationScene({heading,value,onChange,activeMotion,validati
           </button>)}
         </div>:<p className="pledge-empty">Al elegir un derecho, encontrarás ideas para tu compromiso.</p>}
       </div>
-      <button type="button" className="pledge-random" onClick={surprise}><RandomSymbol version={randomVersion}/> <span>Aleatorio</span><span className="pledge-random-sub">Un derecho, dos acciones</span></button>
+      <button type="button" className="pledge-random" onClick={surprise} aria-label="Elegir al azar" aria-describedby="pledge-random-description">
+        <span className="pledge-random-medallion"><RandomSymbol version={randomVersion}/></span>
+        <span className="pledge-random-copy"><span className="pledge-random-title">Elegir al azar</span><span id="pledge-random-description" className="pledge-random-sub">1 derecho · 3 compromisos</span></span>
+        <svg className="pledge-random-arrow" viewBox="0 0 20 20" width="19" height="19" fill="none" aria-hidden="true"><path d="M15.8 7.5A6.2 6.2 0 1 0 16 12M16 3.5v4.4h-4.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      </button>
     </div>
     <div className="pledge-result">
       <div className="pledge-result-art" aria-hidden="true" key={right?.id??'empty'}>

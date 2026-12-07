@@ -41,11 +41,13 @@ export function toggleCommitmentSuggestion(value: Commitment, id: string): Commi
   return { ...value, suggestionIds: value.suggestionIds.includes(id) ? value.suggestionIds.filter(item=>item!==id) : [...value.suggestionIds,id] }
 }
 export function randomCommitment(previous: Commitment, random = Math.random): Commitment {
-  // Primero sortea un derecho distinto al anterior; luego dos sugerencias sin reemplazo.
+  // Primero sortea un derecho distinto al anterior; luego tres sugerencias sin reemplazo.
   const pool = rights.filter(right => right.id !== previous.rightId)
   const right = pool[Math.floor(random()*pool.length)] ?? pool[0]
   const options = [...suggestions[right.id]]
-  const first = options.splice(Math.floor(random()*options.length),1)[0]
-  const second = options[Math.floor(random()*options.length)]
-  return { rightId:right.id, suggestionIds:[first.id,second.id] }
+  const suggestionIds = Array.from({length:MAX_COMMITMENTS},()=>{
+    const [item] = options.splice(Math.floor(random()*options.length),1)
+    return item.id
+  })
+  return { rightId:right.id, suggestionIds }
 }
