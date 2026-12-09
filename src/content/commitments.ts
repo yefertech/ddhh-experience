@@ -40,6 +40,15 @@ export function toggleCommitmentSuggestion(value: Commitment, id: string): Commi
   if (value.suggestionIds.length >= MAX_COMMITMENTS && !value.suggestionIds.includes(id)) return value
   return { ...value, suggestionIds: value.suggestionIds.includes(id) ? value.suggestionIds.filter(item=>item!==id) : [...value.suggestionIds,id] }
 }
+// Copia independiente: la escena educativa conserva su orden narrativo.
+export function shuffledParticipationRights(random = Math.random): Right[] {
+  const order = [...rights]
+  for(let i=order.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1))
+    ;[order[i],order[j]]=[order[j],order[i]]
+  }
+  return order
+}
 export function randomCommitment(previous: Commitment, random = Math.random): Commitment {
   // Primero sortea un derecho distinto al anterior; luego tres sugerencias sin reemplazo.
   const pool = rights.filter(right => right.id !== previous.rightId)

@@ -1,20 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { rights } from '../content/rights'
+import type { Right } from '../content/rights'
 import { MAX_COMMITMENTS, emptyCommitment, getCommitmentSuggestions, randomCommitment, selectCommitmentRight, suggestions, toggleCommitmentSuggestion, type Commitment } from '../content/commitments'
 import { GestureHint, PledgeSeal, PledgeSymbol, RandomSymbol } from './ParticipationArtwork'
 import { DonCivico } from '../components/DonCivico'
 import './ParticipationScene.css'
 
-type Props = { heading:RefObject<HTMLHeadingElement|null>; value:Commitment; onChange:(value:Commitment)=>void; activeMotion:boolean; validationAttempt:number }
-export function ParticipationScene({heading,value,onChange,activeMotion,validationAttempt}:Props) {
+type Props = { heading:RefObject<HTMLHeadingElement|null>; value:Commitment; onChange:(value:Commitment)=>void; activeMotion:boolean; validationAttempt:number; orderedRights:readonly Right[] }
+export function ParticipationScene({heading,value,onChange,activeMotion,validationAttempt,orderedRights}:Props) {
   const track=useRef<HTMLDivElement>(null)
   const suggestionGroup=useRef<HTMLDivElement>(null)
   const [explored,setExplored]=useState(false)
   const [randomVersion,setRandomVersion]=useState(0)
-  const [hasTouchedSuggestion,setHasTouchedSuggestion]=useState(false)
-  const right=rights.find(item=>item.id===value.rightId)
+  const [hasTouchedSuggestion,setHasTouchedSuggestion]=useState(value.suggestionIds.length>0)
+  const firstCenter=useRef(true)
+  const right=orderedRights.find(item=>item.id===value.rightId)
   const selected=getCommitmentSuggestions(value)
   const options=value.rightId?suggestions[value.rightId]:[]
   const tint=right?.foreground ?? '#81513b'
@@ -30,14 +31,16 @@ export function ParticipationScene({heading,value,onChange,activeMotion,validati
     return ()=>cancelAnimationFrame(frame)
   },[validationAttempt,missing])
 
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const el=track.current
     if(!el) return
     const selectedButton=el.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
     if(selectedButton) {
       const left=selectedButton.offsetLeft-(el.clientWidth-selectedButton.offsetWidth)/2
-      el.scrollTo({left,behavior:activeMotion?'smooth':'instant'})
+      // La propuesta se muestra centrada desde el primer fotograma.
+      el.scrollTo({left,behavior:firstCenter.current||!activeMotion?'instant':'smooth'})
     }
+    firstCenter.current=false
   },[value.rightId,activeMotion])
 
   useEffect(()=>{
@@ -46,6 +49,7 @@ export function ParticipationScene({heading,value,onChange,activeMotion,validati
     const scroll=(event:WheelEvent)=>{
       if(event.ctrlKey||event.metaKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY)) return
       event.preventDefault()
+      setExplored(true)
       el.scrollLeft+=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?el.clientWidth:1)
     }
     el.addEventListener('wheel',scroll,{passive:false})
@@ -69,13 +73,13 @@ export function ParticipationScene({heading,value,onChange,activeMotion,validati
         <span className="word-mask"><span style={{'--delay':'120ms'} as CSSProperties}>El cambio también</span></span>
         <span className="word-mask accent"><span style={{'--delay':'320ms'} as CSSProperties}>empieza contigo.</span></span>
       </h1>
-      <p className="scene-description pledge-lead">Elige un derecho y de uno a tres compromisos.</p>
+      <p className="scene-description pledge-lead">Revisa o cambia tu derecho y tus compromisos.</p>
     </div>
     <div className="pledge-controls">
       <div className="pledge-label"><h2>Elige tu derecho</h2>{missing==='right'?<span key={validationAttempt} className="pledge-required-hint"><GestureHint tap/> Selecciona un derecho</span>:<span className="pledge-hint" data-explored={explored}>{!explored&&<GestureHint/>} Desliza y toca</span>}</div>
       <div className="pledge-carousel" data-required={missing==='right'} data-attempt={validationAttempt%2}>
         <button type="button" className="pledge-arrow" aria-label="Ver derechos anteriores" onClick={()=>slide(-1)}><ArrowLeft size={19}/></button>
-        <div className="pledge-track" ref={track} role="group" aria-label="Elegir un derecho" aria-describedby={missing==='right'?'pledge-validation-message':undefined} onScroll={()=>setExplored(true)} onKeyDown={event=>{
+        <div className="pledge-track" ref={track} role="group" aria-label="Elegir un derecho" aria-describedby={missing==='right'?'pledge-validation-message':undefined} onPointerDown={()=>setExplored(true)} onKeyDown={event=>{
           if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return
           const buttons=Array.from(track.current?.querySelectorAll('button')??[])
           const pos=buttons.indexOf(document.activeElement as HTMLButtonElement)
@@ -84,7 +88,7 @@ export function ParticipationScene({heading,value,onChange,activeMotion,validati
           const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,pos+(event.key==='ArrowRight'?1:-1)))
           buttons[next]?.focus()
         }}>
-          {rights.map(item=><button key={item.id} type="button" className="pledge-right" data-right={item.id} aria-label={item.title} aria-pressed={value.rightId===item.id} style={{'--token-bg':item.background,'--token-ink':item.foreground} as CSSProperties} onClick={()=>{setExplored(true);setHasTouchedSuggestion(false);onChange(selectCommitmentRight(value,item.id))}}>
+          {orderedRights.map(item=><button key={item.id} type="button" className="pledge-right" data-right={item.id} aria-label={item.title} aria-pressed={value.rightId===item.id} style={{'--token-bg':item.background,'--token-ink':item.foreground} as CSSProperties} onClick={()=>{setExplored(true);setHasTouchedSuggestion(false);onChange(selectCommitmentRight(value,item.id))}}>
             <span className="pledge-token-art"><PledgeSymbol name={item.motif}/><svg className="pledge-token-orbit" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="32" rx="30" ry="23" transform="rotate(-32 32 32)" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 4"/></svg></span>
             <span className="pledge-token-name">{item.short}</span>
           </button>)}
@@ -99,7 +103,7 @@ export function ParticipationScene({heading,value,onChange,activeMotion,validati
           </button>)}
         </div>:<p className="pledge-empty">Al elegir un derecho, encontrarás ideas para tu compromiso.</p>}
       </div>
-      <button type="button" className="pledge-random" onClick={surprise} aria-label="Elegir al azar" aria-describedby="pledge-random-description">
+      <button type="button" className="pledge-random" data-invite={randomVersion===0} onClick={surprise} aria-label="Elegir al azar" aria-describedby="pledge-random-description">
         <span className="pledge-random-medallion"><RandomSymbol version={randomVersion}/></span>
         <span className="pledge-random-copy"><span className="pledge-random-title">Elegir al azar</span><span id="pledge-random-description" className="pledge-random-sub">1 derecho · 3 compromisos</span></span>
         <svg className="pledge-random-arrow" viewBox="0 0 20 20" width="19" height="19" fill="none" aria-hidden="true"><path d="M15.8 7.5A6.2 6.2 0 1 0 16 12M16 3.5v4.4h-4.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>

@@ -208,3 +208,32 @@
 @media(max-width:760px) and (orientation:portrait){.pledge-random{padding:3px 8px;min-height:36px;gap:6px}.pledge-random-medallion{width:28px;height:28px}.pledge-random-symbol{width:25px;height:25px}.pledge-random-copy{column-gap:7px}}
 @media(max-width:420px) and (orientation:portrait) and (max-height:650px){.pledge-random{min-height:29px;padding:2px 6px;gap:5px;font-size:12px;border-radius:10px}.pledge-random-medallion{width:23px;height:23px}.pledge-random-symbol{width:22px;height:22px}.pledge-random-arrow{width:15px;height:15px}.pledge-random-sub{font-size:10px}}
 @media(orientation:landscape) and (max-height:570px){.pledge-random{min-height:34px;padding:2px 7px;gap:5px}.pledge-random-medallion{width:26px;height:26px}.pledge-random-symbol{width:24px;height:24px}}
+
+/* Invitación al azar: más contraste, luz contenida y movimiento de los
+   elementos internos. Sin cambiar el tamaño ni mover el botón completo. */
+.pledge-random{
+  position:relative;isolation:isolate;overflow:hidden;
+  border-color:color-mix(in srgb,var(--accent) 78%,transparent);
+  background:linear-gradient(110deg,#e8c6a7,#f4e1c5 65%,#e8c6a7);
+  box-shadow:0 2px 7px #93513d15;
+  cursor:pointer;
+}
+.pledge-random-medallion{background:var(--accent);color:#fff2da}
+.pledge-random-title{color:#75402f}
+.pledge-random-arrow{color:#75402f}
+.pledge-random::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 20%,#fff8e6b3 50%,transparent 80%);
+  opacity:0;transform:translateX(-110%);
+}
+.pledge-random:hover{background:#e9c9aa;box-shadow:0 2px 9px #93513d25}
+.pledge-random:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[data-motion="on"][data-visible="true"] .pledge-random[data-invite="true"]{animation:pledge-random-invite 2s ease-in-out 1s 4}
+[data-motion="on"][data-visible="true"] .pledge-random[data-invite="true"]::before{animation:pledge-random-light 2s ease-in-out 1s 4}
+[data-motion="on"][data-visible="true"] .pledge-random[data-invite="true"] .pledge-random-medallion{animation:pledge-random-wiggle 2s ease-in-out 1s 4}
+[data-motion="on"][data-visible="true"] .pledge-random[data-invite="true"] .pledge-random-arrow{transform-origin:center;animation:pledge-random-turn 2s ease-in-out 1s 4}
+@keyframes pledge-random-invite{0%,100%{box-shadow:0 2px 7px #93513d15}45%{box-shadow:0 0 0 2px #93513d32,0 3px 10px #93513d25;border-color:var(--accent)}}
+@keyframes pledge-random-light{0%,15%{opacity:0;transform:translateX(-110%)}30%{opacity:.75}70%,100%{opacity:0;transform:translateX(110%)}}
+@keyframes pledge-random-wiggle{0%,100%{transform:none}24%{transform:rotate(-9deg)}42%{transform:rotate(8deg)}60%{transform:none}}
+@keyframes pledge-random-turn{0%,15%,100%{transform:rotate(0)}55%,85%{transform:rotate(30deg)}}
+@media(prefers-reduced-motion:reduce){.pledge-random,.pledge-random::before,.pledge-random-medallion,.pledge-random-arrow{animation:none!important}}

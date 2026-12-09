@@ -9,7 +9,7 @@ import { EverydayArtwork, EverydayCopy } from './scenes/EverydayScene'
 import { RightsScene, rightsPalette } from './scenes/RightsScene'
 import { TerritoryArtwork, TerritoryCopy } from './scenes/TerritoryScene'
 import { ParticipationScene } from './scenes/ParticipationScene'
-import { type Commitment, emptyCommitment, hasValidCommitment } from './content/commitments'
+import { type Commitment, emptyCommitment, hasValidCommitment, randomCommitment, shuffledParticipationRights } from './content/commitments'
 import { ClosingScene } from './scenes/ClosingScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
@@ -66,6 +66,8 @@ export default function App() {
   const [welcomeHint, setWelcomeHint] = useState(true)
   const [rightIndex, setRightIndex] = useState(0)
   const [commitment, setCommitment] = useState<Commitment>(emptyCommitment)
+  const [participationRights]=useState(()=>shuffledParticipationRights())
+  const participationInitialized=useRef(false)
   const [pledgeAttempt,setPledgeAttempt]=useState(0)
   const canPersonalize=hasValidCommitment(commitment)
   const [signature, setSignature] = useState<string | null>(readSignature)
@@ -111,6 +113,14 @@ export default function App() {
   }, [opening, scene, welcomeHint])
   const go = useCallback((next: Scene) => {
     if (opening || qrOpen || next === scene) return
+    // Primera entrada: ofrecer una propuesta editable sin saltarse su revisión.
+    // Incluso un acceso directo al cierre pasa primero por participación.
+    if(!participationInitialized.current&&(next==='participation'||next==='closing')){
+      participationInitialized.current=true
+      setCommitment(randomCommitment(emptyCommitment))
+      setPledgeAttempt(0)
+      next='participation'
+    }
     // Todas las entradas al cierre (botón, navegación, rueda, teclado y gesto)
     // comparten la misma validación; no se puede crear una tarjeta vacía.
     if(next==='closing'&&!canPersonalize){
@@ -251,7 +261,7 @@ export default function App() {
       </header>
 
       <section key={scene} className={scene === 'rights' ? 'scene rights-section' : scene === 'participation' ? 'scene pledge-section' : scene === 'closing' ? 'scene closing-section' : 'scene'} aria-labelledby="scene-heading" inert={opening}>
-        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={changeCommitment} activeMotion={activeMotion} validationAttempt={pledgeAttempt} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={changeSignature} activeMotion={activeMotion&&visible} /> : <>
+        {scene === 'rights' ? <RightsScene heading={heading} index={rightIndex} onIndex={setRightIndex} activeMotion={activeMotion} /> : scene === 'participation' ? <ParticipationScene heading={heading} value={commitment} onChange={changeCommitment} activeMotion={activeMotion} validationAttempt={pledgeAttempt} orderedRights={participationRights} /> : scene === 'closing' ? <ClosingScene heading={heading} value={commitment} signature={signature} onSignature={changeSignature} activeMotion={activeMotion&&visible} /> : <>
         {welcome ? <div className="scene-copy">
             <h1 id="scene-heading" ref={heading} tabIndex={-1} className="headline welcome-headline">
               <span className="word-mask"><span style={{ '--delay': '180ms' } as CSSProperties}>Te damos la</span></span>

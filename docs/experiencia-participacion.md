@@ -1,6 +1,6 @@
 # Escena 07 · Participación
 
-«El cambio también empieza contigo.» Selector horizontal de los once derechos de las pancartas, con pictogramas SVG originales y paletas temáticas. La selección parte vacía y no requiere datos personales ni envía información a servidores. Para crear la tarjeta se exige un derecho y entre uno y tres compromisos; recorrer las escenas educativas sigue siendo libre.
+«El cambio también empieza contigo.» Selector horizontal de los once derechos de las pancartas, con pictogramas SVG originales y paletas temáticas. Al entrar por primera vez, se propone un derecho y tres compromisos al azar. Los once derechos aparecen en un orden mezclado independiente del recorrido educativo. No requiere datos personales ni envía información a servidores. Para crear la tarjeta se exige un derecho y entre uno y tres compromisos; recorrer las escenas educativas sigue siendo libre.
 
 Cada derecho tiene seis sugerencias de una o dos palabras. Al tocarlas se incorporan o retiran frases de acción breves de la vista «Mi compromiso». Cambiar de derecho borra los compromisos anteriores para evitar combinaciones incongruentes. Aleatorio escoge un derecho distinto del actual y tres acciones sin repetición de ese mismo derecho. Se pueden editar las sugerencias (hasta tres acciones) o borrar todo después.
 
@@ -11,3 +11,5 @@ La composición usa sellos orgánicos, mano SVG que explica deslizar y tocar (tr
 Las 66 acciones conservan sus identificadores y símbolos. Se usa lenguaje institucional en infinitivo, claro, conciso y orientado a convivencia y responsabilidad colectiva. «Compartir lo que sé» se conserva por su claridad. La condición de selección es exclusiva del generador de tarjetas y nunca del ejercicio de derechos.
 
 El botón «Elegir al azar» se presenta con un fondo y contorno suaves, dado en medallón y descripción «1 derecho · 3 compromisos». El giro se aplica al centro geométrico de los trazados, sin reemplazar una traslación SVG. Las tres acciones son distintas, pertenecen al derecho sorteado y siguen siendo editables. Se respeta pausa y movimiento reducido.
+
+La mezcla se realiza una vez por carga con Fisher–Yates sobre una copia del catálogo. El primer acceso, incluso mediante el indicador de cierre, muestra una propuesta de participación para revisar; se centra el derecho elegido desde el primer render. El orden y las ediciones se conservan al regresar o volver a sortear; borrar la elección no dispara una nueva propuesta automática. El botón de azar recibe cuatro ciclos suaves de luz, pulso y movimiento del dado y la flecha, sin alterar sus dimensiones; la invitación se detiene tras pulsarlo y respeta pausa y movimiento reducido.
