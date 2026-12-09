@@ -1,0 +1,7 @@
+# Pacto por los derechos humanos · Afiche imprimible
+
+El cuarto recurso de cabecera (icono de hoja y lápiz, junto al QR) abre una vista previa independiente de la tarjeta digital. No requiere seleccionar derecho ni compromiso y no cambia el recorrido. El afiche utiliza la familia general de Don Cívico, los dos logos originales, el lema, la fecha, cuatro renglones amplios, espacio de nombre/familia/entidad/comité y firma, y un QR hacia el micrositio. El QR usa la URL pública configurada o, si falta, el dominio oficial del proyecto.
+
+Formato carta horizontal, 11 × 8,5 pulgadas: SVG 1100 × 850, exportación PNG 3300 × 2550 (equivalente a 300 ppp al imprimir a tamaño carta). Margen blanco interno para impresoras sin impresión al borde. La animación solo existe en la vista previa y respeta pausa y movimiento reducido. El PDF de una página (792 × 612 puntos) incorpora una imagen JPEG de alta calidad generada a partir del mismo PNG; no es un PDF vectorial. La impresión directa usa una página CSS carta horizontal y la imagen precargada, sin interfaz. Si el navegador o impresora ignora la orientación CSS, seleccionar carta horizontal o imprimir el PDF descargado. Todos los recursos se generan localmente, bajo demanda, sin dependencias nuevas. Al cerrar, se restaura el foco y se conserva la selección; el audio se silencia durante el diálogo.
+
+Pruebas E2E: cuatro controles en 320 px, imagen general, renglones, URL, dimensiones PNG, estructura PDF, impresión de una página, cierre, retorno y QR original.

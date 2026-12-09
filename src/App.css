@@ -281,3 +281,6 @@
 @media(prefers-reduced-motion:reduce){
   .direction-control.journey-continue,.journey-continue .journey-label,.journey-continue .journey-icon{animation:none!important}
 }
+
+/* Cuatro controles superiores, sin ocupar espacio narrativo adicional. */
+@media(max-width:300px){.header-controls{gap:5px}.header-controls .icon-control{width:40px;min-height:40px}}

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
-import { Pause, Play, CreditCard, Pencil, QrCode, Volume2, VolumeX } from 'lucide-react'
+import { Pause, Play, CreditCard, Pencil, QrCode, Volume2, VolumeX, FilePenLine } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
 import { WelcomeArtwork } from './artwork/ExperienceArtwork'
 import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
@@ -18,6 +18,7 @@ import { JourneyContinue } from './experience/JourneyContinue'
 import './App.css'
 
 const PrintQr = lazy(() => import('./components/PrintQr'))
+const PrintPact = lazy(() => import('./components/PrintPact'))
 
 // El orden es la única fuente de verdad para botones, teclado, rueda y gestos.
 const SCENES = [
@@ -89,6 +90,10 @@ export default function App() {
   },[])
   const [paused, setPaused] = useState(false)
   const [qrOpen, setQrOpen] = useState(false)
+  const [pactOpen,setPactOpen]=useState(false)
+  const printOpen=qrOpen||pactOpen
+  const pactButton=useRef<HTMLButtonElement>(null)
+  const closePact=useCallback(()=>setPactOpen(false),[])
   const qrButton = useRef<HTMLButtonElement>(null)
   const closeQr = useCallback(() => { setQrOpen(false); qrButton.current?.focus({preventScroll:true}) }, [])
   const [opening, setOpening] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -100,7 +105,7 @@ export default function App() {
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const wheelState = useRef({ sum: 0, last: 0, lockUntil: 0 })
   const activeMotion = !paused && !reduced
-  const soundscape = useSoundscape(scene, signature!==null, opening || !visible || qrOpen || paused)
+  const soundscape = useSoundscape(scene, signature!==null, opening || !visible || printOpen || paused)
   function changeCommitment(next:Commitment){
     if(next.rightId!==commitment.rightId||next.suggestionIds.join('|')!==commitment.suggestionIds.join('|')){
       const cue=next.rightId!==commitment.rightId?(next.rightId?'choose':'remove'):next.suggestionIds.length>commitment.suggestionIds.length?'add':'remove'
@@ -119,7 +124,7 @@ export default function App() {
     return () => window.clearTimeout(timer)
   }, [opening, scene, welcomeHint])
   const go = useCallback((next: Scene) => {
-    if (opening || qrOpen || next === scene) return
+    if (opening || printOpen || next === scene) return
     // Primera entrada: ofrecer una propuesta editable sin saltarse su revisión.
     // Incluso un acceso directo al cierre pasa primero por participación.
     if(!participationInitialized.current&&(next==='participation'||next==='closing')){
@@ -142,7 +147,7 @@ export default function App() {
     changed.current = true
     setDirection(SCENES.findIndex(item => item.id === next) > SCENES.findIndex(item => item.id === scene) ? 'forward' : 'back')
     setScene(next)
-  }, [scene, opening, qrOpen, canPersonalize])
+  }, [scene, opening, printOpen, canPersonalize])
 
   useEffect(() => {
     if (changed.current) {
@@ -153,7 +158,7 @@ export default function App() {
 
   useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (qrOpen || document.querySelector('dialog[open]')) return
+      if (printOpen || document.querySelector('dialog[open]')) return
       if (opening) {
         if (event.key === 'Escape') { event.preventDefault(); finishOpening() }
         return
@@ -169,7 +174,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [scene, go, opening, finishOpening, qrOpen])
+  }, [scene, go, opening, finishOpening, printOpen])
 
   // Una rueda o gesto del trackpad cambia de escena, no desplaza el documento.
   // En tamaños extremos se conserva el desplazamiento nativo para accesibilidad.
@@ -177,7 +182,7 @@ export default function App() {
     const element = stage.current
     if (!element) return
     const onWheel = (event: WheelEvent) => {
-      if (opening) return
+      if (opening || printOpen) return
       if (scene === 'closing' && event.target instanceof Element && event.target.closest('.closing-experience')) return
       if (event.target instanceof Element && ((scene === 'rights' && event.target.closest('.rights-track')) || (scene === 'participation' && event.target.closest('.pledge-track')))) return
       if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
@@ -201,11 +206,11 @@ export default function App() {
     }
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => element.removeEventListener('wheel', onWheel)
-  }, [scene, go, opening])
+  }, [scene, go, opening, printOpen])
 
   const touchStart = useRef<{ x: number; y: number; id: number } | null>(null)
   function pointerDown(event: PointerEvent<HTMLElement>) {
-    if (opening || event.pointerType !== 'touch') return
+    if (opening || printOpen || event.pointerType !== 'touch') return
     if (!event.isPrimary) { touchStart.current = null; return }
     if (document.documentElement.scrollHeight > window.innerHeight + 2) return
     if (!(event.target as Element).closest('button, a, input, textarea, .pledge-track, .closing-experience')) {
@@ -254,7 +259,8 @@ export default function App() {
       <div className="experience-texture" aria-hidden="true" />
       <header className="experience-header" inert={opening}>
         <div className="header-controls">
-          <button ref={qrButton} className="icon-control" type="button" aria-label="QR para imprimir" title="QR para imprimir" aria-haspopup="dialog" aria-expanded={qrOpen} onClick={()=>setQrOpen(true)}><QrCode size={19} strokeWidth={1.7} aria-hidden="true"/></button>
+          <button ref={pactButton} className="icon-control" type="button" aria-label="Afiche de compromiso" title="Afiche de compromiso" aria-haspopup="dialog" aria-expanded={pactOpen} disabled={qrOpen} onClick={()=>setPactOpen(true)}><FilePenLine size={19} strokeWidth={1.7} aria-hidden="true"/></button>
+          <button ref={qrButton} disabled={pactOpen} className="icon-control" type="button" aria-label="QR para imprimir" title="QR para imprimir" aria-haspopup="dialog" aria-expanded={qrOpen} onClick={()=>setQrOpen(true)}><QrCode size={19} strokeWidth={1.7} aria-hidden="true"/></button>
           <button className="icon-control sound-control" type="button" aria-label={soundscape.enabled?'Silenciar paisaje sonoro':'Activar paisaje sonoro'} title={soundscape.failed?'No se pudo iniciar el sonido. Intenta nuevamente.':soundscape.enabled?'Silenciar paisaje sonoro':'Activar paisaje sonoro'} aria-pressed={soundscape.enabled} onClick={soundscape.toggle}>
             {soundscape.enabled?<Volume2 size={19} strokeWidth={1.7} aria-hidden="true"/>:<VolumeX size={19} strokeWidth={1.7} aria-hidden="true"/>}
           </button>
@@ -325,6 +331,7 @@ export default function App() {
       </footer>
       {opening && <OpeningCurtain visible={visible} onComplete={finishOpening} />}
       {qrOpen && <Suspense fallback={<div role="status" style={{position:'fixed',inset:'auto 1rem 1rem',zIndex:10,textAlign:'center',pointerEvents:'none'}}>Preparando QR…</div>}><PrintQr activeMotion={activeMotion} onClose={closeQr}/></Suspense>}
+      {pactOpen && <Suspense fallback={<div role="status" style={{position:"fixed",inset:"auto 1rem 1rem",zIndex:10,textAlign:"center",pointerEvents:"none"}}>Preparando afiche…</div>}><PrintPact activeMotion={activeMotion&&visible} onClose={closePact} returnFocus={pactButton}/></Suspense>}
     </main>
   )
 }

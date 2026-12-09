@@ -96,7 +96,7 @@ La dirección visual nace de los materiales originales de la campaña: verde pro
 | Rendimiento | WebP adaptable, vectores optimizados, recursos locales, generación secuencial de tarjetas y miniaturas derivadas del mismo Canvas. |
 | Difusión | Afiche QR en tamaño carta, descarga e impresión; portada social Open Graph de 1200 × 630 px y favicon propio. |
 
-El afiche QR permite llevar el recorrido al espacio físico. La portada social presenta el enlace del micrositio; no debe confundirse con las tarjetas personalizadas.
+El afiche QR permite llevar el recorrido al espacio físico. El nuevo [pacto imprimible](docs/pacto-imprimible.md) ofrece una hoja carta horizontal para compromisos manuscritos, con descarga PNG/PDF e impresión directa. La portada social presenta el enlace del micrositio; no debe confundirse con las tarjetas personalizadas.
 
 ## Arquitectura
 
