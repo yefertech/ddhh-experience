@@ -40,3 +40,12 @@
  .pact-dialog::backdrop,.pact-dialog .pact-panel{display:none!important}
  .pact-dialog .pact-print-image{display:block!important;position:static!important;opacity:1!important;width:11in!important;height:8.5in!important;object-fit:contain!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}
 }
+
+/* La misma atmósfera orgánica en la ventana y en la composición SVG.
+   Solo se animan capas del visor; el rasterizador recibe sus formas finales. */
+.pact-dialog{background:radial-gradient(ellipse at 0% 0%,#37694a88,transparent 64%),radial-gradient(ellipse at 100% 85%,#397e705c,transparent 60%),#173e35}
+.pact-dialog[data-motion="on"] .pact-art-blobs{animation:pact-atmosphere .85s ease-out both}
+.pact-dialog[data-motion="on"] .pact-art-motifs{animation:pact-motifs .8s ease-out .12s both}
+.pact-dialog[data-motion="on"] .pact-art-contours{animation:pact-motifs .85s ease-out .08s both}
+@keyframes pact-atmosphere{from{opacity:.22}to{opacity:1}}
+@keyframes pact-motifs{from{opacity:0}to{opacity:1}}
