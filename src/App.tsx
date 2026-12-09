@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
-import { ArrowDown, ArrowUp, Pause, Play, CreditCard, Pencil, QrCode, Volume2, VolumeX } from 'lucide-react'
+import { Pause, Play, Pencil, QrCode, Volume2, VolumeX } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
 import { WelcomeArtwork } from './artwork/ExperienceArtwork'
 import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
@@ -14,6 +14,7 @@ import { ClosingScene } from './scenes/ClosingScene'
 import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
 import { useSoundscape } from './experience/useSoundscape'
+import { JourneyContinue } from './experience/JourneyContinue'
 import './App.css'
 
 const PrintQr = lazy(() => import('./components/PrintQr'))
@@ -30,6 +31,12 @@ const SCENES = [
   { id: 'closing', label: 'Tarjeta compartible', nextLabel: 'Crea tu tarjeta' },
 ] as const
 type Scene = typeof SCENES[number]['id']
+
+// Fin de la construcción narrativa (no de las órbitas, ayudas ni bucles ambientales).
+// Los tiempos incluyen el último trazado o texto de cada coreografía.
+const JOURNEY_REVEAL_MS: Record<Exclude<Scene,'welcome'|'closing'>,number> = {
+  intro:4500, universality:4700, everyday:5350, rights:2450, territory:14700, participation:1500,
+}
 
 function adjacent(scene: Scene, direction: number): Scene | undefined {
   return SCENES[SCENES.findIndex(item => item.id === scene) + direction]?.id
@@ -281,19 +288,18 @@ export default function App() {
 
       <footer className="experience-footer" inert={opening}>
         <div className={welcome ? 'welcome-actions' : 'scene-actions'}>
-        <button className={welcome ? "direction-control primary-action welcome-continue" : cardAction ? "direction-control primary-action card-action" : scene === "closing" ? "direction-control primary-action change-right-action" : "direction-control primary-action"} type="button"
+        {!welcome && scene !== 'closing' ? <JourneyContinue key={scene} delay={JOURNEY_REVEAL_MS[scene as Exclude<Scene,'welcome'|'closing'>]} activeMotion={activeMotion} destination={nextLabel??'Siguiente escena'} participation={cardAction} describedBy={cardAction&&pledgeAttempt>0&&!canPersonalize?'pledge-validation-message':undefined} onContinue={()=>{if(next)go(next)}}/> : <button className={welcome ? "direction-control primary-action welcome-continue" : "direction-control primary-action change-right-action"} type="button"
           aria-label={welcome ? 'Continuar recorrido' : next ? nextLabel : previousLabel}
-          aria-describedby={cardAction&&pledgeAttempt>0&&!canPersonalize?'pledge-validation-message':undefined}
           data-step={next ? 'next' : 'previous'}
           onClick={() => { const destination = next ?? previous; if (destination) go(destination) }}>
-          <span className="direction-icon" key={welcome ? "swipe" : cardAction ? "card" : "arrow"}>{welcome ? <svg viewBox="0 0 36 36" className="welcome-swipe-symbol" fill="none" aria-hidden="true">
+          <span className="direction-icon" key={welcome ? "swipe" : "edit"}>{welcome ? <svg viewBox="0 0 36 36" className="welcome-swipe-symbol" fill="none" aria-hidden="true">
             <path d="M28 24V5M23.5 9.5L28 5L32.5 9.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" opacity=".8"/>
             <g className="welcome-swipe-finger">
               <circle className="welcome-swipe-ring" cx="13" cy="11" r="6" stroke="currentColor" strokeWidth="1.1" opacity=".35"/>
               <path d="M10 22V11a3 3 0 0 1 6 0v8l2-2a3 3 0 0 1 4 1l3 5c1 3-1 7-4 9H12L5 24a2.5 2.5 0 0 1 4-3l1 1Z" fill="#f9e9ac" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"/>
             </g>
-          </svg> : cardAction ? <CreditCard size={23} strokeWidth={1.8} aria-hidden="true" /> : next ? <ArrowDown size={26} strokeWidth={1.8} aria-hidden="true" /> : scene === "closing" ? <Pencil size={19} strokeWidth={1.8} aria-hidden="true" /> : <ArrowUp size={26} strokeWidth={1.8} aria-hidden="true" />}</span>{welcome && <span className="welcome-continue-label">Continuar recorrido</span>}{cardAction && <span className="card-action-label">Crea tu tarjeta</span>}{scene === "closing" && <span className="card-action-label">Cambiar mi derecho</span>}
-        </button>
+          </svg> : <Pencil size={19} strokeWidth={1.8} aria-hidden="true" />}</span>{welcome && <span className="welcome-continue-label">Continuar recorrido</span>}{scene === "closing" && <span className="card-action-label">Cambiar mi derecho</span>}
+        </button>}
         {welcome && <div className="welcome-card-shortcut">
           <span id="welcome-card-hint" className="welcome-card-hint" data-shown={welcomeHint} aria-hidden={!welcomeHint}>
             Clic aquí para ir directo a tu tarjeta.

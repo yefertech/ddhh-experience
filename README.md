@@ -221,3 +221,6 @@ Los documentos de cada escena registran también su evolución; el código de la
   <p><strong>#DDHHGacheta</strong></p>
   <p><a href="https://ddhh-experience.netlify.app/">Vive la experiencia</a> · <a href="https://github.com/yefertech">YeferTech</a></p>
 </div>
+
+### Continuar el recorrido
+Desde Historia hasta Participación, la flecha de avance se transforma en «Continuar recorrido» al concluir la construcción narrativa de cada escena: Historia (4,5 s), Universalidad (4,7 s), Cotidianidad (5,35 s), Derechos (2,45 s), Gachetá (14,7 s) y Participación (1,5 s). La expansión dura 620 ms y utiliza los colores de la escena. Los tiempos se toman de las coreografías finitas, no de los bucles ambientales o ayudas. La flecha sigue siendo operativa desde el inicio; con pausa o movimiento reducido aparece el botón completo inmediatamente. La elección de derecho y compromiso sigue siendo obligatoria para acceder al cierre. La bienvenida y la tarjeta final no cambian.

@@ -242,3 +242,47 @@
 @keyframes welcome-swipe-touch { 0%,100%{opacity:.25;transform:scale(.8)} 40%{opacity:.6;transform:scale(1.3)} 75%{opacity:.15;transform:scale(1.5)} }
 @media(max-width:420px) and (orientation:portrait) { .welcome-actions{gap:8px} .direction-control.welcome-continue{font-size:12px;padding-inline:12px;gap:6px} }
 @media(orientation:landscape) and (max-height:570px) { .welcome-actions{gap:6px} .direction-control.welcome-continue{height:44px;font-size:12px;padding-inline:12px} .welcome-card-button{width:44px;height:44px} }
+
+/* El espacio vertical es el mismo de la flecha original. Se reserva el
+   ancho final para no desplazar indicadores en orientación horizontal. */
+.journey-action-slot { display:grid;place-items:center;width:184px;max-width:100%;min-width:0;height:48px; }
+.direction-control.journey-continue {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:184px;max-width:100%;height:42px;padding:0;border-radius:99px;
+  background:var(--ink);color:var(--surface);font-size:13px;font-weight:800;
+  white-space:nowrap;overflow:hidden;cursor:pointer;
+}
+.journey-continue .journey-icon { flex:none;width:24px;height:26px; }
+.journey-continue .journey-label { display:block;overflow:hidden;max-width:145px;opacity:1;margin-left:7px;line-height:1.15; }
+.direction-control.journey-continue:hover { background:color-mix(in srgb,var(--ink) 89%,var(--surface));color:var(--surface); }
+.direction-control.journey-continue:focus-visible { outline:2px solid var(--ink);outline-offset:3px; }
+[data-motion="on"] .journey-continue[data-expanded="false"] {
+  width:56px;background:transparent;color:var(--ink);
+  animation:journey-expand .62s var(--ease) var(--journey-delay) both;
+}
+[data-motion="on"] .journey-continue[data-expanded="false"] .journey-label {
+  max-width:0;opacity:0;margin-left:0;
+  animation:journey-label-in .46s var(--ease) calc(var(--journey-delay) + 110ms) both;
+}
+[data-motion="on"] .journey-continue[data-expanded="true"] .journey-icon { animation:none; }
+@keyframes journey-expand {
+  0%{width:56px;background:transparent;color:var(--ink)}
+  30%{background:color-mix(in srgb,var(--ink) 20%,transparent);color:var(--ink)}
+  100%{width:184px;background:var(--ink);color:var(--surface)}
+}
+@keyframes journey-label-in {
+  0%{max-width:0;opacity:0;margin-left:0;transform:translateX(-5px)}
+  100%{max-width:145px;opacity:1;margin-left:7px;transform:none}
+}
+.journey-action-slot[data-participation="true"] { height:42px; }
+@media(max-width:420px) and (orientation:portrait) and (max-height:650px){
+  .journey-action-slot[data-participation="true"]{height:33px}
+  [data-participation="true"] .direction-control.journey-continue{height:33px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:570px){
+  .journey-action-slot{height:42px;width:min(184px,35vw)}
+  .direction-control.journey-continue{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .direction-control.journey-continue,.journey-continue .journey-label,.journey-continue .journey-icon{animation:none!important}
+}
