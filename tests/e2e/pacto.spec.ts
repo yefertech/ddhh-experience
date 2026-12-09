@@ -64,3 +64,18 @@ test('pacto imprimible: afiche general, PNG, PDF carta horizontal, impresión y 
   await qr.click()
   await expect(page.getByRole('dialog',{name:'Los derechos nos conectan.'})).toBeVisible()
 })
+
+ test('pacto: apertura animada y cierre sin alterar el recorrido',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/')
+  await expect(page.locator('main')).toHaveAttribute('data-opening','false',{timeout:10000})
+  const trigger=page.getByRole('button',{name:'Afiche de compromiso'})
+  await trigger.click()
+  const dialog=page.getByRole('dialog',{name:'Tu compromiso cuenta.'})
+  await expect(dialog).toHaveCSS('animation-name','pact-enter')
+  await expect(dialog.locator('.pact-art-paper')).toHaveCSS('animation-name','pact-rise')
+  await dialog.getByRole('button',{name:'Cerrar afiche de compromiso'}).click()
+  await expect(trigger).toBeFocused()
+  await expect(page.locator('main')).toHaveAttribute('data-scene','welcome')
+ })

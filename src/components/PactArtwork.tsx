@@ -63,7 +63,7 @@ export const PactArtwork=forwardRef<SVGSVGElement,Props>(function PactArtwork({a
         <rect width={code.size} height={code.size} fill="#fff"/>
         <path d={code.path} fill="#111"/>
       </g>
-      <T x={833} y={666} size={17} weight={800} ink={GOLD}>¡Comparte tu compromiso!</T>
+      <T x={833} y={666} size={15} weight={800} ink={GOLD}>¡Comparte tu compromiso!</T>
       <T x={833} y={688} size={14} weight={650} ink={PAPER}>Escanea y crea tu</T>
       <T x={833} y={707} size={14} weight={650} ink={PAPER}>tarjeta digital.</T>
       <T x={833} y={728} size={Math.min(12,200/(Math.max(shortUrl.length,1)*.58))} weight={700} ink="#d6e4d0">{shortUrl}</T>

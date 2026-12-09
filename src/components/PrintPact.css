@@ -34,8 +34,9 @@
 @page pactLetter{size:letter landscape;margin:0}
 @media print{
  html:has(.pact-dialog[open]),body:has(.pact-dialog[open]){margin:0!important;padding:0!important;background:white!important;width:11in!important;height:auto!important;min-height:0!important;overflow:visible!important}
+ body:has(.pact-dialog[open]){page:pactLetter}
  body:has(.pact-dialog[open]) > :not(.pact-dialog){display:none!important}
- .pact-dialog[open]{page:pactLetter;position:absolute!important;inset:0 auto auto 0!important;margin:0!important;padding:0!important;width:11in!important;height:8.5in!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:white!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important}
+ .pact-dialog[open]{page:pactLetter;position:static!important;inset:auto!important;margin:0!important;padding:0!important;width:11in!important;height:8.5in!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:white!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important}
  .pact-dialog::backdrop,.pact-dialog .pact-panel{display:none!important}
  .pact-dialog .pact-print-image{display:block!important;position:static!important;opacity:1!important;width:11in!important;height:8.5in!important;object-fit:contain!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}
 }
