@@ -6,24 +6,22 @@ type Props = {
   delay:number
   activeMotion:boolean
   destination:string
-  participation:boolean
-  describedBy?:string
   onContinue:()=>void
 }
 
 // Un mismo botón conserva foco, acción y nombre accesible durante el cambio.
-// El componente se monta por escena; el estado no se reinicia al editar un
-// compromiso, cambiar un derecho educativo o volver a activar animaciones.
-export function JourneyContinue({delay,activeMotion,destination,participation,describedBy,onContinue}:Props){
+// El componente se monta por escena; el estado no se reinicia al cambiar
+// un derecho educativo o volver a activar animaciones.
+export function JourneyContinue({delay,activeMotion,destination,onContinue}:Props){
   const [expanded,setExpanded]=useState(!activeMotion)
   useEffect(()=>{
     if(!activeMotion)setExpanded(true)
   },[activeMotion])
-  return <div className="journey-action-slot" data-participation={participation}>
+  return <div className="journey-action-slot">
     <button type="button" className="direction-control primary-action journey-continue"
       data-expanded={expanded||!activeMotion} data-step="next"
       style={{'--journey-delay':delay+'ms'} as CSSProperties}
-      aria-label={'Continuar recorrido · '+destination} aria-describedby={describedBy}
+      aria-label={'Continuar recorrido · '+destination}
       onClick={onContinue} onAnimationEnd={event=>{
         if(event.target===event.currentTarget&&event.animationName==='journey-expand')setExpanded(true)
       }}>

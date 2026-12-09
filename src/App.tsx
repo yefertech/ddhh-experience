@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
-import { Pause, Play, Pencil, QrCode, Volume2, VolumeX } from 'lucide-react'
+import { Pause, Play, CreditCard, Pencil, QrCode, Volume2, VolumeX } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
 import { WelcomeArtwork } from './artwork/ExperienceArtwork'
 import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
@@ -34,8 +34,8 @@ type Scene = typeof SCENES[number]['id']
 
 // Fin de la construcción narrativa (no de las órbitas, ayudas ni bucles ambientales).
 // Los tiempos incluyen el último trazado o texto de cada coreografía.
-const JOURNEY_REVEAL_MS: Record<Exclude<Scene,'welcome'|'closing'>,number> = {
-  intro:4500, universality:4700, everyday:5350, rights:2450, territory:14700, participation:1500,
+const JOURNEY_REVEAL_MS: Record<Exclude<Scene,'welcome'|'participation'|'closing'>,number> = {
+  intro:4500, universality:4700, everyday:5350, rights:2450, territory:14700,
 }
 
 function adjacent(scene: Scene, direction: number): Scene | undefined {
@@ -288,7 +288,12 @@ export default function App() {
 
       <footer className="experience-footer" inert={opening}>
         <div className={welcome ? 'welcome-actions' : 'scene-actions'}>
-        {!welcome && scene !== 'closing' ? <JourneyContinue key={scene} delay={JOURNEY_REVEAL_MS[scene as Exclude<Scene,'welcome'|'closing'>]} activeMotion={activeMotion} destination={nextLabel??'Siguiente escena'} participation={cardAction} describedBy={cardAction&&pledgeAttempt>0&&!canPersonalize?'pledge-validation-message':undefined} onContinue={()=>{if(next)go(next)}}/> : <button className={welcome ? "direction-control primary-action welcome-continue" : "direction-control primary-action change-right-action"} type="button"
+        {cardAction ? <button className="direction-control primary-action card-action" type="button"
+          aria-label="Crea tu tarjeta" aria-describedby={pledgeAttempt>0&&!canPersonalize?'pledge-validation-message':undefined}
+          data-step="next" onClick={()=>go('closing')}>
+          <span className="direction-icon"><CreditCard size={23} strokeWidth={1.8} aria-hidden="true"/></span>
+          <span className="card-action-label">Crea tu tarjeta</span>
+        </button> : !welcome && scene !== 'closing' ? <JourneyContinue key={scene} delay={JOURNEY_REVEAL_MS[scene as Exclude<Scene,'welcome'|'participation'|'closing'>]} activeMotion={activeMotion} destination={nextLabel??'Siguiente escena'} onContinue={()=>{if(next)go(next)}}/> : <button className={welcome ? "direction-control primary-action welcome-continue" : "direction-control primary-action change-right-action"} type="button"
           aria-label={welcome ? 'Continuar recorrido' : next ? nextLabel : previousLabel}
           data-step={next ? 'next' : 'previous'}
           onClick={() => { const destination = next ?? previous; if (destination) go(destination) }}>

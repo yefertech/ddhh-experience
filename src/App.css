@@ -274,11 +274,6 @@
   0%{max-width:0;opacity:0;margin-left:0;transform:translateX(-5px)}
   100%{max-width:145px;opacity:1;margin-left:7px;transform:none}
 }
-.journey-action-slot[data-participation="true"] { height:42px; }
-@media(max-width:420px) and (orientation:portrait) and (max-height:650px){
-  .journey-action-slot[data-participation="true"]{height:33px}
-  [data-participation="true"] .direction-control.journey-continue{height:33px;font-size:12px}
-}
 @media(orientation:landscape) and (max-height:570px){
   .journey-action-slot{height:42px;width:min(184px,35vw)}
   .direction-control.journey-continue{font-size:12px}

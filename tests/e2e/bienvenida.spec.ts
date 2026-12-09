@@ -1393,7 +1393,7 @@ test('la flecha se transforma al terminar cada escena, sin bloquear el avance',a
   const cases=[
     ['Historia','intro',4500],['Universalidad','universality',4700],
     ['Cotidianidad','everyday',5350],['Derechos','rights',2450],
-    ['Identidad territorial','territory',14700],['Compromiso personal','participation',1500]
+    ['Identidad territorial','territory',14700]
   ] as const
   for(const [name,scene,delay] of cases){
     await page.getByRole('button',{name,exact:true}).click()
@@ -1413,13 +1413,22 @@ test('la flecha se transforma al terminar cada escena, sin bloquear el avance',a
       await expect(button).toHaveAttribute('data-expanded','true')
     }
   }
+  await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
+  await expect(button).toHaveCount(0)
+  const cardButton=page.getByRole('button',{name:'Crea tu tarjeta',exact:true})
+  await expect(cardButton).toHaveClass(/card-action/)
+  await expect(cardButton).toHaveText('Crea tu tarjeta')
+  await expect(cardButton.locator('svg.lucide-credit-card')).toHaveCount(1)
+  await expect(cardButton.locator('.direction-icon')).toHaveCSS('animation-name','card-action-in')
   await page.getByRole('button',{name:'Borrar elección'}).click()
-  await button.click()
+  await cardButton.click()
   await expect(page.locator('#pledge-validation-message')).toHaveText('Selecciona un derecho para continuar.')
+  await expect(cardButton).toHaveAttribute('aria-describedby','pledge-validation-message')
   await page.getByRole('button',{name:'Elegir al azar'}).click()
-  await button.click()
+  await cardButton.click()
   await expect(page.locator('main')).toHaveAttribute('data-scene','closing')
   await expect(button).toHaveCount(0)
+  await expect(cardButton).toHaveCount(0)
 })
 test('continuar: acceso temprano, pausa y movimiento reducido',async({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'})
