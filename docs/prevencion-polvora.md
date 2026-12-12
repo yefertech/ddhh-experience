@@ -19,3 +19,6 @@ La rueda y el teclado avanzan y retroceden en el recorrido cuando cabe en el vie
 
 ## Escenas de pantalla completa
 La campaña usa una cuadrícula con cabecera, contenido y navegación. Las ilustraciones y el mazo se dimensionan según el espacio real restante (unidades de contenedor), sin escalar los textos ni recortar el pie. En móviles bajos, el mural de compromisos se convierte en tres sellos horizontales y el cierre evita duplicar la lista ya visible en la tarjeta. Hay tratamiento para orientación horizontal, safe areas y teclado móvil. Se permite desplazamiento natural en alturas extremas o al editar el nombre para conservar accesibilidad. Las pruebas recorren todas las escenas en ocho tamaños de viewport.
+
+## Carrusel social
+El botón Compartir campaña abre un modal desde cualquier escena. Genera nueve JPEG 1080 × 1350 con paleta, mensajes, ilustraciones y motivos de cada escena; ambos logos se mantienen en el pie blanco. Las piezas de participación y cierre son públicas, sin nombre ni elecciones guardadas. Se generan bajo demanda y se reutilizan durante la visita. Se puede compartir una imagen o las nueve mediante Web Share API, descargar JPG individual o colección ZIP sin dependencias. No se publica directamente en redes ni se altera el progreso de la experiencia.

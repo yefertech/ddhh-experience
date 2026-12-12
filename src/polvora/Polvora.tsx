@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { ArrowLeft, ArrowRight, Check, Pause, Play, RotateCcw, CreditCard } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Pause, Play, RotateCcw, CreditCard, Share2 } from 'lucide-react'
 import { AmbientField } from '../artwork/AmbientField'
 import { scenes, commitments } from './content'
 import { Artwork, imagePath } from './Artwork'
 import { PledgeBoard, CommitmentVisual, SignaturePrompt } from './Participation'
 import { readLocal, writeLocal, readJSON, writeJSON } from '../experience/localPreferences'
 import { CardGallery } from './CardGallery'
+import { SocialCarousel } from './SocialCarousel'
 import './Polvora.css'
 
 const KEY='narrux:polvora:'
@@ -18,6 +19,8 @@ export function Polvora(){
   const [draftName,setDraftName]=useState(''),[celebration,setCelebration]=useState(false)
   useEffect(()=>writeJSON(KEY+'commitments:v1',selected),[selected])
   useEffect(()=>{if(!celebration)return;const t=window.setTimeout(()=>setCelebration(false),1250);return()=>clearTimeout(t)},[celebration])
+  const [socialOpen,setSocialOpen]=useState(false)
+  const socialTrigger=useRef<HTMLButtonElement>(null)
   const touch=useRef<{x:number;y:number}|null>(null),heading=useRef<HTMLHeadingElement>(null),stage=useRef<HTMLElement>(null)
   const wheel=useRef({sum:0,last:0,lockUntil:0})
   const scene=scenes[index],last=index===scenes.length-1,pledge=scene.id==='pledge',motion=!paused&&!reduced&&visible
@@ -73,12 +76,12 @@ export function Polvora(){
   },[index,last,move])
   function toggle(n:number){if(!selected.includes(n)&&selected.length===3){setNotice('Puedes elegir hasta tres. Quita uno para seleccionar otro.');setAttempt(v=>v+1);return}setNotice('');setAttempt(0);setSelected(old=>old.includes(n)?old.filter(x=>x!==n):[...old,n])}
   function shuffle(){setSelected(randomChoices(selected));setNotice('');setAttempt(0)}
-  return <main ref={stage} className="polvora" data-motion={motion?'on':'off'} data-pol-scene={scene.id} style={{'--pol-bg':scene.color,'--pol-ink':scene.ink,'--pol-accent':scene.highlight} as CSSProperties}
-    onTouchStart={e=>{touch.current=null;if(document.documentElement.scrollHeight>window.innerHeight+3)return;if((e.target as Element).closest('button,input,a,.pol-gallery,.pol-signature,.pol-pledge-board'))return;touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}}
+  return <main ref={stage} className="polvora" data-motion={motion&&!socialOpen?'on':'off'} data-pol-scene={scene.id} style={{'--pol-bg':scene.color,'--pol-ink':scene.ink,'--pol-accent':scene.highlight} as CSSProperties}
+    onTouchStart={e=>{touch.current=null;if(socialOpen)return;if(document.documentElement.scrollHeight>window.innerHeight+3)return;if((e.target as Element).closest('button,input,a,.pol-gallery,.pol-signature,.pol-pledge-board'))return;touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}}
     onTouchCancel={()=>{touch.current=null}}
     onTouchEnd={e=>{if(!touch.current)return;const dy=e.changedTouches[0].clientY-touch.current.y,dx=e.changedTouches[0].clientX-touch.current.x;touch.current=null;if(Math.abs(dy)>80&&Math.abs(dy)>Math.abs(dx)*1.5){if(!last){if(dy<0)move(index+1);else move(index-1)}}}}>
     <AmbientField/>
-    <header className="pol-header"><a href="/" aria-label="Volver a las experiencias"><ArrowLeft/></a><span>Gachetá <b>·</b> Cultura ciudadana</span><button disabled={reduced} aria-label={paused?'Activar animaciones':'Pausar animaciones'} onClick={()=>setPaused(v=>!v)}>{paused||reduced?<Play/>:<Pause/>}</button></header>
+    <header className="pol-header"><a href="/" aria-label="Volver a las experiencias"><ArrowLeft/></a><span>Gachetá <b>·</b> Cultura ciudadana</span><div className="pol-header-actions"><button ref={socialTrigger} type="button" aria-label="Compartir campaña" aria-haspopup="dialog" aria-expanded={socialOpen} onClick={()=>setSocialOpen(true)}><Share2/></button><button disabled={reduced} aria-label={paused?'Activar animaciones':'Pausar animaciones'} onClick={()=>setPaused(v=>!v)}>{paused||reduced?<Play/>:<Pause/>}</button></div></header>
     <section className={'pol-content '+(pledge?'pol-pledge':last?'pol-final':'')+(last&&name===null?' pol-signature-section':'')} key={scene.id}>
       {last&&name===null?<SignaturePrompt initial={draftName} onConfirm={confirmSignature} onBack={()=>move(7)}/>:<>
       {last?<CardGallery name={name??''} selected={selected} onNotice={setNotice} activeMotion={motion}/>:<div className="pol-visual-space">{pledge?<CommitmentVisual selected={selected}/>:<Artwork scene={scene.id} image={scene.image}/>}</div>}
@@ -90,5 +93,6 @@ export function Polvora(){
       {last&&celebration&&motion&&<div className="pol-celebration" role="status"><svg viewBox="0 0 220 140" aria-hidden="true">{[0,1,2,3,4,5].map(i=><g key={i} transform={'translate('+[24,65,155,195,80,140][i]+' '+[42,15,19,67,120,122][i]+')'}><path className="pol-celebration-star" style={{'--delay':i*60+'ms'} as CSSProperties} d="M0-13L3-3L13 0L3 3L0 13L-3 3L-13 0L-3-3Z" fill="#ffd37a"/></g>)}<rect x="80" y="27" width="60" height="85" rx="7" fill="#fff4df"/><path d="M92 69l12 12 23-28" fill="none" stroke="#244d40" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/></svg><strong>Tu compromiso ilumina.</strong></div>}
     </section>
     <footer className="pol-footer"><div className="pol-nav"><button disabled={index===0} aria-label="Escena anterior" onClick={()=>move(index-1)}><ArrowLeft size={20}/></button>{last?<button className="pol-next" onClick={()=>move(0)}><RotateCcw size={19}/> Volver al inicio</button>:<button className="pol-next" onClick={()=>move(index+1)}>{pledge?<><CreditCard size={20}/> Crea tu tarjeta</>:<>Continuar recorrido<ArrowRight size={20}/></>}</button>}</div><nav aria-label="Escenas">{scenes.map((s,i)=><button key={s.id} aria-label={s.tag} aria-current={i===index?'step':undefined} onClick={()=>move(i)}/>)}</nav></footer>
+    {socialOpen&&<SocialCarousel initial={index} motion={motion} onClose={()=>{setSocialOpen(false);socialTrigger.current?.focus({preventScroll:true})}}/>}
   </main>
 }
