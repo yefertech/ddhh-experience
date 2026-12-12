@@ -74,3 +74,31 @@ test('NarrUX: revelado fotográfico, cinta, pausa y portada social',async({page,
     expect(await page.evaluate(async file=>{const img=new Image();img.src='/assets/social/'+file;await img.decode();return [img.naturalWidth,img.naturalHeight]},file)).toEqual([w,h])
   }
 })
+
+test('NarrUX: tablero físico sin encabezado ni contador, adaptable y navegable',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/')
+  const board=page.getByRole('region',{name:'Tablero de experiencias'})
+  const surface=board.locator('.portal-board-surface')
+  await expect(board).toBeVisible()
+  await expect(page.getByText('Explora las experiencias',{exact:true})).toHaveCount(0)
+  await expect(page.getByText('01 experiencia',{exact:true})).toHaveCount(0)
+  await expect(surface).toHaveCSS('background-image',/cork\.svg/)
+  const card=board.getByRole('link',{name:'Abrir Día de los Derechos Humanos'})
+  for(const width of [320,390,768,1440]){
+    await page.setViewportSize({width,height:850})
+    const inside=await surface.boundingBox()
+    const photo=await card.boundingBox()
+    const tape=await card.locator('.portal-tape').boundingBox()
+    expect(inside).not.toBeNull()
+    expect(photo).not.toBeNull()
+    expect(tape).not.toBeNull()
+    expect(photo!.x).toBeGreaterThan(inside!.x)
+    expect(photo!.x+photo!.width).toBeLessThan(inside!.x+inside!.width)
+    expect(tape!.y).toBeGreaterThan(inside!.y)
+    expect(photo!.y+photo!.height).toBeLessThan(inside!.y+inside!.height)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+  await card.click()
+  await expect(page).toHaveURL(/\/campanas\/derechos-humanos\/$/)
+})

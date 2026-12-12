@@ -13,10 +13,7 @@
 .portal-intro-side{display:grid;justify-items:start;gap:7px}
 .portal-contact-sheet{width:min(100%,270px);height:auto;overflow:visible;align-self:end}
 .portal-intro p{color:#d6e4d0;font-size:clamp(15px,1.65vw,18px);line-height:1.5;max-width:40ch;margin:0}
-.portal-library-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #d6e4d032;padding-bottom:12px;margin-bottom:22px}
-.portal-library-heading h2{display:flex;align-items:center;gap:9px;font-size:clamp(15px,1.8vw,20px);margin:0;font-weight:750}
-.portal-library-heading>span{font-size:12px;color:#d6e4d0;white-space:nowrap;font-variant-numeric:tabular-nums}
-.portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 28px;padding:10px 12px 28px}
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px 32px;padding:0}
 .portal-campaign{position:relative;min-width:0;max-width:100%;color:#153e33}
 .portal-campaign-link{position:relative;isolation:isolate;display:flex;flex-direction:column;height:100%;gap:0;padding:12px 12px 18px;background:#f6f0dd;color:#153e33;text-decoration:none;border-radius:3px;transform:rotate(var(--photo-angle));box-shadow:2px 15px 35px #081d1a55,0 2px 5px #081d1a38;transition:box-shadow .3s}
 .portal-campaign-link:focus-visible{outline:3px solid #f7d66b;outline-offset:7px}
@@ -58,13 +55,61 @@
 @keyframes portal-orbit{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
 @keyframes portal-glint{0%,100%{opacity:1}50%{opacity:.4}}
 @media(min-width:761px){
- .portal-grid:has(> :only-child){grid-template-columns:minmax(0,530px)}
+ .portal-grid:has(> :only-child){grid-template-columns:minmax(0,470px)}
  .portal-grid:has(> :only-child) .portal-campaign-link{padding:14px 14px 20px}
  .portal-grid:not(:has(> :only-child)){grid-template-columns:repeat(3,minmax(0,1fr))}
  .portal-grid:not(:has(> :only-child)) .portal-campaign h3{font-size:clamp(23px,2.4vw,31px)}
  .portal-grid:has(> :only-child){justify-content:center}
 }
 @media(min-width:761px) and (max-width:1000px){.portal-grid:not(:has(> :only-child)){grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.portal-intro{grid-template-columns:1fr;gap:14px;padding-block:22px 30px}.portal-intro h1{font-size:clamp(49px,12vw,80px)}.portal-intro-side{grid-template-columns:minmax(0,1fr) minmax(0,.7fr);align-items:center;gap:9px}.portal-intro-side p{grid-column:1;grid-row:1;font-size:13px}.portal-contact-sheet{grid-column:2;grid-row:1}.portal-grid{grid-template-columns:1fr;max-width:480px;margin-inline:auto;padding:10px 8px 22px}.portal-campaign h3{font-size:clamp(26px,7vw,36px)}.portal-library-heading{gap:8px}.portal-library-heading>span{font-size:11px}}
-@media(max-width:360px){.portal{padding-inline:14px}.portal-library-heading h2{font-size:14px}.portal-campaign-link{padding:9px 9px 15px}.portal-campaign-copy{padding-inline:6px}.portal-wordmark{font-size:29px}.portal-campaign-bottom{gap:6px}.portal-open{font-size:12px}}
+@media(max-width:760px){.portal-intro{grid-template-columns:1fr;gap:14px;padding-block:22px 30px}.portal-intro h1{font-size:clamp(49px,12vw,80px)}.portal-intro-side{grid-template-columns:minmax(0,1fr) minmax(0,.7fr);align-items:center;gap:9px}.portal-intro-side p{grid-column:1;grid-row:1;font-size:13px}.portal-contact-sheet{grid-column:2;grid-row:1}.portal-grid{grid-template-columns:1fr;max-width:480px;margin-inline:auto;padding:0}.portal-campaign h3{font-size:clamp(26px,7vw,36px)}}
+@media(max-width:360px){.portal{padding-inline:14px}.portal-campaign-link{padding:9px 9px 15px}.portal-campaign-copy{padding-inline:6px}.portal-wordmark{font-size:29px}.portal-campaign-bottom{gap:6px}.portal-open{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.portal *, .portal *::before,.portal *::after{animation:none!important;transition:none!important}}
+
+/* Tablero físico: marco de madera, canto biselado y corcho.
+   La textura es un SVG pequeño, repetible y sin filtros por fotograma. */
+.portal-library{margin:0 auto;max-width:1120px}
+.portal-board{
+  position:relative;isolation:isolate;padding:clamp(9px,1.45vw,18px);
+  background:
+    linear-gradient(135deg,#e0b88777,transparent 24%,#4e32232e 75%,#4e322355),
+    repeating-linear-gradient(7deg,#aa7e53 0 1px,#b88b5e 1px 4px,#bc9469 4px 6px,#b0875e 6px 8px);
+  border:1px solid #795335;border-radius:5px;
+  box-shadow:0 22px 52px #071c1866,0 3px 8px #071c1866,inset 0 2px 1px #f8d7a988,inset 0 -3px 3px #583b2877;
+}
+.portal-board::before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(45deg,transparent 48%,#65452f77 49%,#f4c68a55 51%,transparent 52%) top left,
+    linear-gradient(-45deg,transparent 48%,#65452f77 49%,#f4c68a55 51%,transparent 52%) top right,
+    linear-gradient(-45deg,transparent 48%,#65452f77 49%,#f4c68a55 51%,transparent 52%) bottom left,
+    linear-gradient(45deg,transparent 48%,#65452f77 49%,#f4c68a55 51%,transparent 52%) bottom right;
+  background-size:clamp(9px,1.45vw,18px) clamp(9px,1.45vw,18px);background-repeat:no-repeat;
+}
+.portal-board-surface{
+  position:relative;isolation:isolate;min-width:0;
+  padding:clamp(29px,4.8vw,64px) clamp(24px,4.5vw,55px) clamp(28px,4.3vw,54px);
+  background:
+    radial-gradient(ellipse at 34% 12%,#f7e3b84d,transparent 72%),
+    linear-gradient(145deg,#e0bb8655,#98704c38),
+    url('/assets/portal/cork.svg') repeat,#cba87a;
+  border:1px solid #806142;border-radius:1px;
+  box-shadow:inset 0 3px 11px #533a2870,inset 0 0 2px #51382277;
+}
+.portal-board .portal-campaign-link{
+  box-shadow:3px 9px 15px #4f352b55,1px 2px 4px #5a3b2e55;
+}
+.portal-board .portal-campaign-link:hover{box-shadow:4px 13px 21px #4f352b66,1px 2px 5px #5a3b2e55}
+.portal-board .portal-campaign-link:focus-visible{outline-color:#153e33}
+.portal[data-motion="on"][data-reveal="developing"] .portal-board{animation:portal-board-in .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes portal-board-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(min-width:761px){
+  .portal-grid:not(:has(> :only-child)){grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+}
+@media(min-width:761px) and (max-width:1000px){
+  .portal-grid:not(:has(> :only-child)){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .portal-board{border-radius:3px}
+  .portal-board-surface{padding:30px clamp(16px,5vw,35px) 30px}
+  .portal-grid{gap:34px}
+}

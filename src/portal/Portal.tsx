@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { ArrowUpRight, Layers, Pause, Play } from 'lucide-react'
+import { ArrowUpRight, Pause, Play } from 'lucide-react'
 import { AmbientField } from '../artwork/AmbientField'
 import { campaigns, type Campaign } from './catalog'
 import './Portal.css'
@@ -104,9 +104,12 @@ export function Portal(){
         <h1 id="portal-title">Historias que<br/><span>se viven.</span></h1>
         <div className="portal-intro-side"><ContactSheet/><p>Campañas, ideas y presentaciones para explorar a tu ritmo. Cada historia, una forma distinta de conectar.</p></div>
       </section>
-      <section className="portal-library" aria-labelledby="portal-library-title">
-        <div className="portal-library-heading"><h2 id="portal-library-title"><Layers size={19} aria-hidden="true"/> Explora las experiencias</h2><span>{String(campaigns.length).padStart(2,'0')} {campaigns.length===1?'experiencia':'experiencias'}</span></div>
-        <div className="portal-grid">{campaigns.map((campaign,index)=><CampaignCard key={campaign.id} campaign={campaign} index={index}/>)}</div>
+      <section className="portal-library" aria-label="Tablero de experiencias">
+        <div className="portal-board">
+          <div className="portal-board-surface">
+            <div className="portal-grid">{campaigns.map((campaign,index)=><CampaignCard key={campaign.id} campaign={campaign} index={index}/>)}</div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
