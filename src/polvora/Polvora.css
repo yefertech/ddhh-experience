@@ -135,3 +135,173 @@
 .pol-copy,.pol-content,.pol-final-message{min-width:0;overflow-wrap:anywhere}
 @media(min-width:761px){.pol-gallery{width:min(100%,400px,calc((100dvh - 190px)*.8 + 26px))}}
 @media(max-width:760px){.pol-gallery{width:min(82vw,310px,calc((100dvh - 180px)*.8 + 26px))}.pol-deck-hint{font-size:10px}}
+
+/* Viewport de presentación: cabecera y pie reservados; la zona central
+   reparte el espacio que queda. No se escala el documento ni se corta texto. */
+.polvora {
+  --pol-height:var(--pol-keyboard-height,100dvh);
+  height:var(--pol-height);
+  min-height:var(--pol-height);
+  display:grid;
+  grid-template-rows:auto minmax(min-content,1fr) auto;
+  gap:clamp(5px,1.2dvh,14px);
+  padding:max(8px,env(safe-area-inset-top)) clamp(14px,3.5vw,56px) max(8px,env(safe-area-inset-bottom));
+  overflow:visible;
+}
+.pol-header,.pol-footer,.pol-content{margin:0 auto;width:100%;min-width:0}
+.pol-header{align-self:start}
+.pol-footer{align-self:end;gap:clamp(6px,1.3dvh,14px);padding-bottom:5px}
+.pol-nav{gap:8px}
+.pol-next{min-height:42px;padding:9px 17px;font-size:clamp(13px,1.3vw,16px);justify-content:center}
+.pol-header a,.pol-header button,.pol-nav>button:first-child{width:42px;height:42px}
+.pol-footer nav{gap:7px}
+.pol-footer nav button{height:5px}
+.pol-footer nav button:before{inset:-5px 0}
+.pol-content{align-items:center;align-content:stretch;min-height:0;grid-template-rows:minmax(0,1fr);gap:clamp(14px,3.3vw,50px)}
+.pol-visual-space{container-type:size;align-self:stretch;min-width:0;min-height:0;display:grid;place-items:center}
+.pol-visual-space .pol-art,.pol-visual-space .pol-commit-visual{width:min(100cqw,calc(100cqh - 10px),520px);max-width:none;margin:0;min-width:0}
+.pol-visual-space .pol-commit-visual{width:min(100cqw,calc(100cqh - 10px),420px)}
+.pol-copy h1{font-size:clamp(32px,min(5.5vw,9dvh),76px);margin:8px 0 12px;line-height:1.01}
+.pol-copy>p{font-size:clamp(14px,min(1.6vw,2.5dvh),20px);line-height:1.42;margin:0 0 12px}
+.pol-copy ul{gap:clamp(5px,1.2dvh,10px)}
+.pol-copy li{font-size:clamp(13px,min(1.35vw,2.1dvh),16px);line-height:1.35}
+.pol-copy .pol-notice:empty{margin:0;min-height:0}
+.pol-copy .pol-notice{font-size:12px;line-height:1.35;margin:6px 0 0;min-height:0}
+.pol-copy .pol-tag{display:inline-block}
+.pol-gallery{align-self:stretch;width:min(100%,420px);min-width:0;min-height:0;display:grid;grid-template-rows:minmax(130px,1fr) auto auto auto auto;gap:clamp(4px,.9dvh,9px);margin:0 auto}
+.pol-deck-space{container-type:size;min-height:0;min-width:0;display:grid;place-items:center}
+.pol-card-stack{width:min(calc(100cqw - 28px),calc((100cqh - 22px)*.8),390px);margin:0;min-width:0}
+.pol-card-stack canvas{height:auto;max-width:100%}
+.pol-gallery-nav button{min-height:38px;padding:6px 10px;white-space:nowrap}
+.pol-gallery .pol-actions{gap:6px}
+.pol-gallery .pol-actions button{min-height:40px;padding:8px 11px;font-size:13px;white-space:nowrap}
+.pol-final-edits{gap:7px}
+.pol-final-edits .pol-secondary{margin-top:8px;min-height:38px;justify-content:center}
+.pol-signature-section{grid-template-columns:1fr;grid-template-rows:minmax(min-content,1fr)}
+.pol-signature{gap:clamp(7px,1.4dvh,12px);align-self:center}
+.pol-signature-art{width:auto;height:min(19dvh,155px);max-width:70vw}
+.pol-signature h1{font-size:clamp(29px,min(5vw,7.7dvh),58px)}
+.pol-signature p{font-size:clamp(14px,1.5vw,17px)}
+.pol-signature form{gap:8px}
+.pol-signature input{padding:10px;font-size:16px}
+.pol-signature .pol-anonymous{padding:5px;min-height:30px}
+.pol-signature .pol-next{min-height:42px}
+.pol-pledge-board{gap:clamp(7px,1.2dvh,12px)}
+.pol-pledge-board .pol-choices button{min-height:48px}
+.pol-random{min-height:44px;padding:7px 11px}
+@media(max-width:900px) and (orientation:portrait){
+ .polvora{padding-inline:clamp(12px,4vw,28px)}
+ .polvora .pol-content,.polvora[data-pol-scene=welcome] .pol-content{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(90px,1fr) auto;gap:clamp(5px,1.2dvh,12px);text-align:center}
+ .pol-visual-space .pol-art{width:min(100cqw,calc(100cqh - 6px),370px)}
+ .pol-copy{width:min(100%,580px);margin-inline:auto}
+ .pol-copy h1,.polvora[data-pol-scene=welcome] .pol-copy h1{font-size:clamp(27px,min(8.5vw,6.6dvh),52px);line-height:1.03;margin:6px 0 8px}
+ .pol-copy>p{font-size:clamp(13px,min(3.8vw,2.45dvh),18px);line-height:1.4;margin:0 0 9px}
+ .pol-copy ul{max-width:500px;margin-inline:auto;text-align:left;gap:6px}
+ .pol-copy li{font-size:clamp(12px,min(3.6vw,2.2dvh),16px)}
+ .pol-copy li svg{width:16px;height:16px}
+ .pol-tag{font-size:11px}
+ .polvora .pol-pledge{grid-template-rows:minmax(48px,1fr) auto;gap:6px}
+ .pol-visual-space .pol-commit-visual{width:min(100cqw,calc(100cqh - 4px),230px)}
+ .pol-pledge .pol-copy h1{font-size:clamp(25px,min(7.6vw,5.6dvh),42px)}
+ .pol-pledge-board .pol-choices{gap:6px}
+ .pol-pledge-board .pol-choices button{grid-template-columns:29px minmax(0,1fr) 14px;padding:6px;gap:5px;min-height:54px}
+ .pol-choice-icon{width:29px}.pol-choice-icon svg{width:18px;height:18px}
+ .pol-choice-text{gap:2px}.pol-choice-text strong{font-size:12px}.pol-choice-text small{font-size:11px;line-height:1.2}
+ .pol-choices-heading{font-size:11px}
+ .pol-random{grid-template-columns:32px 1fr auto;font-size:13px}
+ .pol-random-icon{width:29px;height:29px}
+ .pol-random-icon svg{width:19px}
+ .polvora .pol-final:not(.pol-signature-section){grid-template-rows:minmax(0,1fr) auto;gap:6px}
+ .pol-gallery{width:min(100%,360px);grid-template-rows:minmax(115px,1fr) auto auto auto auto}
+ .pol-final .pol-copy h1{font-size:clamp(24px,min(7vw,4.7dvh),38px);margin:3px 0 5px}
+ .pol-final .pol-copy>p:not(.pol-notice){font-size:13px;margin:0 0 3px}
+ /* El PNG ya muestra los compromisos; conservamos la copia accesible
+    para lectores de pantalla, sin duplicar el listado en móvil. */
+ .pol-final-message{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .pol-final-edits{justify-content:center}
+ .pol-final-edits .pol-secondary{font-size:12px;min-height:34px;padding:5px 9px;margin-top:3px}
+ .polvora .pol-signature-section{grid-template-rows:minmax(min-content,1fr)}
+ .pol-signature{width:min(100%,420px)}
+}
+@media(max-width:900px) and (orientation:portrait) and (max-height:700px){
+ .polvora{gap:5px;padding-inline:12px}
+ .pol-header a,.pol-header button,.pol-nav>button:first-child{width:38px;height:38px}
+ .pol-header a svg,.pol-header button svg{width:20px;height:20px}
+ .pol-next{min-height:39px;padding:8px 14px}
+ .pol-footer{gap:7px}
+ .pol-copy .pol-notice{font-size:11px}
+ /* El mural se convierte en una tira de tres sellos en vez de ocupar
+    una segunda pantalla. Los símbolos y los nombres siguen visibles. */
+ .polvora .pol-pledge{grid-template-rows:auto auto;align-content:center}
+ .pol-pledge .pol-visual-space{container-type:normal;min-height:0}
+ .pol-pledge .pol-commit-visual{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:min(100%,350px);aspect-ratio:auto}
+ .pol-pledge .pol-commit-lines,.pol-pledge .pol-commit-center{display:none}
+ .pol-pledge .pol-commit-orbit{position:static;transform:none;width:100%;aspect-ratio:auto}
+ .pol-pledge .pol-commit-token,.pol-pledge .pol-commit-empty{height:36px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;padding:3px 5px}
+ .pol-pledge .pol-commit-token svg{width:18px;height:18px;flex:none}
+ .pol-pledge .pol-commit-token strong{font-size:10px}
+ .pol-pledge .pol-commit-empty{font-size:19px}
+ .pol-pledge .pol-copy h1{font-size:clamp(25px,7.5vw,33px);margin:4px 0 5px}
+ .pol-pledge .pol-copy>p{margin-bottom:6px}
+ .pol-pledge-board{gap:6px}
+ .pol-pledge-board .pol-choices button{min-height:49px;padding:5px;grid-template-columns:24px minmax(0,1fr) 12px;gap:4px}
+ .pol-choice-icon{width:24px}.pol-choice-icon svg{width:16px;height:16px}
+ .pol-choice-text strong{font-size:11px}.pol-choice-text small{font-size:10.5px}
+ .pol-random{min-height:40px;padding-block:5px}
+ .pol-final .pol-copy h1{font-size:clamp(22px,6.6vw,30px)}
+ .pol-final .pol-copy>p:not(.pol-notice){font-size:12px}
+ .pol-gallery-nav button{min-height:34px;padding-block:5px}
+ .pol-gallery .pol-actions button{min-height:37px;font-size:12px}
+ .pol-deck-hint{font-size:10px}
+ .pol-signature-art{height:min(15dvh,100px)}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .polvora{padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));gap:5px}
+ .pol-header a,.pol-header button,.pol-nav>button:first-child{width:36px;height:36px}
+ .pol-footer{gap:6px}.pol-next{min-height:35px;padding:6px 14px}
+ .pol-content,.polvora[data-pol-scene=welcome] .pol-content{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px}
+ .pol-copy{text-align:left}
+ .pol-copy h1,.polvora[data-pol-scene=welcome] .pol-copy h1{font-size:clamp(24px,min(5vw,9dvh),48px);margin:4px 0 6px}
+ .pol-copy>p{font-size:clamp(12px,2.6dvh,16px);margin-bottom:6px}
+ .pol-copy li{font-size:clamp(11px,2.5dvh,14px)}
+ .pol-copy ul{gap:4px}
+ .pol-pledge .pol-copy h1{font-size:clamp(22px,6.2dvh,37px)}
+ .pol-pledge-board{gap:5px}
+ .pol-pledge-board .pol-choices{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pol-pledge-board .pol-choices button{grid-template-columns:20px minmax(0,1fr);gap:4px;min-height:43px;padding:4px}
+ .pol-choice-state{position:absolute;top:3px;right:3px;font-size:11px}
+ .pol-choice-state svg{width:11px}
+ .pol-choice-icon{width:20px}.pol-choice-icon svg{width:14px;height:14px}
+ .pol-choice-text strong{font-size:10px;padding-right:8px}.pol-choice-text small{font-size:10px;line-height:1.15}
+ .pol-choices-heading{font-size:10px}
+ .pol-random{min-height:34px;padding:3px 8px;font-size:12px;grid-template-columns:27px 1fr auto}
+ .pol-random-icon{width:25px;height:25px}.pol-random-icon svg{width:16px}
+ .pol-random small{font-size:10px}
+ .pol-final:not(.pol-signature-section){grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+ .pol-gallery{grid-template-rows:minmax(80px,1fr) auto auto auto;gap:4px;width:min(100%,320px)}
+ .pol-deck-hint{display:none}
+ .pol-gallery-nav button,.pol-gallery .pol-actions button{min-height:31px;font-size:11px;padding:4px 7px}
+ .pol-final-message p{font-size:11px}
+ .pol-final-edits .pol-secondary{font-size:11px;min-height:30px;padding:5px 8px}
+ .polvora .pol-signature-section{grid-template-columns:1fr}
+ .pol-signature{width:min(100%,720px);grid-template-columns:minmax(110px,.55fr) minmax(0,1fr);gap:5px 14px;text-align:left}
+ .pol-signature>*{grid-column:2}
+ .pol-signature-art{grid-column:1;grid-row:1/span 5;width:100%;height:auto;max-height:42dvh;align-self:center}
+ .pol-signature h1{font-size:clamp(25px,7dvh,44px)}
+ .pol-signature p{font-size:12px}
+ .pol-signature form{gap:5px}.pol-signature input{padding:6px}
+ .pol-signature .pol-next{min-height:34px}
+ .pol-signature>small{font-size:10px}
+}
+/* En alturas extremas, zoom o teclado abierto se prioriza acceder a todo
+   el contenido antes que forzar una altura que lo oculte. */
+@media(orientation:portrait) and (max-height:480px),(orientation:landscape) and (max-height:330px){
+ .polvora{height:auto;min-height:100dvh;grid-template-rows:auto auto auto}
+ .pol-content,.polvora[data-pol-scene=welcome] .pol-content{min-height:0;grid-template-rows:auto}
+ .pol-visual-space{container-type:normal;min-height:0}
+ .pol-visual-space .pol-art,.pol-visual-space .pol-commit-visual{width:min(54vw,155px)}
+ .pol-gallery{grid-template-rows:auto auto auto auto auto}
+ .pol-deck-space{container-type:normal}
+ .pol-card-stack{width:min(65vw,180px)}
+}
+.polvora:has(.pol-signature input:focus){height:auto;min-height:var(--pol-height);grid-template-rows:auto minmax(min-content,1fr) auto}

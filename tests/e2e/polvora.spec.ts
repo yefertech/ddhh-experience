@@ -120,3 +120,35 @@ test('rueda, teclado, arrastre y modal sin cambiar de escena accidentalmente',as
  await expect(page.locator('.pol-gallery')).toHaveAttribute('data-card-style','refugio')
  await expect(page.locator('main')).toHaveAttribute('data-pol-scene','closing')
 })
+
+test('las nueve escenas y la firma caben completas sin scroll de documento',async({page})=>{
+ test.setTimeout(90000)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ const sizes=[{width:320,height:568},{width:375,height:600},{width:390,height:700},{width:430,height:932},{width:768,height:1024},{width:1024,height:600},{width:1366,height:768},{width:844,height:390}]
+ await page.goto('/campanas/prevencion-polvora/')
+ for(const size of sizes){
+  await page.setViewportSize(size)
+  await page.evaluate(()=>localStorage.removeItem('narrux:polvora:signature:v1'))
+  await page.reload()
+  await page.evaluate(()=>document.fonts.ready)
+  async function fits(){
+   const layout=await page.evaluate(()=>{
+    const footer=document.querySelector('.pol-footer')!.getBoundingClientRect()
+    const copy=document.querySelector('.pol-copy,.pol-signature')!.getBoundingClientRect()
+    const section=document.querySelector('.pol-content')!.getBoundingClientRect()
+    return {height:document.documentElement.scrollHeight,viewport:innerHeight,width:document.documentElement.scrollWidth,viewportWidth:innerWidth,footer:footer.bottom,copyBottom:copy.bottom,sectionBottom:section.bottom}
+   })
+   expect(layout.height,'scroll vertical '+JSON.stringify(size)).toBeLessThanOrEqual(layout.viewport+2)
+   expect(layout.width,'scroll horizontal '+JSON.stringify(size)).toBeLessThanOrEqual(layout.viewportWidth+2)
+   expect(layout.footer,'pie visible '+JSON.stringify(size)).toBeLessThanOrEqual(layout.viewport+1)
+   expect(layout.copyBottom,'texto completo '+JSON.stringify(size)).toBeLessThanOrEqual(layout.sectionBottom+1)
+  }
+  for(let i=0;i<7;i++){await fits();await page.getByRole('button',{name:'Continuar recorrido'}).click()}
+  await fits();await page.getByRole('button',{name:'Crea tu tarjeta'}).click()
+  await fits();await page.getByRole('button',{name:'Continuar sin nombre'}).click()
+  await expect(page.getByRole('button',{name:'Descargar PNG'})).toBeEnabled()
+  await fits()
+  const bounds=await page.locator('.pol-card-stack').boundingBox()
+  expect(bounds!.height).toBeGreaterThan(65)
+ }
+})

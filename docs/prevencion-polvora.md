@@ -16,3 +16,6 @@ La colección se reconstruye mediante diez composiciones independientes: noche l
 
 ## Navegación y revisión de tarjetas
 La rueda y el teclado avanzan y retroceden en el recorrido cuando cabe en el viewport. La escena final conserva scroll nativo. El mazo permite arrastrar con ratón, deslizar con tacto o usar flechas de teclado. El catálogo utiliza un diálogo nativo con miniaturas, cierre por Escape y retorno de foco. Los textos centrados se calculan respecto a sus cajas, con ajuste de tamaño y comprobación de límites de glifos. Las composiciones incorporan detalles vectoriales propios de diciembre.
+
+## Escenas de pantalla completa
+La campaña usa una cuadrícula con cabecera, contenido y navegación. Las ilustraciones y el mazo se dimensionan según el espacio real restante (unidades de contenedor), sin escalar los textos ni recortar el pie. En móviles bajos, el mural de compromisos se convierte en tres sellos horizontales y el cierre evita duplicar la lista ya visible en la tarjeta. Hay tratamiento para orientación horizontal, safe areas y teclado móvil. Se permite desplazamiento natural en alturas extremas o al editar el nombre para conservar accesibilidad. Las pruebas recorren todas las escenas en ocho tamaños de viewport.
