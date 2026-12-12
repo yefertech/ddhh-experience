@@ -117,3 +117,21 @@
 
 .polvora[data-motion=on] .pol-pledge-board[data-attempt]:not([data-attempt="0"]) .pol-choices-heading>span{animation:pol-validate .45s ease both}
 @keyframes pol-validate{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* Modal nativo, sin ocupar espacio en la escena final. */
+.pol-style-gallery{--gallery-ink:#fff4df;--gallery-accent:#ffd37a;--gallery-muted:#e8d4b9}
+.pol-style-gallery::backdrop{background:#122235df}
+.pol-style-gallery .style-gallery-panel{background:radial-gradient(ellipse at 90% 0%,#a36c3c55,transparent 58%),linear-gradient(145deg,#293e52,#182b40 80%);border-color:#ffd37a33}
+.pol-style-gallery .style-gallery-selected,.pol-style-gallery .style-gallery-surprise{color:#182b40}
+.pol-card-stack{cursor:grab;user-select:none;-webkit-user-select:none;--pol-drag:0px;touch-action:pan-y}
+.pol-card-stack[data-dragging=true]{cursor:grabbing}
+.pol-card-stack canvas{pointer-events:none;transform:translateX(var(--pol-drag)) rotate(var(--pol-tilt,0deg))}
+.polvora[data-motion=on] .pol-card-stack[data-dragging=true] canvas{transition:none}
+.pol-card-stack:focus-visible{outline:2px solid #ffd37a;outline-offset:7px;border-radius:5px}
+.pol-deck-dots{display:flex;gap:4px;justify-content:center}.pol-deck-dots span{width:9px;height:4px;border-radius:99px;background:currentColor;opacity:.25}.pol-deck-dots span[data-active=true]{width:19px;opacity:1}
+.pol-deck-hint{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;margin:0;color:inherit;opacity:.8;text-align:center}
+.polvora[data-motion=on] .pol-deck-hint[data-seen=false] svg{animation:pol-swipe-hint 2.8s ease-in-out infinite}
+@keyframes pol-swipe-hint{0%,65%,100%{transform:translateX(0)}78%{transform:translateX(-5px)}90%{transform:translateX(5px)}}
+.pol-copy,.pol-content,.pol-final-message{min-width:0;overflow-wrap:anywhere}
+@media(min-width:761px){.pol-gallery{width:min(100%,400px,calc((100dvh - 190px)*.8 + 26px))}}
+@media(max-width:760px){.pol-gallery{width:min(82vw,310px,calc((100dvh - 180px)*.8 + 26px))}.pol-deck-hint{font-size:10px}}

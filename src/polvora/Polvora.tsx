@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowLeft, ArrowRight, Check, Pause, Play, RotateCcw, CreditCard } from 'lucide-react'
 import { AmbientField } from '../artwork/AmbientField'
@@ -18,25 +18,57 @@ export function Polvora(){
   const [draftName,setDraftName]=useState(''),[celebration,setCelebration]=useState(false)
   useEffect(()=>writeJSON(KEY+'commitments:v1',selected),[selected])
   useEffect(()=>{if(!celebration)return;const t=window.setTimeout(()=>setCelebration(false),1250);return()=>clearTimeout(t)},[celebration])
-  const touch=useRef<{x:number;y:number}|null>(null),heading=useRef<HTMLHeadingElement>(null)
+  const touch=useRef<{x:number;y:number}|null>(null),heading=useRef<HTMLHeadingElement>(null),stage=useRef<HTMLElement>(null)
+  const wheel=useRef({sum:0,last:0,lockUntil:0})
   const scene=scenes[index],last=index===scenes.length-1,pledge=scene.id==='pledge',motion=!paused&&!reduced&&visible
-  function move(n:number){if(n<0||n>=scenes.length)return;if(n===scenes.length-1&&!selected.length){setNotice('Selecciona al menos un compromiso.');setAttempt(v=>v+1);setIndex(7);return}setNotice('');setAttempt(0);setIndex(n)}
+  const move=useCallback((n:number)=>{if(n<0||n>=scenes.length)return;if(n===scenes.length-1&&!selected.length){setNotice('Selecciona al menos un compromiso.');setAttempt(v=>v+1);setIndex(7);return}setNotice('');setAttempt(0);setIndex(n)},[selected.length])
   function confirmSignature(value:string){const clean=Array.from(value.trim()).slice(0,32).join('');setName(clean);writeLocal(KEY+'signature:v1',clean);setCelebration(motion);setNotice('')}
   function editSignature(){setDraftName(name??'');setName(null);writeLocal(KEY+'signature:v1',null)}
   useEffect(()=>{const m=matchMedia('(prefers-reduced-motion: reduce)');const change=()=>setReduced(m.matches),vis=()=>setVisible(!document.hidden);m.addEventListener('change',change);document.addEventListener('visibilitychange',vis);return()=>{m.removeEventListener('change',change);document.removeEventListener('visibilitychange',vis)}},[])
   useEffect(()=>{heading.current?.focus({preventScroll:true});window.scrollTo(0,0);const next=scenes[index+1];if(next&&next.id!=='pledge'&&next.id!=='risk'&&next.id!=='closing'){const i=new Image();i.src=imagePath(next.image)}},[index])
   useEffect(()=>{if(last&&name!==null)heading.current?.focus({preventScroll:true})},[last,name])
+  // Misma lógica de navegación por rueda que Derechos Humanos: una escena
+  // por gesto, sin capturar el scroll de pantallas pequeñas ni del catálogo.
+  useLayoutEffect(()=>{
+    const node=stage.current;if(!node)return
+    function onWheel(e:WheelEvent){
+      if(last||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
+      if(e.target instanceof Element&&e.target.closest('.pol-gallery,.pol-signature,input,textarea,select,[contenteditable]'))return
+      if(document.documentElement.scrollHeight>window.innerHeight+3)return
+      e.preventDefault()
+      const now=performance.now(),state=wheel.current
+      if(now-state.last>180)state.sum=0
+      state.last=now
+      if(now<state.lockUntil){state.sum=0;return}
+      const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?window.innerHeight:1)
+      if(Math.sign(delta)!==Math.sign(state.sum))state.sum=0
+      state.sum+=delta
+      if(Math.abs(state.sum)<65)return
+      const next=index+(state.sum>0?1:-1);state.sum=0
+      if(next>=0&&next<scenes.length){state.lockUntil=now+850;move(next)}
+    }
+    node.addEventListener('wheel',onWheel,{passive:false});return()=>node.removeEventListener('wheel',onWheel)
+  },[index,last,move])
+  useEffect(()=>{
+    function onKey(e:globalThis.KeyboardEvent){
+      if(last||document.querySelector('dialog[open]')||e.defaultPrevented||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+      if(e.target instanceof Element&&e.target.closest('button,a,input,textarea,select,[contenteditable],.pol-gallery'))return
+      const step=['ArrowDown','ArrowRight','PageDown'].includes(e.key)?1:['ArrowUp','ArrowLeft','PageUp'].includes(e.key)?-1:0
+      if(step&&index+step>=0&&index+step<scenes.length){e.preventDefault();move(index+step)}
+    }
+    window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)
+  },[index,last,move])
   function toggle(n:number){if(!selected.includes(n)&&selected.length===3){setNotice('Puedes elegir hasta tres. Quita uno para seleccionar otro.');setAttempt(v=>v+1);return}setNotice('');setAttempt(0);setSelected(old=>old.includes(n)?old.filter(x=>x!==n):[...old,n])}
   function shuffle(){setSelected(randomChoices(selected));setNotice('');setAttempt(0)}
-  return <main className="polvora" data-motion={motion?'on':'off'} data-pol-scene={scene.id} style={{'--pol-bg':scene.color,'--pol-ink':scene.ink,'--pol-accent':scene.highlight} as CSSProperties}
+  return <main ref={stage} className="polvora" data-motion={motion?'on':'off'} data-pol-scene={scene.id} style={{'--pol-bg':scene.color,'--pol-ink':scene.ink,'--pol-accent':scene.highlight} as CSSProperties}
     onTouchStart={e=>{touch.current=null;if(document.documentElement.scrollHeight>window.innerHeight+3)return;if((e.target as Element).closest('button,input,a,.pol-gallery,.pol-signature,.pol-pledge-board'))return;touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}}
     onTouchCancel={()=>{touch.current=null}}
-    onTouchEnd={e=>{if(!touch.current)return;const dy=e.changedTouches[0].clientY-touch.current.y,dx=e.changedTouches[0].clientX-touch.current.x;touch.current=null;if(Math.abs(dy)>80&&Math.abs(dy)>Math.abs(dx)*1.5){if(dy<0&&!pledge&&!last)move(index+1);else if(dy>0)move(index-1)}}}>
+    onTouchEnd={e=>{if(!touch.current)return;const dy=e.changedTouches[0].clientY-touch.current.y,dx=e.changedTouches[0].clientX-touch.current.x;touch.current=null;if(Math.abs(dy)>80&&Math.abs(dy)>Math.abs(dx)*1.5){if(!last){if(dy<0)move(index+1);else move(index-1)}}}}>
     <AmbientField/>
     <header className="pol-header"><a href="/" aria-label="Volver a las experiencias"><ArrowLeft/></a><span>Gachetá <b>·</b> Cultura ciudadana</span><button disabled={reduced} aria-label={paused?'Activar animaciones':'Pausar animaciones'} onClick={()=>setPaused(v=>!v)}>{paused||reduced?<Play/>:<Pause/>}</button></header>
     <section className={'pol-content '+(pledge?'pol-pledge':last?'pol-final':'')+(last&&name===null?' pol-signature-section':'')} key={scene.id}>
       {last&&name===null?<SignaturePrompt initial={draftName} onConfirm={confirmSignature} onBack={()=>move(7)}/>:<>
-      {last?<CardGallery name={name??''} selected={selected} onNotice={setNotice}/>:pledge?<CommitmentVisual selected={selected}/>:<Artwork scene={scene.id} image={scene.image}/>}
+      {last?<CardGallery name={name??''} selected={selected} onNotice={setNotice} activeMotion={motion}/>:pledge?<CommitmentVisual selected={selected}/>:<Artwork scene={scene.id} image={scene.image}/>}
       <div className="pol-copy"><span className="pol-tag">{scene.tag}</span><h1 ref={heading} tabIndex={-1}><span>{scene.title}</span> <em>{scene.accent}</em></h1><p>{scene.body}</p>
       {scene.items.length>0&&<ul>{scene.items.map(item=><li key={item}><Check size={19}/><span>{item}</span></li>)}</ul>}
       {pledge&&<PledgeBoard selected={selected} onToggle={toggle} onShuffle={shuffle} attempt={attempt}/>}
