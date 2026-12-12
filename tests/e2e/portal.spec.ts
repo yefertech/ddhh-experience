@@ -36,3 +36,12 @@ test('portal: pausa detiene el motion',async({page})=>{
   await page.getByRole('button',{name:'Pausar animaciones'}).click()
   await expect(page.locator('.portal-orbits')).toHaveCSS('animation-name','none')
 })
+
+ test('metadatos: cada campaña conserva su documento independiente',async({request})=>{
+  const root=await (await request.get('/')).text()
+  const ddhh=await (await request.get('/campanas/derechos-humanos/')).text()
+  expect(root).not.toContain('data-campaign="derechos-humanos"')
+  expect(ddhh).toContain('data-campaign="derechos-humanos"')
+  expect(root).toContain('/src/portal/main.tsx')
+  expect(ddhh).toContain('/src/main.tsx')
+ })

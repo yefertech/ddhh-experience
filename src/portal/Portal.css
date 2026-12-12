@@ -43,3 +43,12 @@
 @media(max-width:760px){.portal-intro{grid-template-columns:1fr;gap:15px;padding-block:25px 34px}.portal-intro h1{font-size:clamp(48px,12vw,80px)}.portal-campaign-link{grid-template-columns:1fr;gap:5px;padding:20px;min-height:0}.portal-cover{grid-row:1;width:min(100%,390px);margin:0 auto;aspect-ratio:480/320}.portal-campaign h3{font-size:clamp(29px,7vw,42px)}.portal-campaign-meta{margin-bottom:10px}.portal-campaign-bottom{justify-content:space-between}.portal-description{margin-bottom:17px}.portal-library-heading{gap:8px}.portal-library-heading>span{font-size:11px}}
 @media(max-width:360px){.portal{padding-inline:14px}.portal-campaign-link{padding:15px}.portal-library-heading h2{font-size:14px}.portal-campaign-bottom{gap:8px}.portal-open{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.portal *, .portal *::before,.portal *::after{animation:none!important;transition:none!important}}
+
+/* Una campaña ocupa el lienzo editorial completo. Cuando se publiquen más,
+   las tarjetas se convierten en una cuadrícula vertical de igual jerarquía. */
+@media(min-width:761px){
+ .portal-grid:not(:has(> :only-child)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal-grid:not(:has(> :only-child)) .portal-campaign-link{height:100%;grid-template-columns:1fr;align-content:start;gap:8px;padding:24px}
+ .portal-grid:not(:has(> :only-child)) .portal-cover{grid-row:1;width:min(100%,360px);aspect-ratio:480/320;margin:auto}
+ .portal-grid:not(:has(> :only-child)) .portal-campaign h3{font-size:clamp(28px,3vw,40px)}
+}

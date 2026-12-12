@@ -6,7 +6,7 @@ El portal es independiente de las campañas. La raíz `/` muestra exclusivamente
 
 1. Crear el contenido React de la campaña en un módulo propio, con sus recursos y estilos aislados.
 2. Crear su entrada `campanas/<slug>/index.html`, con metadatos y script de entrada propios.
-3. Registrar esa entrada HTML en `vite.config.ts` y adaptar el plugin de metadatos a su portada y ruta (actualmente maneja el portal y DDHH).
+3. Usar un slug de letras minúsculas, números y guiones en la carpeta y en `data-campaign="<slug>"` del elemento `html`. Vite detecta las entradas automáticamente; el plugin de metadatos toma la ruta del slug y la portada del `og:image` declarado como `/assets/social/<archivo>`.
 4. Agregar una entrada en `src/portal/catalog.ts`: slug, enlace, título, fecha, categoría, portada, descripción y paleta. El catálogo renderiza automáticamente sus tarjetas; no es necesario alterar el JSX.
 5. Añadir regreso al catálogo, pruebas y revisar enlaces de recursos y QR de la campaña.
 
@@ -19,3 +19,5 @@ El portal reutiliza AmbientField y las fuentes locales Space Grotesk y Manrope. 
 ## Compatibilidad
 
 El dominio actual se mantiene. Los enlaces antiguos a la raíz llevan al catálogo; la tarjeta de DDHH abre el recorrido en un clic. Los QR nuevos de DDHH enlazan directamente a la campaña, no al catálogo. La dirección manual del QR sigue siendo configurable. Los enlaces sin ruta ya distribuidos no se pueden modificar retrospectivamente. Netlify conserva su configuración de publicación de dist.
+
+El catálogo cambia de una tarjeta editorial protagonista a una cuadrícula de dos columnas en escritorio cuando contiene más de una experiencia; en móvil conserva una columna. No se crean tarjetas vacías.
