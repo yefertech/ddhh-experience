@@ -24,7 +24,8 @@ export function Polvora(){
   function confirmSignature(value:string){const clean=Array.from(value.trim()).slice(0,32).join('');setName(clean);writeLocal(KEY+'signature:v1',clean);setCelebration(motion);setNotice('')}
   function editSignature(){setDraftName(name??'');setName(null);writeLocal(KEY+'signature:v1',null)}
   useEffect(()=>{const m=matchMedia('(prefers-reduced-motion: reduce)');const change=()=>setReduced(m.matches),vis=()=>setVisible(!document.hidden);m.addEventListener('change',change);document.addEventListener('visibilitychange',vis);return()=>{m.removeEventListener('change',change);document.removeEventListener('visibilitychange',vis)}},[])
-  useEffect(()=>{heading.current?.focus({preventScroll:true});const next=scenes[index+1];if(next){const i=new Image();i.src=imagePath(next.image)}},[index])
+  useEffect(()=>{heading.current?.focus({preventScroll:true});window.scrollTo(0,0);const next=scenes[index+1];if(next&&next.id!=='pledge'&&next.id!=='risk'&&next.id!=='closing'){const i=new Image();i.src=imagePath(next.image)}},[index])
+  useEffect(()=>{if(last&&name!==null)heading.current?.focus({preventScroll:true})},[last,name])
   function toggle(n:number){if(!selected.includes(n)&&selected.length===3){setNotice('Puedes elegir hasta tres. Quita uno para seleccionar otro.');setAttempt(v=>v+1);return}setNotice('');setAttempt(0);setSelected(old=>old.includes(n)?old.filter(x=>x!==n):[...old,n])}
   function shuffle(){setSelected(randomChoices(selected));setNotice('');setAttempt(0)}
   return <main className="polvora" data-motion={motion?'on':'off'} data-pol-scene={scene.id} style={{'--pol-bg':scene.color,'--pol-ink':scene.ink,'--pol-accent':scene.highlight} as CSSProperties}

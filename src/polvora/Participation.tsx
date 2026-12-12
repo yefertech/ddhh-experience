@@ -42,6 +42,8 @@ export function CommitmentVisual({selected}:{selected:number[]}){
 export function SignaturePrompt({initial,onConfirm,onBack}:{initial:string;onConfirm:(s:string)=>void;onBack:()=>void}){
  const [draft,setDraft]=useState(initial)
  const input=useRef<HTMLInputElement>(null)
+ const heading=useRef<HTMLHeadingElement>(null)
+ useEffect(()=>{heading.current?.focus({preventScroll:true})},[])
  function submit(e:FormEvent){e.preventDefault();onConfirm(draft.trim().replace(/\s+/g,' '))}
  return <div className="pol-signature">
   <svg className="pol-signature-art" viewBox="0 0 260 180" fill="none" aria-hidden="true">
@@ -49,7 +51,7 @@ export function SignaturePrompt({initial,onConfirm,onBack}:{initial:string;onCon
    <g transform="rotate(7 145 86)"><rect x="85" y="17" width="124" height="138" rx="7" fill="#fff4df" stroke="#bd9566" strokeWidth="2"/><path className="pol-draw" pathLength="1" d="M111 60h72M111 85h72M111 110h45" stroke="#8c4b2e" strokeWidth="3" strokeLinecap="round"/><path d="M145 29l4 13 13 4-13 4-4 13-4-13-13-4 13-4Z" fill="#ffd37a"/></g>
    <path className="pol-draw" pathLength="1" d="M25 148Q70 116 113 144T239 116" stroke="#ffd37a" strokeWidth="2" strokeLinecap="round"/>
   </svg>
-  <h1 tabIndex={-1}>Ponle tu firma <em>a este compromiso.</em></h1>
+  <h1 ref={heading} tabIndex={-1}>Ponle tu firma <em>a este compromiso.</em></h1>
   <p>Escribe tu nombre o apodo, o participa de forma anónima.</p>
   <form onSubmit={submit}><label htmlFor="pol-signature-name"><Pencil size={17}/> Tu nombre o apodo</label><input ref={input} id="pol-signature-name" maxLength={32} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="¿Cómo quieres aparecer?" autoComplete="off"/><button className="pol-next" type="submit" disabled={!draft.trim()}><CreditCard size={20}/> Revelar mi tarjeta</button><button className="pol-anonymous" type="button" onClick={()=>onConfirm('')}>Continuar sin nombre <ArrowRight size={17}/></button></form>
   <button className="pol-anonymous" onClick={onBack}>Cambiar mis compromisos</button><small>Tu nombre se guarda solo en este navegador. No se envía a un servidor.</small>

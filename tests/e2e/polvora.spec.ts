@@ -71,3 +71,21 @@ test('persistencia local: elección, nombre y estilo sobreviven a otra pestaña'
  await second.getByRole('button',{name:'Continuar sin nombre'}).click()
  expect(await second.evaluate(()=>localStorage.getItem('narrux:polvora:signature:v1'))).toBe('')
 })
+
+test('las diez composiciones generan imágenes distintas y logos visibles',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/campanas/prevencion-polvora/')
+ await page.getByRole('button',{name:'07 · Participar'}).click()
+ await page.getByRole('button',{name:'Crea tu tarjeta'}).click()
+ await page.getByRole('button',{name:'Continuar sin nombre'}).click()
+ const pictures=new Set<string>()
+ for(let n=0;n<10;n++){
+  await expect(page.getByRole('button',{name:'Descargar PNG'})).toBeEnabled()
+  const data=await page.locator('.pol-card-stack canvas').evaluate((element:HTMLCanvasElement)=>{
+   const ctx=element.getContext('2d')!;const logoRegion=ctx.getImageData(120,1215,840,118).data;let colored=0;for(let i=0;i<logoRegion.length;i+=4){if(logoRegion[i]<215||logoRegion[i+1]<215||logoRegion[i+2]<215)colored++}
+   return {image:element.toDataURL('image/jpeg',.3),colored,width:element.width,height:element.height}
+  })
+  expect(data.width).toBe(1080);expect(data.height).toBe(1350);expect(data.colored).toBeGreaterThan(500);pictures.add(data.image)
+  await page.getByRole('button',{name:'Diseño siguiente'}).click()
+ }
+ expect(pictures.size).toBe(10)
+})

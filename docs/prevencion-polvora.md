@@ -11,3 +11,5 @@ Se mantienen los compromisos, anonimato, navegación y ruta. Validar orientacion
 
 ## Participación y persistencia
 El mural interactivo usa seis símbolos SVG y visualiza los compromisos elegidos. El nombre se solicita en el cierre y permite anonimato o edición posterior. Los nombres, compromisos y estilos de cada campaña se conservan localmente en el navegador, con claves independientes y migración de los datos anteriores de sesión. El recorrido empieza en la bienvenida y no activa audio automáticamente. No se guardan los PNG ni datos en un servidor.
+
+La colección se reconstruye mediante diez composiciones independientes: noche lateral, postal asimétrica, mosaico, póster tipográfico, álbum, refugio, entrada con talón, verbena, arcos de luz y pacto cosido. Cada una reserva sus propias zonas para firma, acciones y personaje. La galería genera miniaturas reales al abrirse; el pie institucional conserva los dos logos. El nombre ya no aparece en participación y la bienvenida no contiene escudos.

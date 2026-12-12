@@ -103,3 +103,14 @@
  .pol-header{margin-top:0}.polvora[data-pol-scene=welcome] .pol-art--welcome{width:min(78vw,34dvh,310px)}.polvora[data-pol-scene=welcome] .pol-copy h1{font-size:clamp(30px,8.7vw,52px)}.polvora[data-pol-scene=welcome] .pol-copy>p{margin-bottom:0}
  .pol-commit-visual{width:min(57vw,25dvh,230px)}.pol-pledge .pol-copy h1{font-size:clamp(29px,7.5vw,46px)}.pol-pledge-board .pol-choices{gap:7px}.pol-pledge-board .pol-choices button{grid-template-columns:29px minmax(0,1fr) 13px;gap:5px;padding:7px 6px;border-radius:12px}.pol-choice-icon{width:29px}.pol-choice-icon svg{width:18px;height:18px}.pol-choice-text strong{font-size:11px}.pol-choice-text small{font-size:10px}.pol-choice-state svg{width:13px}.pol-choices-heading{font-size:11px}.pol-final-edits{justify-content:center}.pol-signature-art{width:min(48vw,150px)}
 }
+
+/* Miniaturas reales; la galería no simula variantes con simples muestras de color. */
+.pol-design-picker>div{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pol-design-picker>div button{display:grid;gap:4px;justify-items:center;min-width:0;padding:4px;border-radius:8px;font-size:10px}
+.pol-design-picker>div button img,.pol-design-picker>div button .pol-design-swatch{width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;border-radius:3px}
+.pol-design-picker>div button .pol-design-label{width:auto;height:auto;border:0;overflow-wrap:anywhere}
+.pol-gallery[data-card-style] .pol-card-stack canvas{transform-origin:50% 85%}
+.polvora[data-motion=on] .pol-gallery[data-card-style] .pol-card-stack canvas{transition:opacity .2s,transform .3s}
+.pol-pledge-board[data-attempt]:not([data-attempt="0"]) .pol-choices-heading>span{color:#a13e34;text-decoration:underline}
+.pol-pledge .pol-notice{color:#8c362a;font-weight:750}
+@media(max-width:400px){.pol-design-picker>div{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.pol-design-picker>div button{font-size:9px;padding:3px}}
