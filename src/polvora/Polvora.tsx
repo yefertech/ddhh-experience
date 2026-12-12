@@ -30,6 +30,7 @@ export function Polvora(){
   function shuffle(){setSelected(randomChoices(selected));setNotice('');setAttempt(0)}
   return <main className="polvora" data-motion={motion?'on':'off'} data-pol-scene={scene.id} style={{'--pol-bg':scene.color,'--pol-ink':scene.ink,'--pol-accent':scene.highlight} as CSSProperties}
     onTouchStart={e=>{touch.current=null;if(document.documentElement.scrollHeight>window.innerHeight+3)return;if((e.target as Element).closest('button,input,a,.pol-gallery,.pol-signature,.pol-pledge-board'))return;touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}}
+    onTouchCancel={()=>{touch.current=null}}
     onTouchEnd={e=>{if(!touch.current)return;const dy=e.changedTouches[0].clientY-touch.current.y,dx=e.changedTouches[0].clientX-touch.current.x;touch.current=null;if(Math.abs(dy)>80&&Math.abs(dy)>Math.abs(dx)*1.5){if(dy<0&&!pledge&&!last)move(index+1);else if(dy>0)move(index-1)}}}>
     <AmbientField/>
     <header className="pol-header"><a href="/" aria-label="Volver a las experiencias"><ArrowLeft/></a><span>Gachetá <b>·</b> Cultura ciudadana</span><button disabled={reduced} aria-label={paused?'Activar animaciones':'Pausar animaciones'} onClick={()=>setPaused(v=>!v)}>{paused||reduced?<Play/>:<Pause/>}</button></header>

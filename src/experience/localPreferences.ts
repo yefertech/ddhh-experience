@@ -5,7 +5,7 @@ export function readLocal(key:string):string|null{
   const value=localStorage.getItem(key)
   if(value!==null)return value
   const legacy=sessionStorage.getItem(key)
-  if(legacy!==null){localStorage.setItem(key,legacy);sessionStorage.removeItem(key)}
+  if(legacy!==null){try{localStorage.setItem(key,legacy);sessionStorage.removeItem(key)}catch{/* Se mantiene el dato anterior. */}}
   return legacy
  }catch{return null}
 }

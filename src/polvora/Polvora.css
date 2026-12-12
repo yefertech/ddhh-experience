@@ -114,3 +114,6 @@
 .pol-pledge-board[data-attempt]:not([data-attempt="0"]) .pol-choices-heading>span{color:#a13e34;text-decoration:underline}
 .pol-pledge .pol-notice{color:#8c362a;font-weight:750}
 @media(max-width:400px){.pol-design-picker>div{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.pol-design-picker>div button{font-size:9px;padding:3px}}
+
+.polvora[data-motion=on] .pol-pledge-board[data-attempt]:not([data-attempt="0"]) .pol-choices-heading>span{animation:pol-validate .45s ease both}
+@keyframes pol-validate{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}

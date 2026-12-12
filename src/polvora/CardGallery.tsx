@@ -78,7 +78,7 @@ async function render(canvas:HTMLCanvasElement,d:Design,name:string,selected:num
  const person=name.trim()||'Mi compromiso'
  const headline='Celebra sin pólvora'
  rect(c,0,0,W,H,d.bg)
- function title(value:string,x:number,y:number,w:number,h:number,size:number,color=d.ink,align:CanvasTextAlign='left'){block(c,value,x,y,w,h,size,color,align,display,750)}
+ function title(value:string,x:number,y:number,w:number,h:number,size:number,color:string=d.ink,align:CanvasTextAlign='left'){block(c,value,x,y,w,h,size,color,align,display,750)}
  function sign(x:number,y:number,w:number,h:number,color:string,align:CanvasTextAlign='left'){block(c,person,x,y,w,h,48,color,align,display,750)}
  function label(value:string,x:number,y:number,w:number,color:string,align:CanvasTextAlign='left'){block(c,value,x,y,w,44,27,color,align,body,750)}
  function hashtag(x:number,y:number,color:string,align:CanvasTextAlign='center',width=970){text(c,'#GachetaSinPolvora',x,y,28,color,width,align)}
@@ -139,7 +139,7 @@ async function render(canvas:HTMLCanvasElement,d:Design,name:string,selected:num
   // Entrada a una fiesta sin pólvora: talón lateral y perforación.
   rect(c,40,50,1000,1100,cream,55);rect(c,40,50,260,1100,'#a13e34',40)
   for(let y=85;y<1140;y+=45)disc(c,300,y,9,d.bg)
-  c.save();c.translate(167,610);c.rotate(-Math.PI/2);title('ENTRADA A LA ALEGRÍA',-490,-55,980,110,67,cream,'center');c.restore()
+  c.save();c.translate(167,610);c.rotate(-Math.PI/2);title('ENTRADA A LA ALEGRÍA',0,-55,980,110,67,cream,'center');c.restore()
   paperStar(c,170,130,48,gold);paperStar(c,170,1060,48,gold)
   label('GACHETÁ · DICIEMBRE',340,95,660,brown);title('Celebra sin pólvora',340,150,650,150,68,brown)
   fit(c,art,400,310,550,370);path(c,'M340 700H990','#bd9566',2)
@@ -189,14 +189,15 @@ export function CardGallery({name,selected,onNotice}:{name:string;selected:numbe
  useEffect(()=>writeLocal('narrux:polvora:card-style:v2',d.id),[d.id])
  useEffect(()=>{let cancelled=false;setRendered('');const target=canvas.current;if(!target)return;const staging=document.createElement('canvas');render(staging,d,name,selected).then(()=>{if(cancelled)return;target.width=W;target.height=H;target.getContext('2d')?.drawImage(staging,0,0);setRendered(d.id)}).catch(()=>{if(!cancelled)onNotice('No se pudo preparar la tarjeta. Intenta cambiar el diseño.')});return()=>{cancelled=true}},[d,name,selected,onNotice])
  useEffect(()=>{if(!open)return;let cancelled=false;async function prepare(){for(const variant of designs){if(cancelled)return;try{const temp=document.createElement('canvas');await render(temp,variant,name,selected);if(cancelled)return;const mini=document.createElement('canvas');mini.width=216;mini.height=270;mini.getContext('2d')?.drawImage(temp,0,0,216,270);const src=mini.toDataURL('image/jpeg',.78);setThumbs(old=>({...old,[variant.id]:src}))}catch{/* La selección sigue disponible. */}}}void prepare();return()=>{cancelled=true}},[open,name,selected])
- function change(delta:number){setIndex(i=>(i+delta+designs.length)%designs.length)}
+ function selectDesign(next:number){if(next===index)return;setRendered('');setIndex(next)}
+ function change(delta:number){selectDesign((index+delta+designs.length)%designs.length)}
  async function output(share:boolean){if(!canvas.current||!ready||busy)return;setBusy(true);try{const b=await png(canvas.current);const file=new File([b],d.id==='farol'?'Gacheta-sin-polvora.png':'Gacheta-sin-polvora-'+d.id+'.png',{type:'image/png'});const message=[name.trim()?name.trim()+' se compromete a celebrar sin pólvora.':'Me comprometo a celebrar sin pólvora.',...selected.map(i=>'✓ '+commitments[i]),'#GachetaSinPolvora'].join('\n');if(share&&navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],text:message,title:'Celebra sin pólvora'});onNotice('Tarjeta compartida.')}else{const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);if(share){try{await navigator.clipboard.writeText(message);onNotice('Tarjeta descargada y mensaje copiado.')}catch{onNotice('Tarjeta descargada para compartir.')}}else onNotice('Descarga iniciada.')}}catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))onNotice('No se pudo completar la acción. Intenta de nuevo.')}finally{setBusy(false)}}
  return <div className="pol-gallery" data-card-style={d.id}>
   <div className="pol-card-stack" onTouchStart={e=>{swipe.current=e.touches[0].clientX}} onTouchEnd={e=>{if(swipe.current===null)return;const delta=e.changedTouches[0].clientX-swipe.current;swipe.current=null;if(Math.abs(delta)>45)change(delta<0?1:-1)}}>
    <canvas key="preview" ref={canvas} width={W} height={H} role="img" aria-label={'Tarjeta '+d.name+' con compromiso y logos de la Alcaldía y Escuela de Cultura Ciudadana'} style={{opacity:ready?1:.45}}/>
   </div>
   <div className="pol-gallery-nav"><button aria-label="Diseño anterior" onClick={()=>change(-1)}><ArrowLeft size={19}/></button><button className="pol-style-name" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{d.name} · {index+1}/{designs.length} ▾</button><button aria-label="Diseño siguiente" onClick={()=>change(1)}><ArrowRight size={19}/></button></div>
-  {open&&<div className="pol-design-picker"><strong>Encuentra tu estilo</strong><div>{designs.map((item,i)=><button key={item.id} aria-pressed={index===i} onClick={()=>{setIndex(i);setOpen(false)}}>{thumbs[item.id]?<img src={thumbs[item.id]} alt=""/>:<span className="pol-design-swatch" style={{background:item.bg,borderColor:item.accent}}/>}<span className="pol-design-label">{item.name}</span></button>)}</div><button onClick={()=>{setIndex(i=>(i+1+Math.floor(Math.random()*(designs.length-1)))%designs.length);setOpen(false)}}><Shuffle size={15}/> Sorpréndeme</button></div>}
+  {open&&<div className="pol-design-picker"><strong>Encuentra tu estilo</strong><div>{designs.map((item,i)=><button key={item.id} aria-pressed={index===i} onClick={()=>{selectDesign(i);setOpen(false)}}>{thumbs[item.id]?<img src={thumbs[item.id]} alt=""/>:<span className="pol-design-swatch" style={{background:item.bg,borderColor:item.accent}}/>}<span className="pol-design-label">{item.name}</span></button>)}</div><button onClick={()=>{selectDesign((index+1+Math.floor(Math.random()*(designs.length-1)))%designs.length);setOpen(false)}}><Shuffle size={15}/> Sorpréndeme</button></div>}
   <div className="pol-actions"><button disabled={!ready||busy} onClick={()=>void output(false)}><Download size={18}/> Descargar PNG</button><button disabled={!ready||busy} onClick={()=>void output(true)}><Share2 size={18}/> Compartir</button></div>
  </div>
 }
