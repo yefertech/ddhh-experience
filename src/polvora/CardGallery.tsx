@@ -73,7 +73,8 @@ async function render(canvas:HTMLCanvasElement,d:Design,name:string,selected:num
  await Promise.all([document.fonts.load('750 64px '+display),document.fonts.load('650 36px '+body)])
  const [art,alcaldia,escuela]=await Promise.all([image(imagePath(d.image)),...logos.map(image)])
  canvas.width=W;canvas.height=H
- const c=canvas.getContext('2d');if(!c)throw Error('Canvas no disponible')
+ const context=canvas.getContext('2d');if(!context)throw Error('Canvas no disponible')
+ const c:CanvasRenderingContext2D=context
  const cream='#fff7e6',brown='#57332d',gold='#ffd37a',green='#244d40'
  const person=name.trim()||'Mi compromiso'
  const headline='Celebra sin pólvora'
