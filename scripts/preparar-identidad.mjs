@@ -151,3 +151,15 @@ try{await readFile(join(out,'polvora-gacheta-v1.jpg'))}catch{
  const symbol=await loadImage(join(root,'public/assets/polvora/respaldo.svg'));pc.drawImage(symbol,300,15,600,600);
  await writeFile(join(out,'polvora-gacheta-v1.jpg'),await campaign.encode('jpeg',90));
 }
+
+// Portada nocturna de la nueva colección. La v1 se conserva para cachés.
+const pol2=createCanvas(1200,630),p2=pol2.getContext('2d')
+p2.fillStyle='#182b40';p2.fillRect(0,0,1200,630)
+const pglow=p2.createRadialGradient(600,310,0,600,310,410);pglow.addColorStop(0,'#886039');pglow.addColorStop(1,'#182b40');p2.fillStyle=pglow;p2.fillRect(0,0,1200,548)
+p2.strokeStyle='#bd9566';p2.lineWidth=3;p2.beginPath();p2.moveTo(0,35);p2.quadraticCurveTo(600,215,1200,35);p2.stroke()
+for(let i=0;i<11;i++){const x=50+i*110,y=35+90*(1-((x-600)/600)**2);p2.fillStyle='#ffd37a';p2.beginPath();p2.arc(x,y+10,9,0,Math.PI*2);p2.fill()}
+const lantern=await loadImage(join(root,'public/assets/polvora/farol.webp'))
+fit(p2,lantern,330,105,540,430)
+p2.fillStyle='#fff';p2.fillRect(0,548,1200,82);fit(p2,alcaldia,330,556,250,66);fit(p2,escuela,620,556,250,66)
+p2.fillStyle='#dce3df';p2.fillRect(599,565,1,48)
+await writeFile(join(out,'polvora-gacheta-v2.jpg'),await pol2.encode('jpeg',88))

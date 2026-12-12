@@ -1,6 +1,10 @@
-# Celebra sin pólvora
+# Celebra sin pólvora · segunda edición visual
 
-Campaña de prevención de uso de pólvora en Gachetá. Nueve escenas, selección de compromisos, tarjeta PNG, compartir y regreso al catálogo. El lema propuesto es «Que brillen los recuerdos. No la pólvora.»
+Nueve escenas independientes: entrada nocturna con farol y luces trazadas, advertencia construida en SVG, hogar, refugio animal, ondas de tranquilidad, lista de emergencia, verbena, compromiso y cierre. Se reutiliza AmbientField, respetando movimiento reducido, pausa y visibilidad. Sin destellos bruscos ni audio obligatorio.
 
-## Recursos gráficos
-Las ocho ilustraciones definitivas WebP se encuentran en `public/assets/polvora/`, y la portada Open Graph en `public/assets/social/polvora-gacheta-v1.jpg`. Se conserva el SVG de respaldo para fallos de carga. Validar los mensajes de prevención y el número de emergencia con las autoridades locales antes de difusión institucional.
+Las ocho imágenes antiguas fueron reemplazadas y se añade farol.webp. Nueve WebP transparentes de 800 × 800, 1.302.274 bytes en total; el navegador carga la escena actual y precarga la siguiente. La portada del tablero usa una composición nocturna distinta a DDHH; Open Graph v2 se genera en build y conserva los logos originales.
+
+## Tarjetas
+Farol, Postal, Mosaico, Manifiesto, Recuerdos, Refugio, Boleto y Verbena. Canvas compartido para vista previa y exportación PNG 1080 × 1350; ambos logos institucionales provienen de los recursos existentes. Selector rápido, flechas, deslizamiento horizontal y sorpresa; compartir archivo nativo cuando esté soportado, si no descarga y copia el mensaje. No se envían los datos personales al servidor.
+
+Se mantienen los compromisos, anonimato, navegación y ruta. Validar orientaciones de emergencia con las autoridades locales antes de difusión institucional.

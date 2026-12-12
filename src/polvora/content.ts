@@ -5,8 +5,8 @@ export const scenes=[
     "title": "Que brillen los recuerdos.",
     "accent": "No la pólvora.",
     "body": "Celebremos la vida y cuidemos a quienes hacen especial cada encuentro.",
-    "image": "familia",
-    "color": "#57332d",
+    "image": "farol",
+    "color": "#182b40",
     "ink": "#fff4df",
     "highlight": "#ffd37a",
     "items": []

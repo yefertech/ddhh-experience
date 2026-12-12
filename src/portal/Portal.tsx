@@ -27,6 +27,16 @@ function ContactSheet(){
 }
 function CoverArt({campaign}:{campaign:Campaign}){
   const id='cover-'+campaign.id
+  if(campaign.id==='prevencion-polvora')return <div className="portal-cover portal-cover--lights">
+    <svg viewBox="0 0 480 380" aria-hidden="true" fill="none">
+      <path d="M0 36Q240 160 480 36" stroke="#c9ae78" strokeWidth="2"/>
+      {[0,1,2,3,4,5,6].map(i=>{const x=20+i*73,y=36+62*Math.sin(Math.PI*x/480);return <g key={i}><path d={'M'+x+' '+y+'v14'} stroke="#c9ae78" strokeWidth="2"/><circle cx={x} cy={y+22} r="15" fill="#ffd37a" opacity=".13"/><circle cx={x} cy={y+22} r="7" fill="#ffd37a"/></g>})}
+      <path d="M0 340Q110 272 245 333T480 325V380H0Z" fill="#234b4c"/>
+      <path d="M0 357Q130 307 260 356T480 348V380H0Z" fill="#38685c"/>
+      {[0,1,2,3,4].map(i=><path key={i} d={star} fill="#f7d66b" opacity=".8" transform={'translate('+[40,105,403,437,365][i]+' '+[190,268,151,263,311][i]+') scale('+[.36,.22,.46,.22,.26][i]+')'}/>)}
+    </svg>
+    <img src={asset(campaign.cover)} alt={campaign.coverAlt} width="800" height="800" decoding="async" onError={e=>{if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback='1';e.currentTarget.src=asset('assets/polvora/respaldo.svg')}}}/>
+  </div>
   return <div className="portal-cover">
     <svg viewBox="0 0 480 380" fill="none" aria-hidden="true">
       <defs>

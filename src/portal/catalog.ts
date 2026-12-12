@@ -31,6 +31,6 @@ export const campaigns:readonly Campaign[]=[
     palette:{surface:'#204d40',ink:'#f6f0dd',accent:'#f7d66b',muted:'#d6e4d0'}
   },
   {
-    id:'prevencion-polvora',href:'/campanas/prevencion-polvora/',title:'Celebra sin pólvora',category:'Prevención y cultura ciudadana',date:'2026-12',dateLabel:'Diciembre · 2026',headline:['Que brillen los recuerdos.','No la pólvora.'],description:'Junto a Don Cívico, descubre cómo proteger a tu familia, cuidar a los animales y celebrar sin riesgos.',format:'9 escenas · Experiencia interactiva',cover:'assets/polvora/familia.webp',coverAlt:'Don Cívico y su familia promueven celebraciones sin pólvora',palette:{surface:'#57332d',ink:'#fff4df',accent:'#f4c66c',muted:'#edd7bc'}
+    id:'prevencion-polvora',href:'/campanas/prevencion-polvora/',title:'Celebra sin pólvora',category:'Prevención y cultura ciudadana',date:'2026-12',dateLabel:'Diciembre · 2026',headline:['Que brillen los recuerdos.','No la pólvora.'],description:'Junto a Don Cívico, descubre cómo proteger a tu familia, cuidar a los animales y celebrar sin riesgos.',format:'9 escenas · Experiencia interactiva',cover:'assets/polvora/farol.webp',coverAlt:'Don Cívico saluda con un farol de luz cálida',palette:{surface:'#182b40',ink:'#fff4df',accent:'#f4c66c',muted:'#edd7bc'}
   }
 ]
