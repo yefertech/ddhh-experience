@@ -18,3 +18,6 @@ La rotulación fija se conserva en `resources/social/portada-texto.svg` como tra
 
 ## Portal y campañas
 El catálogo raíz tiene metadatos y portada social propios. Derechos Humanos conserva su imagen original y sus metadatos en `/campanas/derechos-humanos/`, servidos en HTML independiente. Los enlaces nuevos de QR y pacto apuntan a esa ruta. Los QR ya impresos con la raíz siguen llegando al portal, desde donde se abre la campaña.
+
+## NarrUX · Revelado fotográfico
+El portal usa `narrux-v1.jpg`, la marca trazada en `resources/social/narrux-wordmark.svg`, icono SVG propio y favicon/Apple PNG específicos. Derechos Humanos utiliza `ddhh-gacheta-2026-v3.jpg`: la familia sobre papel fotográfico, rotulación original y logos originales. Los JPEG anteriores se conservan para enlaces en caché. Ambos documentos HTML declaran título, descripción, sitio, imagen, dimensiones, texto alternativo, Twitter Card, URL canónica y URL de la imagen HTTPS. Se usa el dominio público configurado, el de producción de Netlify o el dominio histórico conocido como alternativa. No se modifica el nombre de archivos ni contenido de las tarjetas personales. Las portadas se generan durante dev/build sin fuentes del sistema ni dependencias nuevas.

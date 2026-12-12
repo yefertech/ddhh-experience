@@ -9,11 +9,20 @@ const asset=(path:string)=>import.meta.env.BASE_URL+path
 const star='M0 -22L5 -5L22 0L5 5L0 22L-5 5L-22 0L-5 -5Z'
 
 function PortalMark(){
-  return <svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
-    <rect x="10" y="9" width="27" height="32" rx="6" stroke="currentColor" strokeWidth="1.4" transform="rotate(-13 24 24)"/>
-    <rect x="13" y="6" width="26" height="32" rx="6" fill="#f7d66b" stroke="#153e33" strokeWidth="1.5" transform="rotate(10 26 22)"/>
-    <path d={star} fill="#153e33" transform="translate(26 22) scale(.46)"/>
-    <circle cx="39" cy="8" r="3" fill="#f6f0dd"/>
+  return <img src={asset('portal.svg')} width="48" height="48" alt="" aria-hidden="true"/>
+}
+function ContactSheet(){
+  return <svg className="portal-contact-sheet" viewBox="0 0 310 138" fill="none" aria-hidden="true">
+    <g stroke="#d6e4d0" opacity=".3"><path d="M5 104Q110 20 305 71"/><path d="M7 115Q115 32 303 83" strokeDasharray="2 6"/></g>
+    {[-1,0,1].map((n,i)=><g key={n} transform={'translate('+(62+i*91)+' 66) rotate('+[-12,5,12][i]+')'}>
+      <g className="portal-mini-print" style={{'--mini-delay':(i*120)+'ms'} as CSSProperties}>
+        <rect x="-34" y="-43" width="68" height="88" rx="2" fill="#f6f0dd"/>
+        <rect x="-28" y="-37" width="56" height="57" fill={['#c9dfea','#f7d66b','#d3e5ca'][i]}/>
+        {i===0?<path d="M-23 13l17-24 13 15 11-10 9 19z" fill="#416b83"/>:i===1?<path d={star} transform="translate(0 -9) scale(.75)" fill="#153e33"/>:<g stroke="#38664a" strokeWidth="2.5"><circle cy="-9" r="16"/><ellipse cy="-9" rx="25" ry="9" transform="rotate(-24 0 -9)"/></g>}
+        <path d="M-16 28h32M-9 34h18" stroke="#476d5c" strokeWidth="1.3" strokeLinecap="round"/>
+        <path d="M-14-48h28v13h-28z" fill="#91b5c3" opacity=".86"/>
+      </g>
+    </g>)}
   </svg>
 }
 function CoverArt({campaign}:{campaign:Campaign}){
@@ -43,11 +52,16 @@ function CoverArt({campaign}:{campaign:Campaign}){
     <img src={asset(campaign.cover)} alt={campaign.coverAlt} width="800" height="800" loading="eager" decoding="async"/>
   </div>
 }
-function CampaignCard({campaign}:{campaign:Campaign}){
+function CampaignCard({campaign,index}:{campaign:Campaign;index:number}){
   const {palette}=campaign
-  const style={'--campaign-surface':palette.surface,'--campaign-ink':palette.ink,'--campaign-accent':palette.accent,'--campaign-muted':palette.muted} as CSSProperties
+  const style={'--campaign-surface':palette.surface,'--campaign-ink':palette.ink,'--campaign-accent':palette.accent,'--campaign-muted':palette.muted,'--photo-angle':[-2,1.5,-1,2][index%4]+'deg','--photo-delay':(Math.min(index,8)*130)+'ms'} as CSSProperties
   return <article className="portal-campaign" style={style} data-campaign={campaign.id}>
     <a className="portal-campaign-link" href={campaign.href} aria-label={'Abrir '+campaign.title}>
+      <span className="portal-tape" aria-hidden="true"/>
+      <div className="portal-photo-window">
+        <div className="portal-developed"><CoverArt campaign={campaign}/></div>
+        <span className="portal-exposure" aria-hidden="true"/>
+      </div>
       <div className="portal-campaign-copy">
         <div className="portal-campaign-meta"><span>{campaign.category}</span><time dateTime={campaign.date}>{campaign.dateLabel}</time></div>
         <h3>{campaign.title}</h3>
@@ -55,7 +69,6 @@ function CampaignCard({campaign}:{campaign:Campaign}){
         <p className="portal-description">{campaign.description}</p>
         <div className="portal-campaign-bottom"><span>{campaign.format}</span><span className="portal-open">Vivir experiencia <ArrowUpRight size={19} aria-hidden="true"/></span></div>
       </div>
-      <CoverArt campaign={campaign}/>
     </a>
   </article>
 }
@@ -72,21 +85,28 @@ export function Portal(){
     update();visibility()
     return ()=>{media.removeEventListener('change',update);document.removeEventListener('visibilitychange',visibility)}
   },[])
+  const [revealed,setRevealed]=useState(false)
   const motion=!paused&&!reduced&&visible
-  return <main className="portal" data-motion={motion?'on':'off'}>
+  useEffect(()=>{
+    if(!motion){setRevealed(true);return}
+    if(revealed)return
+    const timeout=window.setTimeout(()=>setRevealed(true),1750+Math.min(Math.max(campaigns.length-1,0),8)*130)
+    return ()=>window.clearTimeout(timeout)
+  },[motion,revealed])
+  return <main className="portal" data-motion={motion?'on':'off'} data-reveal={revealed?'done':'developing'}>
     <AmbientField/>
     <div className="portal-shell">
       <header className="portal-header">
-        <div className="portal-brand"><PortalMark/><span>Experiencias<br/><strong>interactivas</strong></span></div>
+        <div className="portal-brand"><PortalMark/><span className="portal-wordmark">Narr<strong>UX</strong><small>Historias que se viven.</small></span></div>
         <button className="portal-motion" type="button" disabled={reduced} aria-pressed={paused||reduced} aria-label={reduced?'Movimiento reducido por preferencia del dispositivo':paused?'Activar animaciones':'Pausar animaciones'} onClick={()=>setPaused(value=>!value)}>{paused||reduced?<Play size={18}/>:<Pause size={18}/>}</button>
       </header>
       <section className="portal-intro" aria-labelledby="portal-title">
         <h1 id="portal-title">Historias que<br/><span>se viven.</span></h1>
-        <p>Campañas, ideas y presentaciones para explorar a tu ritmo. Cada historia, una forma distinta de conectar.</p>
+        <div className="portal-intro-side"><ContactSheet/><p>Campañas, ideas y presentaciones para explorar a tu ritmo. Cada historia, una forma distinta de conectar.</p></div>
       </section>
       <section className="portal-library" aria-labelledby="portal-library-title">
         <div className="portal-library-heading"><h2 id="portal-library-title"><Layers size={19} aria-hidden="true"/> Explora las experiencias</h2><span>{String(campaigns.length).padStart(2,'0')} {campaigns.length===1?'experiencia':'experiencias'}</span></div>
-        <div className="portal-grid">{campaigns.map(campaign=><CampaignCard key={campaign.id} campaign={campaign}/>)}</div>
+        <div className="portal-grid">{campaigns.map((campaign,index)=><CampaignCard key={campaign.id} campaign={campaign} index={index}/>)}</div>
       </section>
     </div>
   </main>

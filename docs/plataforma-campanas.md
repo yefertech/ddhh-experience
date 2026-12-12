@@ -1,4 +1,4 @@
-# Plataforma de campañas y presentaciones
+# NarrUX · Plataforma de campañas y presentaciones
 
 El portal es independiente de las campañas. La raíz `/` muestra exclusivamente experiencias publicadas. La primera es `/campanas/derechos-humanos/`, que mantiene su aplicación completa, controles y recursos. Se utiliza una arquitectura multipágina de Vite: cada entrada tiene HTML estático y un módulo propio, sin requerir backend ni un router adicional. Así los rastreadores sociales reciben los metadatos adecuados sin JavaScript y cada campaña carga solo su entrada y dependencias.
 
@@ -10,7 +10,7 @@ El portal es independiente de las campañas. La raíz `/` muestra exclusivamente
 4. Agregar una entrada en `src/portal/catalog.ts`: slug, enlace, título, fecha, categoría, portada, descripción y paleta. El catálogo renderiza automáticamente sus tarjetas; no es necesario alterar el JSX.
 5. Añadir regreso al catálogo, pruebas y revisar enlaces de recursos y QR de la campaña.
 
-La creación se hace por código, no hay todavía un editor visual, gestión de borradores ni publicación desde el navegador. El catálogo solo contiene campañas reales; las futuras se agregan cuando estén listas. El nombre final y el dominio se podrán definir por separado. Los recursos existentes, la firma de sesión y las exportaciones de DDHH conservan sus nombres.
+La creación se hace por código, no hay todavía un editor visual, gestión de borradores ni publicación desde el navegador. El catálogo solo contiene campañas reales; las futuras se agregan cuando estén listas. La marca es NarrUX; el dominio histórico se conserva hasta una migración controlada. Los recursos existentes, la firma de sesión y las exportaciones de DDHH conservan sus nombres.
 
 ## Diseño
 
@@ -20,4 +20,4 @@ El portal reutiliza AmbientField y las fuentes locales Space Grotesk y Manrope. 
 
 El dominio actual se mantiene. Los enlaces antiguos a la raíz llevan al catálogo; la tarjeta de DDHH abre el recorrido en un clic. Los QR nuevos de DDHH enlazan directamente a la campaña, no al catálogo. La dirección manual del QR sigue siendo configurable. Los enlaces sin ruta ya distribuidos no se pueden modificar retrospectivamente. Netlify conserva su configuración de publicación de dist.
 
-El catálogo cambia de una tarjeta editorial protagonista a una cuadrícula de dos columnas en escritorio cuando contiene más de una experiencia; en móvil conserva una columna. No se crean tarjetas vacías.
+El catálogo usa fotografías sobre papel crema, cintas semitransparentes e inclinaciones alternadas; una tarjeta centrada cuando hay una experiencia y una cuadrícula de hasta tres columnas cuando crece. En móvil conserva una columna. El revelado de exposición y contraste es finito; el balanceo es de 0,65 grados en nueve segundos y se pausa al enfocar o pasar el cursor. La pausa global y movimiento reducido muestran directamente el estado final. No se crean tarjetas vacías.

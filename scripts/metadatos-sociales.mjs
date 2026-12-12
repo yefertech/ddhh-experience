@@ -17,9 +17,9 @@ export function productionUrl(...candidates) {
 }
 
 export function socialMetadata(configured, deployed) {
-  const site = productionUrl(configured, deployed)
+  const site = productionUrl(configured, deployed, 'https://ddhh-experience.netlify.app/')
   return {
-    name: 'identidad-social-ddhh',
+    name: 'identidad-social-narrux',
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
@@ -34,6 +34,7 @@ export function socialMetadata(configured, deployed) {
           tags: [
             { tag: 'link', attrs: { rel: 'canonical', href: page }, injectTo: 'head' },
             { tag: 'meta', attrs: { property: 'og:url', content: page }, injectTo: 'head' },
+            { tag: 'meta', attrs: { name: 'twitter:url', content: page }, injectTo: 'head' },
             ...(image?[{ tag:'meta',attrs:{property:'og:image:secure_url',content:image},injectTo:'head' }]:[]),
           ],
         }

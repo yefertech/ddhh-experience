@@ -77,18 +77,70 @@ for(const [file,size] of [['favicon-32.png',32],['apple-touch-icon.png',180]]){
 }
 console.log('Identidad social: JPEG 1200×630 ('+Math.round(jpeg.length/1024)+' KB), favicon 32 y Apple 180 preparados.')
 
-// Portada social del catálogo: marca abierta, sin atribuir al portal una campaña concreta.
+
+/* Portadas de NarrUX: fotografías reveladas, cintas y campo ambiental.
+   La composición central (x 285..915) protege la marca en recortes cuadrados. */
 const hub=createCanvas(1200,630),g=hub.getContext('2d')
-const hubField=g.createLinearGradient(0,0,1200,630);hubField.addColorStop(0,'#102f28');hubField.addColorStop(1,'#29574a');g.fillStyle=hubField;g.fillRect(0,0,1200,630)
-for(const [x,y,r,color] of [[220,110,440,'rgba(81,140,101,.45)'],[950,505,470,'rgba(35,109,114,.55)']]){
-  const light=g.createRadialGradient(x,y,0,x,y,r);light.addColorStop(0,color);light.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=light;g.fillRect(0,0,1200,630)
+function ambient(context){
+  const field=context.createLinearGradient(0,0,1200,630);field.addColorStop(0,'#102f28');field.addColorStop(1,'#29574a');context.fillStyle=field;context.fillRect(0,0,1200,630)
+  for(const [x,y,r,color] of [[220,110,440,'rgba(81,140,101,.45)'],[950,505,470,'rgba(35,109,114,.55)'],[680,580,380,'rgba(170,153,80,.19)']]){
+    const light=context.createRadialGradient(x,y,0,x,y,r);light.addColorStop(0,color);light.addColorStop(1,'rgba(0,0,0,0)');context.fillStyle=light;context.fillRect(0,0,1200,630)
+  }
+  context.save();context.strokeStyle='#f6f0dd';context.globalAlpha=.19;context.lineWidth=1.4
+  for(let i=0;i<7;i++){context.beginPath();context.ellipse(600,340,245+i*25,120+i*12,(-24+i*8)*Math.PI/180,0,Math.PI*2);context.stroke()}
+  context.restore()
 }
-g.strokeStyle='#f6f0dd';g.globalAlpha=.25;g.lineWidth=1.5
-for(let i=0;i<7;i++){g.beginPath();g.ellipse(600,315,245+i*25,120+i*12,(-24+i*8)*Math.PI/180,0,Math.PI*2);g.stroke()}
-g.globalAlpha=1
-for(const [x,y,rotation,color] of [[540,325,-.24,'#d6e4d0'],[660,325,.22,'#edaa80'],[600,300,0,'#f7d66b']]){
-  g.save();g.translate(x,y);g.rotate(rotation);g.fillStyle=color;g.beginPath();g.roundRect(-115,-151,230,302,20);g.fill();g.strokeStyle='#153e33';g.lineWidth=3;g.stroke();g.restore()
+function photo(context,x,y,angle,color,kind){
+  context.save();context.translate(x,y);context.rotate(angle)
+  context.fillStyle='rgba(8,29,26,.32)';context.fillRect(-90,-104,190,248)
+  context.fillStyle=cream;context.fillRect(-96,-116,192,248)
+  context.fillStyle=color;context.fillRect(-84,-104,168,173)
+  context.fillStyle=ink;context.strokeStyle=ink;context.lineWidth=4
+  if(kind===0){context.beginPath();context.moveTo(-76,54);context.lineTo(-28,-37);context.lineTo(5,7);context.lineTo(42,-15);context.lineTo(76,54);context.closePath();context.fill()}
+  if(kind===1){context.beginPath();for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,r=i%2?15:62;const px=Math.cos(a)*r,py=-19+Math.sin(a)*r;if(i===0)context.moveTo(px,py);else context.lineTo(px,py)}context.closePath();context.fill()}
+  if(kind===2){context.beginPath();context.arc(0,-19,48,0,Math.PI*2);context.stroke();context.beginPath();context.ellipse(0,-19,70,24,-.4,0,Math.PI*2);context.stroke()}
+  context.lineWidth=3;context.lineCap='round';context.beginPath();context.moveTo(-37,88);context.lineTo(37,88);context.moveTo(-22,101);context.lineTo(22,101);context.stroke()
+  context.fillStyle='rgba(166,197,202,.90)';context.beginPath();context.moveTo(-36,-129);context.lineTo(35,-125);context.lineTo(33,-101);context.lineTo(-39,-105);context.closePath();context.fill()
+  context.restore()
 }
-g.save();g.translate(600,285);g.fillStyle='#153e33';g.beginPath();for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,r=i%2?18:75;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)g.moveTo(x,y);else g.lineTo(x,y)}g.closePath();g.fill();g.restore()
-g.strokeStyle='#153e33';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(543,387);g.lineTo(657,387);g.moveTo(565,407);g.lineTo(635,407);g.stroke()
-await writeFile(join(out,'experiencias.jpg'),await hub.encode('jpeg',90))
+ambient(g)
+const brand=await loadImage(await readFile(join(root,'resources/social/narrux-wordmark.svg')))
+g.drawImage(brand,365,49,470,129)
+photo(g,412,360,-.18,'#c9dfea',0)
+photo(g,788,360,.18,'#d3e5ca',2)
+photo(g,600,330,.045,'#f7d66b',1)
+const hubJpeg=await hub.encode('jpeg',90)
+await writeFile(join(out,'narrux-v1.jpg'),hubJpeg)
+await writeFile(join(out,'experiencias.jpg'),hubJpeg)
+// DDHH conserva su rotulación y sus logos propios; ahora la familia es
+// una fotografía sobre papel. Se mantienen intactos los JPEG v2 y anterior.
+const dd=createCanvas(1200,630),d=dd.getContext('2d')
+ambient(d)
+d.drawImage(lettering,0,0,1200,630)
+d.save();d.translate(600,365);d.rotate(-.025)
+d.fillStyle='rgba(8,29,26,.35)';d.fillRect(-268,-155,550,333)
+d.fillStyle=cream;d.fillRect(-275,-164,550,333)
+d.fillStyle='#245344';d.fillRect(-262,-151,524,282)
+d.save();d.beginPath();d.rect(-262,-151,524,282);d.clip()
+d.fillStyle=gold;d.beginPath();d.arc(0,-5,128,0,Math.PI*2);d.fill()
+d.strokeStyle='#f6f0dd';d.globalAlpha=.4;d.lineWidth=1.4
+for(let i=0;i<3;i++){d.beginPath();d.ellipse(0,-5,203+i*9,87+i*8,(-20+i*20)*Math.PI/180,0,Math.PI*2);d.stroke()}
+d.globalAlpha=1
+const fw=460,fh=fw*cropHeight/family.width
+d.drawImage(family,0,cropTop,family.width,cropHeight,-fw/2,-fh/2+7,fw,fh)
+d.restore()
+d.fillStyle='#a6c5ca';d.globalAlpha=.88;d.fillRect(-46,-175,92,23);d.globalAlpha=1
+d.strokeStyle='#416756';d.lineWidth=2;d.beginPath();d.moveTo(-35,148);d.lineTo(35,148);d.stroke();d.restore()
+// Área institucional separada del papel, sin cambiar los logos.
+d.fillStyle='#fff';d.fillRect(0,548,1200,82)
+function fit(context,img,x,y,w,h){const scale=Math.min(w/img.width,h/img.height);context.drawImage(img,x+(w-img.width*scale)/2,y+(h-img.height*scale)/2,img.width*scale,img.height*scale)}
+fit(d,alcaldia,330,556,250,66);fit(d,escuela,620,556,250,66)
+d.fillStyle='#dce3df';d.fillRect(599,565,1,48)
+await writeFile(join(out,'ddhh-gacheta-2026-v3.jpg'),await dd.encode('jpeg',90))
+const portalIcon=await loadImage(await readFile(join(root,'public/portal.svg')))
+for(const [file,size] of [['narrux-favicon-32.png',32],['narrux-apple-touch-icon.png',180]]){
+  const image=createCanvas(size,size);const context=image.getContext('2d')
+  context.fillStyle=ink;context.fillRect(0,0,size,size);context.drawImage(portalIcon,0,0,size,size)
+  await writeFile(join(out,file),await image.encode('png'))
+}
+console.log('NarrUX: portadas JPEG 1200×630 e iconos propios preparados.')

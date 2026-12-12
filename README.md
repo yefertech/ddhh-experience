@@ -1,10 +1,12 @@
-# Experiencias interactivas
+# NarrUX
 
-Historias que se viven. Portal de campañas y presentaciones digitales con identidad visual, SVG, movimiento y participación.
+![NarrUX — Historias que se viven](docs/brand/narrux-cover.svg)
+
+Historias que se viven. Portal de campañas y presentaciones digitales con identidad visual, SVG, movimiento y participación. Su catálogo evoca fotografías recién reveladas, sujetas con cinta sobre un campo ambiental.
 
 [Explorar el catálogo](https://ddhh-experience.netlify.app/) · [Crear una nueva presentación desde el código](docs/plataforma-campanas.md)
 
-La primera campaña publicada es Derechos Humanos de Gachetá (2026). Su documentación completa se conserva a continuación. El nombre comercial y del repositorio se mantienen pendientes de definición.
+La primera campaña publicada es Derechos Humanos de Gachetá (2026). Su documentación completa se conserva a continuación. La marca y el paquete se llaman NarrUX; el repositorio y dominio históricos se conservan hasta que se complete el cambio administrativo. Los enlaces de las campañas no cambian.
 
 ---
 
