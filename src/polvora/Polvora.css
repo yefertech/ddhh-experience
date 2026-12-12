@@ -47,3 +47,8 @@
 .pol-gallery .pol-actions{gap:7px}.pol-gallery .pol-actions button{padding:10px 13px;font-size:13px}
 @media(max-width:760px){.polvora[data-pol-scene=welcome] .pol-content{grid-template-columns:1fr;gap:7px}.pol-art{width:min(80vw,36dvh,340px)}.pol-art--welcome{width:min(82vw,40dvh,360px)}.pol-art--pledge{width:min(46vw,19dvh,175px)}.pol-logos{margin:10px auto 0}.pol-final{grid-template-columns:1fr}.pol-gallery{width:min(82vw,310px)}.pol-final .pol-copy h1{font-size:clamp(26px,7vw,38px)}.pol-final-message{text-align:left;margin-inline:auto;max-width:350px}.pol-final-message p{font-size:12px}.pol-final .pol-copy>p{font-size:13px}.pol-gallery-nav button{padding:6px 10px}.pol-gallery .pol-actions button{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.polvora *{animation:none!important;transition:none!important}}
+
+/* Riesgo: protagonista gráfico, sin repetir al personaje. */
+.pol-art--risk .pol-stage-svg{inset:0;width:100%;height:100%}
+.pol-risk-caption{position:absolute;bottom:2%;left:0;right:0;text-align:center;font-weight:800;font-size:clamp(13px,2vw,19px)}
+.polvora[data-motion=on] .pol-risk-caption{animation:pol-arrive .65s ease .95s both}

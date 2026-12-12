@@ -1,4 +1,4 @@
-import { createCanvas, loadImage } from '@napi-rs/canvas'
+import { createCanvas, loadImage, Path2D } from '@napi-rs/canvas'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -159,7 +159,11 @@ const pglow=p2.createRadialGradient(600,310,0,600,310,410);pglow.addColorStop(0,
 p2.strokeStyle='#bd9566';p2.lineWidth=3;p2.beginPath();p2.moveTo(0,35);p2.quadraticCurveTo(600,215,1200,35);p2.stroke()
 for(let i=0;i<11;i++){const x=50+i*110,y=35+90*(1-((x-600)/600)**2);p2.fillStyle='#ffd37a';p2.beginPath();p2.arc(x,y+10,9,0,Math.PI*2);p2.fill()}
 const lantern=await loadImage(join(root,'public/assets/polvora/farol.webp'))
-fit(p2,lantern,330,105,540,430)
+fit(p2,lantern,340,165,520,370)
+const pGlyphs={S:'M28 5H6V22H28V39H6',I:'M5 5H29M17 5V39M5 39H29',N:'M5 39V5L29 39V5',P:'M5 39V5H28V22H5','Ó':'M5 8H29V39H5ZM16 4L23 0',L:'M5 5V39H29',V:'M5 5L17 39L29 5',O:'M5 5H29V39H5Z',R:'M5 39V5H28V22H5M17 22L29 39',A:'M5 39L17 5L29 39M9 28H25'}
+p2.save();p2.translate(342,100);p2.strokeStyle='#fff4df';p2.lineWidth=3.6;p2.lineCap='round';p2.lineJoin='round'
+for(const [i,ch] of Array.from('SIN PÓLVORA').entries()){if(ch===' ')continue;const path=new Path2D(pGlyphs[ch]);p2.save();p2.translate(i*47,0);p2.stroke(path);p2.restore()}
+p2.restore()
 p2.fillStyle='#fff';p2.fillRect(0,548,1200,82);fit(p2,alcaldia,330,556,250,66);fit(p2,escuela,620,556,250,66)
 p2.fillStyle='#dce3df';p2.fillRect(599,565,1,48)
 await writeFile(join(out,'polvora-gacheta-v2.jpg'),await pol2.encode('jpeg',88))

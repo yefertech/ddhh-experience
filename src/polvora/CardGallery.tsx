@@ -12,6 +12,8 @@ export const designs=[
  {id:'refugio',name:'Refugio',bg:'#d4e7d1',ink:'#214b3d',accent:'#376c56',image:'animales'},
  {id:'boleto',name:'Boleto',bg:'#f3dfb4',ink:'#493929',accent:'#a13e34',image:'compromiso'},
  {id:'verbena',name:'Verbena',bg:'#243b56',ink:'#fff4df',accent:'#ffd37a',image:'celebracion'},
+ {id:'luz',name:'Luces',bg:'#efd4b8',ink:'#57332d',accent:'#b36b38',image:'infancia'},
+ {id:'cuidado',name:'Cuidado',bg:'#e2e9e5',ink:'#214b3d',accent:'#376c56',image:'emergencia'},
 ] as const
 type Design=typeof designs[number]
 const W=1080,H=1350
@@ -50,6 +52,13 @@ async function render(canvas:HTMLCanvasElement,d:Design,name:string,selected:num
   c.strokeStyle=d.accent;c.lineWidth=8;c.strokeRect(32,32,1016,1150);star(c,125,240,50,d.accent);star(c,955,580,50,d.accent);artBox=[75,180,930,505];panelColor='#fff4df'
  }else if(d.id==='refugio'){
   c.strokeStyle=d.accent;c.lineWidth=8;c.beginPath();c.moveTo(130,665);c.lineTo(130,365);c.lineTo(540,145);c.lineTo(950,365);c.lineTo(950,665);c.stroke();artBox=[130,215,820,470];panelColor='#edf5e6';panelInk=d.ink
+ }else if(d.id==='luz'){
+  for(let i=0;i<4;i++){c.strokeStyle=d.accent;c.lineWidth=3;c.beginPath();c.ellipse(540,425,430-i*35,235-i*17,0,Math.PI,2*Math.PI);c.stroke()}
+  artBox=[70,160,940,530];panel=[60,710,960,470];panelColor='#fff4e3';panelInk=d.ink
+ }else if(d.id==='cuidado'){
+  rect(c,48,158,984,540,'#bcd5c7',30);c.strokeStyle=d.accent;c.lineWidth=4;c.setLineDash([10,14]);c.strokeRect(70,180,940,496);c.setLineDash([])
+  for(let i=0;i<3;i++)star(c,108+i*430,205,20,d.accent)
+  artBox=[135,175,810,510];panel=[65,710,950,470];panelColor='#f7fbf3';panelInk=d.ink
  }else if(d.id==='boleto'){
   rect(c,45,155,990,1030,'#fff7e6',42);c.strokeStyle=d.accent;c.lineWidth=3;c.setLineDash([12,12]);c.beginPath();c.moveTo(80,705);c.lineTo(1000,705);c.stroke();c.setLineDash([]);artBox=[175,175,730,505];panel=[65,720,950,460];panelColor='#fff7e6';panelInk=d.ink
  }
