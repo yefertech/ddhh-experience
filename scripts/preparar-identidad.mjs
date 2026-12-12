@@ -144,3 +144,10 @@ for(const [file,size] of [['narrux-favicon-32.png',32],['narrux-apple-touch-icon
   await writeFile(join(out,file),await image.encode('png'))
 }
 console.log('NarrUX: portadas JPEG 1200×630 e iconos propios preparados.')
+
+// La portada definitiva se conserva si se han incorporado los assets locales.
+try{await readFile(join(out,'polvora-gacheta-v1.jpg'))}catch{
+ const campaign=createCanvas(1200,630),pc=campaign.getContext('2d');pc.fillStyle='#57332d';pc.fillRect(0,0,1200,630);
+ const symbol=await loadImage(join(root,'public/assets/polvora/respaldo.svg'));pc.drawImage(symbol,300,15,600,600);
+ await writeFile(join(out,'polvora-gacheta-v1.jpg'),await campaign.encode('jpeg',90));
+}

@@ -49,7 +49,7 @@ function CoverArt({campaign}:{campaign:Campaign}){
       <path d={star} transform="translate(103 288) scale(.55)" fill="var(--campaign-accent)"/>
       <circle cx="372" cy="282" r="4" fill="var(--campaign-accent)"/>
     </svg>
-    <img src={asset(campaign.cover)} alt={campaign.coverAlt} width="800" height="800" loading="eager" decoding="async"/>
+    <img src={asset(campaign.cover)} alt={campaign.coverAlt} width="800" height="800" loading="eager" decoding="async" onError={event=>{if(campaign.id==='prevencion-polvora'&&!event.currentTarget.dataset.fallback){event.currentTarget.dataset.fallback='true';event.currentTarget.src=asset('assets/polvora/respaldo.svg')}}}/>
   </div>
 }
 function CampaignCard({campaign,index}:{campaign:Campaign;index:number}){
