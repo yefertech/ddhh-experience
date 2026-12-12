@@ -8,3 +8,6 @@ Las ocho imágenes antiguas fueron reemplazadas y se añade farol.webp. Nueve We
 Farol, Postal, Mosaico, Manifiesto, Recuerdos, Refugio, Boleto, Verbena, Luces y Cuidado. Canvas compartido para vista previa y exportación PNG 1080 × 1350; ambos logos institucionales provienen de los recursos existentes. Selector rápido, flechas, deslizamiento horizontal y sorpresa; compartir archivo nativo cuando esté soportado, si no descarga y copia el mensaje. No se envían los datos personales al servidor.
 
 Se mantienen los compromisos, anonimato, navegación y ruta. Validar orientaciones de emergencia con las autoridades locales antes de difusión institucional.
+
+## Participación y persistencia
+El mural interactivo usa seis símbolos SVG y visualiza los compromisos elegidos. El nombre se solicita en el cierre y permite anonimato o edición posterior. Los nombres, compromisos y estilos de cada campaña se conservan localmente en el navegador, con claves independientes y migración de los datos anteriores de sesión. El recorrido empieza en la bienvenida y no activa audio automáticamente. No se guardan los PNG ni datos en un servidor.

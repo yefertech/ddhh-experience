@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Download, Share2, Shuffle } from 'lucide-react'
 import { imagePath, logos } from './Artwork'
 import { commitments } from './content'
+import { readLocal, writeLocal } from '../experience/localPreferences'
 
 export const designs=[
  {id:'farol',name:'Farol',bg:'#182b40',ink:'#fff4df',accent:'#ffd37a',image:'farol'},
@@ -77,9 +78,10 @@ async function render(canvas:HTMLCanvasElement,d:Design,name:string,selected:num
 }
 function png(canvas:HTMLCanvasElement){return new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('No se pudo exportar')),'image/png'))}
 export function CardGallery({name,selected,onNotice}:{name:string;selected:number[];onNotice:(s:string)=>void}){
- const [index,setIndex]=useState(0),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[open,setOpen]=useState(false)
+ const [index,setIndex]=useState(()=>Math.max(0,designs.findIndex(d=>d.id===readLocal('narrux:polvora:card-style:v2')))),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[open,setOpen]=useState(false)
  const canvas=useRef<HTMLCanvasElement>(null),swipe=useRef<number|null>(null)
  const d=designs[index]
+ useEffect(()=>writeLocal('narrux:polvora:card-style:v2',d.id),[d.id])
  useEffect(()=>{let cancelled=false;setReady(false);const target=canvas.current;if(!target)return;const staging=document.createElement('canvas');render(staging,d,name,selected).then(()=>{if(cancelled)return;target.width=W;target.height=H;target.getContext('2d')?.drawImage(staging,0,0);setReady(true)}).catch(()=>{if(!cancelled)onNotice('No se pudo preparar la tarjeta. Intenta cambiar el diseño.')});return()=>{cancelled=true}},[d,name,selected,onNotice])
  function change(delta:number){setIndex(i=>(i+delta+designs.length)%designs.length)}
  async function output(share:boolean){if(!canvas.current||!ready||busy)return;setBusy(true);try{const b=await png(canvas.current);const file=new File([b],d.id==='farol'?'Gacheta-sin-polvora.png':'Gacheta-sin-polvora-'+d.id+'.png',{type:'image/png'});const message=[name.trim()?name.trim()+' se compromete a celebrar sin pólvora.':'Me comprometo a celebrar sin pólvora.',...selected.map(i=>'✓ '+commitments[i]),'#GachetaSinPolvora'].join('\n');if(share&&navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],text:message,title:'Celebra sin pólvora'});onNotice('Tarjeta compartida.')}else{const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);if(share){try{await navigator.clipboard.writeText(message);onNotice('Tarjeta descargada y mensaje copiado.')}catch{onNotice('Tarjeta descargada para compartir.')}}else onNotice('Descarga iniciada.')}}catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))onNotice('No se pudo completar la acción. Intenta de nuevo.')}finally{setBusy(false)}}

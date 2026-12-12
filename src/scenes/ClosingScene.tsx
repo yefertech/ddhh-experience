@@ -8,6 +8,7 @@ import { CardIcon, ClosingMotif, ShareCard, PosterCard, CollageCard, ManifestoCa
 import { cardFile, downloadCard, embedCharacter, loadCardFonts, shareMessage } from './shareCard'
 import { CardGallery } from './CardGallery'
 import { CardCelebration, CELEBRATION_MS } from './CardCelebration'
+import { readLocal, writeLocal } from '../experience/localPreferences'
 import './ClosingScene.css'
 
 type Props={heading:RefObject<HTMLHeadingElement|null>;value:Commitment;signature:string|null;onSignature:(name:string|null)=>void;activeMotion:boolean}
@@ -19,13 +20,13 @@ const LAST_RANDOM_STYLE_KEY='ddhh-gacheta:last-random-card-style:v1'
 const fallbackStyles:Record<string,CardStyle>={}
 function readStyle(key:string):CardStyle|null{
   let value:string|null
-  try{value=sessionStorage.getItem(key)}
+  try{value=readLocal(key)??fallbackStyles[key]??null}
   catch{value=fallbackStyles[key]??null}
   return CARD_STYLES.find(variant=>variant===value)??null
 }
 function rememberStyle(key:string,value:CardStyle){
   fallbackStyles[key]=value
-  try{sessionStorage.setItem(key,value)}catch{/* La navegación interna conserva la elección en memoria. */}
+  try{writeLocal(key,value)}catch{/* La navegación interna conserva la elección en memoria. */}
 }
 function initialCardStyle():CardStyle{
   const preferred=readStyle(PREFERRED_STYLE_KEY)

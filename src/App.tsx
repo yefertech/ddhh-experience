@@ -15,6 +15,9 @@ import { AmbientField } from './artwork/AmbientField'
 import { OpeningCurtain } from './experience/OpeningCurtain'
 import { useSoundscape } from './experience/useSoundscape'
 import { JourneyContinue } from './experience/JourneyContinue'
+import { readLocal, writeLocal, readJSON, writeJSON } from './experience/localPreferences'
+import { rights } from './content/rights'
+import { getCommitmentSuggestions } from './content/commitments'
 import './App.css'
 
 const PrintQr = lazy(() => import('./components/PrintQr'))
@@ -63,9 +66,20 @@ function useMotionPreference() {
 }
 
 const SIGNATURE_KEY = 'ddhh-gacheta:signature:v1'
+const COMMITMENT_KEY='ddhh-gacheta:commitment:v1'
+function readCommitment():Commitment|null{
+  const raw=readJSON(COMMITMENT_KEY)
+  if(!raw||typeof raw!=='object')return null
+  const value=raw as Partial<Commitment>
+  if(!Array.isArray(value.suggestionIds)||value.suggestionIds.length>3||!value.suggestionIds.every(id=>typeof id==='string')||new Set(value.suggestionIds).size!==value.suggestionIds.length)return null
+  if(value.rightId===null&&value.suggestionIds.length===0)return emptyCommitment
+  if(!rights.some(right=>right.id===value.rightId))return null
+  const result=value as Commitment
+  return getCommitmentSuggestions(result).length===result.suggestionIds.length?result:null
+}
 function readSignature():string|null {
   try {
-    const value=sessionStorage.getItem(SIGNATURE_KEY)
+    const value=readLocal(SIGNATURE_KEY)
     return value===null?null:Array.from(value.trim().replace(/\s+/g,' ')).slice(0,32).join('')
   } catch { return null }
 }
@@ -73,19 +87,20 @@ export default function App() {
   const [scene, setScene] = useState<Scene>('welcome')
   const [welcomeHint, setWelcomeHint] = useState(true)
   const [rightIndex, setRightIndex] = useState(0)
-  const [commitment, setCommitment] = useState<Commitment>(emptyCommitment)
+  const [restoredCommitment]=useState(readCommitment)
+  const [commitment, setCommitment] = useState<Commitment>(()=>restoredCommitment??emptyCommitment)
   const [participationRights]=useState(()=>shuffledParticipationRights())
-  const participationInitialized=useRef(false)
+  const participationInitialized=useRef(restoredCommitment!==null)
+  useEffect(()=>{if(participationInitialized.current)writeJSON(COMMITMENT_KEY,commitment)},[commitment])
   const [pledgeAttempt,setPledgeAttempt]=useState(0)
   const canPersonalize=hasValidCommitment(commitment)
   const [signature, setSignature] = useState<string | null>(readSignature)
   // null: aún no ha elegido; '': eligió expresamente continuar sin nombre.
-  // El dato permanece únicamente en esta sesión del navegador.
+  // El dato permanece únicamente en este navegador, incluso tras cerrar la pestaña.
   const changeSignature = useCallback((name:string|null)=>{
     setSignature(name)
     try {
-      if(name===null)sessionStorage.removeItem(SIGNATURE_KEY)
-      else sessionStorage.setItem(SIGNATURE_KEY,name)
+      writeLocal(SIGNATURE_KEY,name)
     } catch { /* El estado React sigue funcionando si el navegador bloquea storage. */ }
   },[])
   const [paused, setPaused] = useState(false)

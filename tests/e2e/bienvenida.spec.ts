@@ -770,7 +770,7 @@ test('la firma confirmada se conserva al cambiar de derecho y al recargar; anón
   await page.getByRole('button',{name:'Revelar mi tarjeta'}).click()
   const active=page.locator('.card-stack-face[data-active="true"]')
   await expect(active.locator('[data-card-name]')).toContainText('Camilo Zaque')
-  expect(await page.evaluate(()=>sessionStorage.getItem('ddhh-gacheta:signature:v1'))).toBe('Camilo Zaque')
+  expect(await page.evaluate(()=>localStorage.getItem('ddhh-gacheta:signature:v1'))).toBe('Camilo Zaque')
   await page.getByRole('button',{name:'Cambiar mi derecho'}).click()
   await chooseManualRight(page,'paz')
   await page.locator('.pledge-chip').first().click()
@@ -787,7 +787,7 @@ test('la firma confirmada se conserva al cambiar de derecho y al recargar; anón
   await page.getByRole('button',{name:'Cambiar nombre'}).click()
   await expect(page.getByLabel('Tu nombre o apodo')).toHaveValue('Camilo Zaque')
   await page.getByRole('button',{name:'Continuar sin nombre'}).click()
-  expect(await page.evaluate(()=>sessionStorage.getItem('ddhh-gacheta:signature:v1'))).toBe('')
+  expect(await page.evaluate(()=>localStorage.getItem('ddhh-gacheta:signature:v1'))).toBe('')
   await page.getByRole('button',{name:'Cambiar mi derecho'}).click()
   await page.getByRole('button',{name:'Tarjeta compartible',exact:true}).click()
   await expect(page.getByLabel('Tu nombre o apodo')).toHaveCount(0)
@@ -986,7 +986,7 @@ test('diseño aleatorio al entrar y preferencia solo tras cambiar de tarjeta',as
   const stage=page.locator('.closing-experience')
   const preferred='ddhh-gacheta:card-style:v1'
   const last='ddhh-gacheta:last-random-card-style:v1'
-  const read=(key:string)=>page.evaluate(k=>sessionStorage.getItem(k),key)
+  const read=(key:string)=>page.evaluate(k=>localStorage.getItem(k),key)
   async function returnToCard(){
     await page.getByRole('button',{name:'Cambiar mi derecho'}).click()
     await page.getByRole('button',{name:'Tarjeta compartible',exact:true}).click()
@@ -1060,7 +1060,7 @@ test('la selección inicial puede alcanzar el último diseño sin intervención'
   await page.getByRole('button',{name:'Continuar sin nombre'}).click()
   await expect(page.locator('.card-stack-face[data-active="true"]')).toHaveAttribute('data-face','cover')
   await expect(page.locator('.closing-experience')).toHaveAttribute('data-card-ready','true',{timeout:20000})
-  expect(await page.evaluate(()=>sessionStorage.getItem('ddhh-gacheta:card-style:v1'))).toBeNull()
+  expect(await page.evaluate(()=>localStorage.getItem('ddhh-gacheta:card-style:v1'))).toBeNull()
 })
 
 test('identidad social: metadatos en HTML sin React e imágenes estáticas',async({request,page})=>{
@@ -1122,14 +1122,14 @@ test('galería rápida: diez miniaturas, selección directa, sorpresa, foco y de
   await page.keyboard.press('Escape')
   await expect(modal).toHaveCount(0)
   await expect(trigger).toBeFocused()
-  expect(await page.evaluate(k=>sessionStorage.getItem(k),preferred)).toBeNull()
+  expect(await page.evaluate(k=>localStorage.getItem(k),preferred)).toBeNull()
   await trigger.click()
   await modal.getByRole('button',{name:'Ver diseño Portada'}).click()
   await expect(modal).toHaveCount(0)
   await expect(active).toHaveAttribute('data-face','cover')
   await expect(active.locator('[data-card-name]')).toContainText('Camilo')
   await expect(stage).toHaveAttribute('data-card-ready','true')
-  expect(await page.evaluate(k=>sessionStorage.getItem(k),preferred)).toBe('cover')
+  expect(await page.evaluate(k=>localStorage.getItem(k),preferred)).toBe('cover')
   const pending=page.waitForEvent('download')
   await page.getByRole('button',{name:'Descargar PNG'}).click()
   expect((await pending).suggestedFilename()).toBe('DDHH-Gacheta-2026-cover.png')
