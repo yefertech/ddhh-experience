@@ -17,7 +17,8 @@ function pictograms(c:CanvasRenderingContext2D,color:string){
 }
 function sceneArt(c:CanvasRenderingContext2D,index:number,art:HTMLImageElement|null,x:number,y:number,w:number,h:number){
  const s=scenes[index],a=s.highlight
- c.save();c.translate(x,y);c.scale(w/1080,h/480)
+ const scale=Math.min(w/1080,h/480)
+ c.save();c.translate(x+(w-1080*scale)/2,y+(h-480*scale)/2);c.scale(scale,scale)
  const glow=c.createRadialGradient(540,245,30,540,245,510);glow.addColorStop(0,a+'3b');glow.addColorStop(1,a+'00');c.fillStyle=glow;c.fillRect(0,0,1080,480)
  if(s.id==='risk')pictograms(c,a)
  else{
