@@ -19,7 +19,7 @@ for (const viewport of viewports) {
   test('escenas dentro de pantalla ' + viewport.width + 'x' + viewport.height, async ({ page }) => {
     await page.setViewportSize(viewport)
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
+    await page.goto('/campanas/derechos-humanos/')
     await page.evaluate(() => document.fonts.ready)
     const assertFit = async () => {
       const sizes = await page.evaluate(() => {
@@ -150,7 +150,7 @@ for (const viewport of viewports) {
 
 test('control de movimiento y navegación', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button', { name: 'Pausar animaciones' }).click()
   await expect(page.locator('main')).toHaveAttribute('data-motion', 'off')
   await expect(page.locator('.ambient-blob').first()).toHaveCSS('animation-name', 'none')
@@ -165,7 +165,7 @@ test('control de movimiento y navegación', async ({ page }) => {
 test('navegación vertical mediante teclado, rueda y gestos', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   const heading = page.getByRole('heading', { level: 1 })
   await expect(heading).toBeVisible()
   await heading.focus()
@@ -195,7 +195,7 @@ test('navegación vertical mediante teclado, rueda y gestos', async ({ page }) =
 
 test('apertura cinematográfica antes de la coreografía y solo una vez por carga', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   const main = page.locator('main')
   await expect(main).toHaveAttribute('data-opening', 'true')
   await expect(page.locator('.opening-curtain')).toHaveCount(1)
@@ -215,7 +215,7 @@ test('apertura cinematográfica antes de la coreografía y solo una vez por carg
 
 test('la preferencia de movimiento reducido omite el telón', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('main')).toHaveAttribute('data-opening', 'false')
   await expect(page.locator('.opening-curtain')).toHaveCount(0)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -223,7 +223,7 @@ test('la preferencia de movimiento reducido omite el telón', async ({ page }) =
 
 test('historia construida por etapas y contador animado', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('main')).toHaveAttribute('data-opening', 'false')
   await page.getByRole('button', { name: 'Continuar recorrido' }).click()
   await expect(page.getByRole('heading', { name: 'Todo comenzó hace 78 años.' })).toBeVisible()
@@ -244,7 +244,7 @@ test('historia construida por etapas y contador animado', async ({ page }) => {
 
 test('universalidad: las personas se construyen antes de conectarse', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('main')).toHaveAttribute('data-opening', 'false')
   await page.getByRole('button', { name: 'Continuar recorrido' }).click()
   await page.getByRole('button', { name: 'Continuar a la universalidad' }).click()
@@ -264,7 +264,7 @@ test('universalidad: las personas se construyen antes de conectarse', async ({ p
 
 test('cotidianidad: paisaje, lugares, caminos y personas se construyen en secuencia', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('main')).toHaveAttribute('data-opening', 'false')
   await page.getByRole('button', { name: 'Cotidianidad', exact: true }).click()
   await expect(page.locator('.day-landscape')).toHaveCSS('animation-name', 'day-landscape-in')
@@ -291,7 +291,7 @@ test('cotidianidad: paisaje, lugares, caminos y personas se construyen en secuen
 test('derechos: desplazamiento nativo, teclado, rueda y retorno a la misma temática', async ({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Derechos',exact:true}).click()
   await expect(page.locator('.right-world[data-active="true"]')).toHaveAttribute('data-right','recreacion-deporte')
   await page.keyboard.press('ArrowRight')
@@ -314,7 +314,7 @@ test('derechos: desplazamiento nativo, teclado, rueda y retorno a la misma temá
 })
 test('derechos: SVG y personaje original se animan solo en el mundo activo', async ({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('main')).toHaveAttribute('data-opening','false')
   await page.getByRole('button',{name:'Derechos',exact:true}).click()
   const active=page.locator('.right-world[data-active="true"]')
@@ -330,7 +330,7 @@ test('derechos: SVG y personaje original se animan solo en el mundo activo', asy
 
 test('territorio: cuatro planos, fragmentos y composición final accesible', async ({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('main')).toHaveAttribute('data-opening','false')
   await page.getByRole('button',{name:'Identidad territorial',exact:true}).click()
   const rural=page.locator('[data-territory-act="rural"]')
@@ -359,7 +359,7 @@ test('territorio: cuatro planos, fragmentos y composición final accesible', asy
 test('participación: selección voluntaria, acciones relacionadas, azar y conservación', async ({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await expect(page.locator('.pledge-chip[aria-pressed="true"]')).toHaveCount(3)
   await chooseManualRight(page,'paz')
@@ -395,7 +395,7 @@ test('participación: selección voluntaria, acciones relacionadas, azar y conse
 })
 test('participación: pistas animadas y opciones accesibles sin movimiento', async ({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('main')).toHaveAttribute('data-opening','false')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await expect(page.locator('.pledge-swipe .pledge-finger')).toHaveCSS('animation-name','pledge-swipe')
@@ -410,7 +410,7 @@ test('participación: pistas animadas y opciones accesibles sin movimiento', asy
 test('cierre: compromiso requerido, firma opcional, descarga real y compartir nativo',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await expect(page.getByRole('button',{name:'Crea tu tarjeta'})).toBeVisible()
   await chooseManualRight(page,'paz')
@@ -506,7 +506,7 @@ test('cierre: compromiso requerido, firma opcional, descarga real y compartir na
 test('cierre requiere derecho y compromiso por cualquier vía',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   const main=page.locator('main.experience')
   const cta=page.getByRole('button',{name:/Crea tu tarjeta/})
   const alert=page.locator('#pledge-validation-message')
@@ -552,7 +552,7 @@ test('cierre requiere derecho y compromiso por cualquier vía',async({page})=>{
 
 test('tarjeta editorial: nombre largo, tres acciones y derecho largo sin solapamiento',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await chooseManualRight(page,'libertad-cultos-religion')
   for(const id of ['respeto','libertad','convivencia'])await page.locator('.pledge-chip[data-suggestion="'+id+'"]').click()
@@ -576,7 +576,7 @@ test('tarjeta editorial: nombre largo, tres acciones y derecho largo sin solapam
 test('pila de tarjetas: flechas, gesto, teclado y descarga del diseño activo',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await chooseManualRight(page,'educacion')
   await page.locator('.pledge-chip').first().click()
@@ -691,7 +691,7 @@ test('pila de tarjetas: flechas, gesto, teclado y descarga del diseño activo',a
 test('collage: nombre largo y tres recortes sin desbordar, también anónimo',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await chooseManualRight(page,'libertad-cultos-religion')
   for(const id of ['respeto','libertad','convivencia'])await page.locator('.pledge-chip[data-suggestion="'+id+'"]').click()
@@ -727,7 +727,7 @@ test('titulares completos en los diez diseños: 11 derechos con nombre largo',as
   test.setTimeout(150000)
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   const entries=[
     ['recreacion-deporte','Derecho a la recreación y el deporte'],
     ['vida-digna','Derecho a la vida digna'],['vejez-digna','Derecho a una vejez digna'],
@@ -761,7 +761,7 @@ test('titulares completos en los diez diseños: 11 derechos con nombre largo',as
 
 test('la firma confirmada se conserva al cambiar de derecho y al recargar; anónimo también',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await chooseManualRight(page,'educacion')
   await page.locator('.pledge-chip').first().click()
@@ -803,7 +803,7 @@ test('descripción de libre expresión sin la frase anterior ni enlaces',async({
     Object.defineProperty(navigator,'canShare',{value:(data:ShareData)=>Boolean(data.files?.length),configurable:true})
     Object.defineProperty(navigator,'share',{value:async(data:ShareData)=>{Object.defineProperty(window,'__lastShare',{value:data,configurable:true})},configurable:true})
   })
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await chooseManualRight(page,'libre-expresion')
   await page.locator('.pledge-chip[data-suggestion="verificar"]').click()
@@ -826,7 +826,7 @@ test('afiche QR: abre sin cambiar escena, usa URL pública, exporta carta y llam
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.addInitScript(()=>{window.print=()=>{document.body.dataset.printCalled='true'}})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'QR para imprimir'}).click()
   const dialog=page.getByRole('dialog',{name:'Los derechos nos conectan.'})
   await expect(dialog).toBeVisible()
@@ -867,7 +867,7 @@ test('afiche QR: abre sin cambiar escena, usa URL pública, exporta carta y llam
 test('acceso directo de bienvenida a compromiso y ayuda temporal',async({page})=>{
   await page.setViewportSize({width:320,height:568})
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   const hint=page.locator('#welcome-card-hint')
   const shortcut=page.getByRole('button',{name:/Crea tu tarjeta/})
   await expect(hint).toBeVisible()
@@ -892,7 +892,7 @@ test('acceso directo de bienvenida a compromiso y ayuda temporal',async({page})=
 test('Raíces y Correspondencia: firma inferior, tres compromisos, nombre opcional y fecha al pie',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:/Crea tu tarjeta/}).click()
   await chooseManualRight(page,'libertad-cultos-religion')
   for(const chip of (await page.locator('.pledge-chip').all()).slice(0,3))await chip.click()
@@ -931,7 +931,7 @@ test('Mosaico, Trama y Portada: composición adaptable, fuentes locales y firma 
   test.setTimeout(90000)
   await page.setViewportSize({width:320,height:568})
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:/Crea tu tarjeta/}).click()
   await chooseManualRight(page,'libertad-cultos-religion')
   for(const chip of (await page.locator('.pledge-chip').all()).slice(0,3))await chip.click()
@@ -981,7 +981,7 @@ test('diseño aleatorio al entrar y preferencia solo tras cambiar de tarjeta',as
   // Sorteo determinista: índice 0 del conjunto disponible, que excluye
   // la última tarjeta aleatoria. No se altera el código de producción.
   await page.addInitScript(()=>{Math.random=()=>0})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   const active=page.locator('.card-stack-face[data-active="true"]')
   const stage=page.locator('.closing-experience')
   const preferred='ddhh-gacheta:card-style:v1'
@@ -1052,7 +1052,7 @@ test('diseño aleatorio al entrar y preferencia solo tras cambiar de tarjeta',as
 test('la selección inicial puede alcanzar el último diseño sin intervención',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.addInitScript(()=>{Math.random=()=>.9999})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await chooseManualRight(page,'educacion')
   await page.locator('.pledge-chip').first().click()
@@ -1064,7 +1064,7 @@ test('la selección inicial puede alcanzar el último diseño sin intervención'
 })
 
 test('identidad social: metadatos en HTML sin React e imágenes estáticas',async({request,page})=>{
-  const response=await request.get('/')
+  const response=await request.get('/campanas/derechos-humanos/')
   const html=await response.text()
   expect(response.ok()).toBeTruthy()
   expect(html).toMatch(/property="og:image" content="[^"]*\/assets\/social\/ddhh-gacheta-2026-v2\.jpg"/)
@@ -1082,7 +1082,7 @@ test('identidad social: metadatos en HTML sin React e imágenes estáticas',asyn
   expect(bytes.length).toBeLessThan(500000)
   const legacy=await request.get('/assets/social/ddhh-gacheta-2026.jpg')
   expect((await legacy.body()).equals(bytes)).toBeTruthy()
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   for(const [file,w,h] of [['ddhh-gacheta-2026-v2.jpg',1200,630],['favicon-32.png',32,32],['apple-touch-icon.png',180,180]] as const){
     const dimensions=await page.evaluate(async file=>{
       const img=new Image()
@@ -1099,7 +1099,7 @@ test('galería rápida: diez miniaturas, selección directa, sorpresa, foco y de
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.addInitScript(()=>{Math.random=()=>0})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await chooseManualRight(page,'educacion')
   await page.locator('.pledge-chip').first().click()
@@ -1165,7 +1165,7 @@ test('paisaje sonoro: opt-in, fragmentos originales, silencio y navegación',asy
   })
   const stops=()=>page.evaluate(()=>(window as Window&{__ddhhStops:number}).__ddhhStops)
   const starts=()=>page.evaluate(()=>(window as Window&{__ddhhStarts:number[]}).__ddhhStarts.slice())
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   const activate=page.getByRole('button',{name:'Activar paisaje sonoro'})
   await expect(activate).toHaveAttribute('aria-pressed','false')
   await page.getByRole('button',{name:'Historia',exact:true}).click()
@@ -1219,7 +1219,7 @@ test('celebración de tarjeta: convergencia, cierre voluntario, sorpresa conserv
     Math.random=()=>.9999
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true})
   })
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('.experience')).toHaveAttribute('data-opening','false',{timeout:10000})
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await chooseManualRight(page,'educacion')
@@ -1265,7 +1265,7 @@ test('celebración: movimiento reducido y copia fallida sin confirmación falsa'
   await page.addInitScript(()=>{
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new Error('denied')}},configurable:true})
   })
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await chooseManualRight(page,'educacion')
   await page.locator('.pledge-chip').first().click()
@@ -1282,7 +1282,7 @@ test('celebración: movimiento reducido y copia fallida sin confirmación falsa'
 test('guía de selección animada, sin bloquear la navegación educativa',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'no-preference'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('.experience')).toHaveAttribute('data-opening','false',{timeout:10000})
   await page.getByRole('button',{name:'Compromiso personal',exact:true}).click()
   await page.getByRole('button',{name:'Borrar elección'}).click()
@@ -1300,7 +1300,7 @@ test('guía de selección animada, sin bloquear la navegación educativa',async(
 test('bienvenida y azar: gestos claros, dado centrado y tres compromisos editables',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'no-preference'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('.experience')).toHaveAttribute('data-opening','false',{timeout:10000})
   await expect(page.locator('.welcome-swipe-finger')).toHaveCSS('animation-name','welcome-swipe-up')
   await page.getByRole('button',{name:'Pausar animaciones'}).click()
@@ -1339,7 +1339,7 @@ test('participación: propuesta inicial aleatoria, orden estable y edición resp
     const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'})
     try{
       await page.addInitScript(n=>{Math.random=()=>n},seed)
-      await page.goto('/')
+      await page.goto('/campanas/derechos-humanos/')
       await page.getByRole('button',{name:'Tarjeta compartible',exact:true}).click()
       await expect(page.locator('main')).toHaveAttribute('data-scene','participation')
       const tokens=page.locator('.pledge-right')
@@ -1386,7 +1386,7 @@ test('la flecha se transforma al terminar cada escena, sin bloquear el avance',a
   test.setTimeout(90000)
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'no-preference'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('main')).toHaveAttribute('data-opening','false',{timeout:10000})
   const button=page.locator('.journey-continue')
   const label=button.locator('.journey-label')
@@ -1432,7 +1432,7 @@ test('la flecha se transforma al terminar cada escena, sin bloquear el avance',a
 })
 test('continuar: acceso temprano, pausa y movimiento reducido',async({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('main')).toHaveAttribute('data-opening','false',{timeout:10000})
   await page.getByRole('button',{name:'Historia',exact:true}).click()
   const button=page.locator('.journey-continue')

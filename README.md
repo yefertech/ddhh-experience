@@ -1,5 +1,15 @@
+# Experiencias interactivas
+
+Historias que se viven. Portal de campañas y presentaciones digitales con identidad visual, SVG, movimiento y participación.
+
+[Explorar el catálogo](https://ddhh-experience.netlify.app/) · [Crear una nueva presentación desde el código](docs/plataforma-campanas.md)
+
+La primera campaña publicada es Derechos Humanos de Gachetá (2026). Su documentación completa se conserva a continuación. El nombre comercial y del repositorio se mantienen pendientes de definición.
+
+---
+
 <div align="center">
-  <a href="https://ddhh-experience.netlify.app/">
+  <a href="https://ddhh-experience.netlify.app/campanas/derechos-humanos/">
     <img src="docs/brand/readme-cover.svg" alt="Diferentes historias. Los mismos derechos. Gachetá, 10 de diciembre de 2026." width="100%" />
   </a>
 
@@ -9,10 +19,10 @@
   <p>10 de diciembre de 2026 · 78 años de la Declaración Universal de los Derechos Humanos</p>
 
   <p>
-    <a href="https://ddhh-experience.netlify.app/"><img alt="Vivir la experiencia" src="https://img.shields.io/badge/Vivir_la_experiencia-153e33?style=for-the-badge&logo=netlify&logoColor=f4d36e" /></a>
+    <a href="https://ddhh-experience.netlify.app/campanas/derechos-humanos/"><img alt="Vivir la experiencia" src="https://img.shields.io/badge/Vivir_la_experiencia-153e33?style=for-the-badge&logo=netlify&logoColor=f4d36e" /></a>
     <a href="https://github.com/yefertech/ddhh-experience/actions/workflows/validar-experiencia.yml"><img alt="Validar experiencia" src="https://github.com/yefertech/ddhh-experience/actions/workflows/validar-experiencia.yml/badge.svg?branch=main" /></a>
   </p>
-  <p><a href="https://ddhh-experience.netlify.app/">Abrir micrositio</a> · <a href="#el-recorrido">El recorrido</a> · <a href="#desarrollo-local">Desarrollo local</a> · <a href="#documentación">Documentación</a></p>
+  <p><a href="https://ddhh-experience.netlify.app/campanas/derechos-humanos/">Abrir micrositio</a> · <a href="#el-recorrido">El recorrido</a> · <a href="#desarrollo-local">Desarrollo local</a> · <a href="#documentación">Documentación</a></p>
 </div>
 
 ---
@@ -219,7 +229,7 @@ Los documentos de cada escena registran también su evolución; el código de la
   <h3>Los derechos humanos también se construyen con pequeñas acciones.</h3>
   <p>Alcaldía Municipal de Gachetá · Escuela de Cultura Ciudadana<br/>Gachetá, Cundinamarca · Colombia</p>
   <p><strong>#DDHHGacheta</strong></p>
-  <p><a href="https://ddhh-experience.netlify.app/">Vive la experiencia</a> · <a href="https://github.com/yefertech">YeferTech</a></p>
+  <p><a href="https://ddhh-experience.netlify.app/campanas/derechos-humanos/">Vive la experiencia</a> · <a href="https://github.com/yefertech">YeferTech</a></p>
 </div>
 
 ### Continuar el recorrido

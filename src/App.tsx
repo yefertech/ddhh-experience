@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
-import { Pause, Play, CreditCard, Pencil, QrCode, Volume2, VolumeX, FilePenLine } from 'lucide-react'
+import { Pause, Play, CreditCard, Pencil, QrCode, Volume2, VolumeX, FilePenLine, ArrowLeft } from 'lucide-react'
 import { DonCivico } from './components/DonCivico'
 import { WelcomeArtwork } from './artwork/ExperienceArtwork'
 import { HistoryArtwork, HistoryCopy } from './scenes/HistoryScene'
@@ -258,6 +258,7 @@ export default function App() {
       <AmbientField />
       <div className="experience-texture" aria-hidden="true" />
       <header className="experience-header" inert={opening}>
+        <a className="icon-control campaign-back" href="/" aria-label="Volver a las experiencias" title="Volver a las experiencias"><ArrowLeft size={19} strokeWidth={1.7} aria-hidden="true"/></a>
         <div className="header-controls">
           <button ref={pactButton} className="icon-control" type="button" aria-label="Afiche de compromiso" title="Afiche de compromiso" aria-haspopup="dialog" aria-expanded={pactOpen} disabled={qrOpen} onClick={()=>setPactOpen(true)}><FilePenLine size={19} strokeWidth={1.7} aria-hidden="true"/></button>
           <button ref={qrButton} disabled={pactOpen} className="icon-control" type="button" aria-label="QR para imprimir" title="QR para imprimir" aria-haspopup="dialog" aria-expanded={qrOpen} onClick={()=>setQrOpen(true)}><QrCode size={19} strokeWidth={1.7} aria-hidden="true"/></button>

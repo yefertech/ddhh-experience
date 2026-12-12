@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { ArrowUpRight, Layers, Pause, Play } from 'lucide-react'
+import { AmbientField } from '../artwork/AmbientField'
+import { campaigns, type Campaign } from './catalog'
+import './Portal.css'
+
+const asset=(path:string)=>import.meta.env.BASE_URL+path
+const star='M0 -22L5 -5L22 0L5 5L0 22L-5 5L-22 0L-5 -5Z'
+
+function PortalMark(){
+  return <svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
+    <rect x="10" y="9" width="27" height="32" rx="6" stroke="currentColor" strokeWidth="1.4" transform="rotate(-13 24 24)"/>
+    <rect x="13" y="6" width="26" height="32" rx="6" fill="#f7d66b" stroke="#153e33" strokeWidth="1.5" transform="rotate(10 26 22)"/>
+    <path d={star} fill="#153e33" transform="translate(26 22) scale(.46)"/>
+    <circle cx="39" cy="8" r="3" fill="#f6f0dd"/>
+  </svg>
+}
+function CoverArt({campaign}:{campaign:Campaign}){
+  const id='cover-'+campaign.id
+  return <div className="portal-cover">
+    <svg viewBox="0 0 480 380" fill="none" aria-hidden="true">
+      <defs>
+        <clipPath id={id+'-disc'}><circle cx="240" cy="188" r="130"/></clipPath>
+        <pattern id={id+'-dots'} width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#153e33" opacity=".23"/></pattern>
+      </defs>
+      <g className="portal-orbits" stroke="currentColor">
+        {[0,1,2,3,4].map(i=><ellipse key={i} cx="240" cy="188" rx={176+i*8} ry={115+i*7} transform={'rotate('+(-28+i*14)+' 240 188)'} opacity={i%2?.18:.46} strokeDasharray={i%2?'2 7':undefined}/>)}
+      </g>
+      <circle cx="240" cy="188" r="130" fill="var(--campaign-accent)"/>
+      <g clipPath={'url(#'+id+'-disc)'}>
+        <rect x="110" y="58" width="260" height="260" fill={'url(#'+id+'-dots)'}/>
+        <path d="M95 233Q160 155 240 230T390 220V330H95Z" fill="#ec9e70"/>
+        <path d="M95 260Q170 204 240 261T390 250V330H95Z" fill="#e9b64f"/>
+        <path d="M95 288Q170 232 240 289T390 279V330H95Z" fill="#1f5b46"/>
+        {[0,1,2,3].map(i=><path key={i} d={'M95 '+(285+i*9)+'Q170 '+(229+i*9)+' 240 '+(286+i*9)+'T390 '+(276+i*9)} stroke="#f6f0dd" opacity=".5"/>)}
+      </g>
+      <circle cx="240" cy="188" r="141" stroke="var(--campaign-accent)" strokeDasharray="2 7" opacity=".65"/>
+      <path className="portal-spark" d={star} transform="translate(376 83)" fill="var(--campaign-ink)"/>
+      <path d={star} transform="translate(103 288) scale(.55)" fill="var(--campaign-accent)"/>
+      <circle cx="372" cy="282" r="4" fill="var(--campaign-accent)"/>
+    </svg>
+    <img src={asset(campaign.cover)} alt={campaign.coverAlt} width="800" height="800" loading="eager" decoding="async"/>
+  </div>
+}
+function CampaignCard({campaign}:{campaign:Campaign}){
+  const {palette}=campaign
+  const style={'--campaign-surface':palette.surface,'--campaign-ink':palette.ink,'--campaign-accent':palette.accent,'--campaign-muted':palette.muted} as CSSProperties
+  return <article className="portal-campaign" style={style} data-campaign={campaign.id}>
+    <a className="portal-campaign-link" href={campaign.href} aria-label={'Abrir '+campaign.title}>
+      <div className="portal-campaign-copy">
+        <div className="portal-campaign-meta"><span>{campaign.category}</span><time dateTime={campaign.date}>{campaign.dateLabel}</time></div>
+        <h3>{campaign.title}</h3>
+        <p className="portal-campaign-headline">{campaign.headline[0]} <strong>{campaign.headline[1]}</strong></p>
+        <p className="portal-description">{campaign.description}</p>
+        <div className="portal-campaign-bottom"><span>{campaign.format}</span><span className="portal-open">Vivir experiencia <ArrowUpRight size={19} aria-hidden="true"/></span></div>
+      </div>
+      <CoverArt campaign={campaign}/>
+    </a>
+  </article>
+}
+export function Portal(){
+  const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [paused,setPaused]=useState(false)
+  const [visible,setVisible]=useState(()=>!document.hidden)
+  useEffect(()=>{
+    const media=window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update=()=>setReduced(media.matches)
+    const visibility=()=>setVisible(!document.hidden)
+    media.addEventListener('change',update)
+    document.addEventListener('visibilitychange',visibility)
+    update();visibility()
+    return ()=>{media.removeEventListener('change',update);document.removeEventListener('visibilitychange',visibility)}
+  },[])
+  const motion=!paused&&!reduced&&visible
+  return <main className="portal" data-motion={motion?'on':'off'}>
+    <AmbientField/>
+    <div className="portal-shell">
+      <header className="portal-header">
+        <div className="portal-brand"><PortalMark/><span>Experiencias<br/><strong>interactivas</strong></span></div>
+        <button className="portal-motion" type="button" disabled={reduced} aria-pressed={paused||reduced} aria-label={reduced?'Movimiento reducido por preferencia del dispositivo':paused?'Activar animaciones':'Pausar animaciones'} onClick={()=>setPaused(value=>!value)}>{paused||reduced?<Play size={18}/>:<Pause size={18}/>}</button>
+      </header>
+      <section className="portal-intro" aria-labelledby="portal-title">
+        <h1 id="portal-title">Historias que<br/><span>se viven.</span></h1>
+        <p>Campañas, ideas y presentaciones para explorar a tu ritmo. Cada historia, una forma distinta de conectar.</p>
+      </section>
+      <section className="portal-library" aria-labelledby="portal-library-title">
+        <div className="portal-library-heading"><h2 id="portal-library-title"><Layers size={19} aria-hidden="true"/> Explora las experiencias</h2><span>{String(campaigns.length).padStart(2,'0')} {campaigns.length===1?'experiencia':'experiencias'}</span></div>
+        <div className="portal-grid">{campaigns.map(campaign=><CampaignCard key={campaign.id} campaign={campaign}/>)}</div>
+      </section>
+    </div>
+  </main>
+}

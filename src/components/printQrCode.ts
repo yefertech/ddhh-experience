@@ -1,4 +1,5 @@
 import qrcode from '../vendor/qrcode.mjs'
+import { DDHH_PATH } from '../portal/catalog'
 
 function secureUrl(value:string):string|null {
   try {
@@ -10,10 +11,10 @@ function secureUrl(value:string):string|null {
 }
 export function configuredPrintUrl():string|null {
   const configured=secureUrl(import.meta.env.VITE_PUBLIC_SITE_URL??'')??secureUrl(import.meta.env.VITE_DEPLOYED_URL??'')
-  if(configured)return configured
+  if(configured)return new URL(DDHH_PATH,configured).href
   // Nunca imprimir una dirección local, de preview de Netlify ni de red privada.
   if(import.meta.env.DEV||window.location.hostname.includes('--')||/^\d+\.\d+\.\d+\.\d+$/.test(window.location.hostname))return null
-  return secureUrl(new URL(import.meta.env.BASE_URL,window.location.origin).href)
+  return secureUrl(new URL(DDHH_PATH,window.location.origin).href)
 }
 export const validatePrintUrl=secureUrl
 export function qrArtwork(url:string){

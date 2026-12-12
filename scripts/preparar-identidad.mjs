@@ -76,3 +76,19 @@ for(const [file,size] of [['favicon-32.png',32],['apple-touch-icon.png',180]]){
   await writeFile(join(out,file),await image.encode('png'))
 }
 console.log('Identidad social: JPEG 1200×630 ('+Math.round(jpeg.length/1024)+' KB), favicon 32 y Apple 180 preparados.')
+
+// Portada social del catálogo: marca abierta, sin atribuir al portal una campaña concreta.
+const hub=createCanvas(1200,630),g=hub.getContext('2d')
+const hubField=g.createLinearGradient(0,0,1200,630);hubField.addColorStop(0,'#102f28');hubField.addColorStop(1,'#29574a');g.fillStyle=hubField;g.fillRect(0,0,1200,630)
+for(const [x,y,r,color] of [[220,110,440,'rgba(81,140,101,.45)'],[950,505,470,'rgba(35,109,114,.55)']]){
+  const light=g.createRadialGradient(x,y,0,x,y,r);light.addColorStop(0,color);light.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=light;g.fillRect(0,0,1200,630)
+}
+g.strokeStyle='#f6f0dd';g.globalAlpha=.25;g.lineWidth=1.5
+for(let i=0;i<7;i++){g.beginPath();g.ellipse(600,315,245+i*25,120+i*12,(-24+i*8)*Math.PI/180,0,Math.PI*2);g.stroke()}
+g.globalAlpha=1
+for(const [x,y,rotation,color] of [[540,325,-.24,'#d6e4d0'],[660,325,.22,'#edaa80'],[600,300,0,'#f7d66b']]){
+  g.save();g.translate(x,y);g.rotate(rotation);g.fillStyle=color;g.beginPath();g.roundRect(-115,-151,230,302,20);g.fill();g.strokeStyle='#153e33';g.lineWidth=3;g.stroke();g.restore()
+}
+g.save();g.translate(600,285);g.fillStyle='#153e33';g.beginPath();for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,r=i%2?18:75;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)g.moveTo(x,y);else g.lineTo(x,y)}g.closePath();g.fill();g.restore()
+g.strokeStyle='#153e33';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(543,387);g.lineTo(657,387);g.moveTo(565,407);g.lineTo(635,407);g.stroke()
+await writeFile(join(out,'experiencias.jpg'),await hub.encode('jpeg',90))

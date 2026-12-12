@@ -6,7 +6,7 @@ test('pacto imprimible: afiche general, PNG, PDF carta horizontal, impresión y 
   await page.setViewportSize({width:320,height:568})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.addInitScript(()=>{window.print=()=>{document.body.dataset.pactPrinted='true'}})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   const trigger=page.getByRole('button',{name:'Afiche de compromiso'})
   const qr=page.getByRole('button',{name:'QR para imprimir'})
   await expect(qr).toBeVisible()
@@ -72,7 +72,7 @@ test('pacto imprimible: afiche general, PNG, PDF carta horizontal, impresión y 
  test('pacto: apertura animada y cierre sin alterar el recorrido',async({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.setViewportSize({width:390,height:844})
-  await page.goto('/')
+  await page.goto('/campanas/derechos-humanos/')
   await expect(page.locator('main')).toHaveAttribute('data-opening','false',{timeout:10000})
   const trigger=page.getByRole('button',{name:'Afiche de compromiso'})
   await trigger.click()

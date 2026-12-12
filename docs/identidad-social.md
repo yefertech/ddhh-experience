@@ -15,3 +15,6 @@ Comprobar la portada en /assets/social/ddhh-gacheta-2026-v2.jpg y el HTML servid
 
 ## Corrección de portada social v2
 La rotulación fija se conserva en `resources/social/portada-texto.svg` como trazados (Space Grotesk Bold, OFL), evitando discrepancias de tamaño y glifos del renderizado de fuentes variables en Canvas durante el build. El lema, la fecha, la familia y los logos se centran dentro del área segura de un recorte cuadrado; los elementos laterales son decorativos. Los metadatos apuntan a un nombre de imagen nuevo para reducir problemas de caché. Se conserva el recurso anterior como alias de la imagen nueva. No se modifica la generación de tarjetas personales. Los clientes pueden conservar el HTML o la vista previa del enlace previamente compartido; comprobar también un enlace con un parámetro de versión y la herramienta de depuración de Facebook.
+
+## Portal y campañas
+El catálogo raíz tiene metadatos y portada social propios. Derechos Humanos conserva su imagen original y sus metadatos en `/campanas/derechos-humanos/`, servidos en HTML independiente. Los enlaces nuevos de QR y pacto apuntan a esa ruta. Los QR ya impresos con la raíz siguen llegando al portal, desde donde se abre la campaña.

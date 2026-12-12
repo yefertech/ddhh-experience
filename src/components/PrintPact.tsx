@@ -9,7 +9,7 @@ import { PactArtwork, PACT_WIDTH, PACT_HEIGHT, type PactArt } from './PactArtwor
 import { pactPdf } from './pactPdf'
 import './PrintPact.css'
 
-const CANONICAL='https://ddhh-experience.netlify.app/'
+const CANONICAL='https://ddhh-experience.netlify.app/campanas/derechos-humanos/'
 type Props={activeMotion:boolean;onClose:()=>void;returnFocus:RefObject<HTMLButtonElement|null>}
 export default function PrintPact({activeMotion,onClose,returnFocus}:Props){
   const dialog=useRef<HTMLDialogElement>(null),svg=useRef<SVGSVGElement>(null)
