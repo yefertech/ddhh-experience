@@ -344,3 +344,23 @@
 @media(max-width:900px) and (orientation:portrait) and (max-height:700px){.pol-nav .pol-continue{padding-inline:14px}}
 @media(orientation:landscape) and (max-height:600px){.pol-nav .pol-continue{padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){.pol-continue[data-phase=building],.pol-continue[data-phase=waiting]{opacity:1}}
+
+/* El regreso se dibuja al mismo tiempo que el avance. Se conserva su
+   silueta circular y su tamaño original en todos los viewports. */
+.pol-nav>.pol-back:first-child{position:relative;padding:0;border:0;color:var(--pol-ink);background:transparent}
+.pol-back-art{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.pol-back[data-phase=waiting]{opacity:0;pointer-events:none}
+.pol-back[data-phase=building]{opacity:1;pointer-events:none;cursor:default}
+.pol-back[data-phase=building] .pol-back-outline{
+ stroke-dasharray:1;animation:pol-continue-outline-in .46s cubic-bezier(.22,1,.36,1) .12s both;
+}
+.pol-back[data-phase=building] .pol-back-icon{
+ animation:pol-back-icon-in .4s cubic-bezier(.22,1,.36,1) both;
+}
+.pol-back[data-phase=building] .pol-back-icon path{
+ stroke-dasharray:1;animation:pol-continue-arrow-draw .34s ease-out both;
+}
+.pol-back[data-phase=ready]:focus-visible{outline:2px solid var(--pol-ink);outline-offset:4px}
+.pol-continue[data-kind=restart] .pol-continue-icon{order:-1}
+.pol-continue[data-phase=building][data-kind=restart] .pol-continue-icon{animation-name:pol-continue-card-in}
+@keyframes pol-back-icon-in{from{opacity:0;transform:translateX(4px)}to{opacity:1;transform:none}}

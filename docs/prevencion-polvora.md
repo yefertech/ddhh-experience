@@ -31,3 +31,5 @@ Las diez variantes prescinden de barras verticales junto a compromisos y de list
 
 ## Construcción del botón de avance
 Al finalizar las animaciones finitas de entrada de cada escena, el botón de avance traza su flecha SVG, dibuja la cápsula y revela el texto. En participación conserva su icono de tarjeta y la validación de compromisos. El espacio se reserva desde el inicio, sin modificar el viewport. El botón se habilita tras la construcción; con pausa o movimiento reducido aparece de inmediato. Los gestos y el teclado siguen funcionando y no se espera a las animaciones ambientales infinitas.
+
+Los controles inferiores de regreso y avance comparten la misma fase de entrada y construcción. El regreso conserva su círculo y traza la flecha hacia la izquierda; no se muestra en bienvenida. En el cierre, «Volver al inicio» utiliza la misma construcción SVG. La salida superior al tablero sigue disponible sin esperar la animación.

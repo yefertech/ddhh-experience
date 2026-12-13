@@ -216,10 +216,16 @@ test('continuar: espera la entrada, construye el SVG y conserva la navegación',
  for(let i=0;i<7;i++){
   await expect(next).toHaveAttribute('data-phase','waiting')
   await expect(next).toBeDisabled()
+  const back=page.locator('.pol-back')
+  await expect(back).toHaveAttribute('data-phase','waiting')
+  await expect(back).toBeDisabled()
+  if(i===0)await expect(back).toBeHidden()
   const phases=await next.evaluate(el=>new Promise<string[]>(resolve=>{
    const seen=[el.getAttribute('data-phase')??'']
    const observer=new MutationObserver(()=>{
     const phase=el.getAttribute('data-phase')??''
+    const back=el.parentElement?.querySelector('.pol-back')
+    if(back?.getAttribute('data-phase')!==phase)seen.push('desincronizado')
     if(seen.at(-1)!==phase)seen.push(phase)
     if(phase==='ready'){observer.disconnect();resolve(seen)}
    })
@@ -228,6 +234,7 @@ test('continuar: espera la entrada, construye el SVG y conserva la navegación',
   }))
   expect(phases).toEqual(['waiting','building','ready'])
   await expect(next).toBeEnabled()
+  if(i>0){await expect(back).toBeEnabled();await expect(back.locator('circle')).toHaveCount(1)}
   await expect(next.locator('.pol-continue-shape rect')).toHaveCount(2)
   await next.click()
  }
@@ -237,6 +244,7 @@ test('continuar: espera la entrada, construye el SVG y conserva la navegación',
  await page.getByRole('button',{name:'Pausar animaciones'}).click()
  await expect(create).toBeEnabled()
  await expect(create).toHaveAttribute('data-phase','ready')
+ await expect(page.getByRole('button',{name:'Escena anterior'})).toBeEnabled()
  await page.getByRole('button',{name:'Activar animaciones'}).click()
  await expect(create).toBeEnabled()
  await create.click()
@@ -245,4 +253,27 @@ test('continuar: espera la entrada, construye el SVG y conserva la navegación',
  await page.reload()
  await expect(next).toBeEnabled()
  await expect(next).toHaveAttribute('data-phase','ready')
+})
+
+test('regresar: reconstrucción sincronizada en móvil y acceso sin animaciones',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.setViewportSize({width:390,height:700})
+ await page.goto('/campanas/prevencion-polvora/')
+ await page.getByRole('button',{name:'Omitir animación de apertura'}).click()
+ const next=page.getByRole('button',{name:'Continuar recorrido'})
+ const back=page.getByRole('button',{name:'Escena anterior'})
+ await next.click()
+ await expect(back).toHaveAttribute('data-phase','waiting')
+ await expect(back).toBeDisabled()
+ await expect(back).toBeEnabled()
+ await expect(next).toHaveAttribute('data-phase','ready')
+ await back.click()
+ await expect(page.locator('main')).toHaveAttribute('data-pol-scene','welcome')
+ await expect(page.locator('.pol-back')).toBeHidden()
+ await expect(next).toHaveAttribute('data-phase','waiting')
+ await page.getByRole('button',{name:'Pausar animaciones'}).click()
+ await next.click()
+ await expect(back).toBeEnabled()
+ await back.click()
+ await expect(page.locator('main')).toHaveAttribute('data-pol-scene','welcome')
 })
