@@ -55,8 +55,8 @@ test('NarrUX: revelado fotográfico, cinta, pausa y portada social',async({page,
   await expect(page.locator('.portal-wordmark')).toContainText('NarrUX')
   await expect(page.locator('.portal-tape')).toHaveCount(2)
   await expect(page.locator('.portal-developed').first()).toHaveCSS('animation-name','portal-develop')
-  await expect(page.locator('.portal-campaign-link').first()).toHaveCSS('animation-name','portal-paper-sway')
   await expect(page.locator('.portal')).toHaveAttribute('data-reveal','done',{timeout:5000})
+  await expect(page.locator('.portal-campaign-link').first()).toHaveCSS('animation-name','portal-paper-gust-a')
   await expect(page.locator('.portal-developed').first()).toHaveCSS('filter','none')
   await expect(page.locator('.portal-exposure').first()).toHaveCSS('opacity','0')
   await page.getByRole('button',{name:'Pausar animaciones'}).click()
@@ -102,4 +102,37 @@ test('NarrUX: tablero físico sin encabezado ni contador, adaptable y navegable'
   }
   await card.click()
   await expect(page).toHaveURL(/\/campanas\/derechos-humanos\/$/)
+})
+
+test('NarrUX: ráfagas independientes, reposo y control de movimiento',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto('/')
+  await expect(page.locator('.portal')).toHaveAttribute('data-reveal','done')
+  const cards=page.locator('.portal-campaign-link')
+  await expect(cards.nth(0)).toHaveCSS('animation-name','portal-paper-gust-a')
+  await expect(cards.nth(1)).toHaveCSS('animation-name','portal-paper-gust-b')
+  const samples=await cards.evaluateAll(nodes=>nodes.map((node,i)=>{
+    const el=node as HTMLElement
+    const a=el.getAnimations().find(item=>item instanceof CSSAnimation&&item.animationName.startsWith('portal-paper-gust'))!
+    const duration=Number(a.effect!.getTiming().duration)
+    a.pause()
+    const at=(fraction:number)=>{a.currentTime=duration*fraction;return getComputedStyle(el).transform}
+    const quiet=at(.04),first=at(.15),second=at(.27),rest=at(.50)
+    const peak=at(i===0?.15:.27)
+    const bounds=el.getBoundingClientRect(),board=el.closest('.portal-board-surface')!.getBoundingClientRect()
+    return {duration,quiet,first,second,rest,peak,inside:bounds.left>=board.left&&bounds.right<=board.right&&bounds.top>=board.top&&bounds.bottom<=board.bottom}
+  }))
+  expect(samples[0].duration).not.toBe(samples[1].duration)
+  expect(samples[0].first).not.toBe(samples[0].quiet)
+  expect(samples[1].first).toBe(samples[1].quiet)
+  expect(samples[1].second).not.toBe(samples[1].quiet)
+  for(const sample of samples){expect(sample.rest).toBe(sample.quiet);expect(sample.inside).toBeTruthy()}
+  await page.getByRole('button',{name:'Pausar animaciones'}).click()
+  await expect(cards.first()).toHaveCSS('animation-name','none')
+  await page.getByRole('button',{name:'Activar animaciones'}).click()
+  await cards.first().focus()
+  await expect(cards.first()).toHaveCSS('animation-play-state','paused')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(cards.first()).toHaveCSS('animation-name','none')
 })

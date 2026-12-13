@@ -64,7 +64,7 @@ function CoverArt({campaign}:{campaign:Campaign}){
 }
 function CampaignCard({campaign,index}:{campaign:Campaign;index:number}){
   const {palette}=campaign
-  const style={'--campaign-surface':palette.surface,'--campaign-ink':palette.ink,'--campaign-accent':palette.accent,'--campaign-muted':palette.muted,'--photo-angle':[-2,1.5,-1,2][index%4]+'deg','--photo-delay':(Math.min(index,8)*130)+'ms'} as CSSProperties
+  const style={'--campaign-surface':palette.surface,'--campaign-ink':palette.ink,'--campaign-accent':palette.accent,'--campaign-muted':palette.muted,'--photo-angle':[-2,1.5,-1,2][index%4]+'deg','--photo-delay':(Math.min(index,8)*130)+'ms','--gust-period':([19,23,29,17,31][index%5]+Math.floor(index/5)*1.7)+'s'} as CSSProperties
   return <article className="portal-campaign" style={style} data-campaign={campaign.id}>
     <a className="portal-campaign-link" href={campaign.href} aria-label={'Abrir '+campaign.title}>
       <span className="portal-tape" aria-hidden="true"/>
