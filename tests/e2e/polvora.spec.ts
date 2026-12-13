@@ -15,7 +15,7 @@ test('prevención: tarjeta en tablero, recorrido y compromiso',async({page,reque
  await page.getByRole('button',{name:'Descargar PNG'}).click()
  expect((await pending).suggestedFilename()).toBe('Gacheta-sin-polvora.png')
  await page.getByRole('link',{name:'Volver a las experiencias'}).click()
- await expect(page.locator('.portal-campaign')).toHaveCount(3)
+ await expect(page.locator('.portal-campaign')).toHaveCount(4)
  const html=await (await request.get('/campanas/prevencion-polvora/')).text()
  expect(html).toContain('polvora-gacheta-v2.jpg')
 })

@@ -27,6 +27,7 @@ function ContactSheet(){
 }
 function CoverArt({campaign}:{campaign:Campaign}){
   const id='cover-'+campaign.id
+  if(campaign.id==='seguridad-vial')return <div className="portal-cover portal-cover--road"><svg viewBox="0 0 480 380" aria-hidden="true"><circle cx="340" cy="100" r="82" fill="#f5c542"/><path d="M0 220L130 85L240 215L360 120L480 230V380H0Z" fill="#416b77"/><path d="M-20 370Q240 160 500 320" stroke="#d5e0e5" strokeWidth="88" fill="none"/><path d="M-20 370Q240 160 500 320" stroke="#46525b" strokeWidth="76" fill="none"/><path d="M-20 370Q240 160 500 320" stroke="#f5c542" strokeWidth="3" strokeDasharray="12 10" fill="none"/></svg><img src={asset(campaign.cover)} alt={campaign.coverAlt} width="800" height="800" decoding="async"/></div>
   if(campaign.id==='gacheta-empieza-por-ti')return <div className="portal-cover portal-cover--town">
     <svg viewBox="0 0 480 380" aria-hidden="true"><circle cx="365" cy="100" r="65" fill="#e9b861"/><path d="M0 210L110 66L215 202L335 85L480 212V380H0Z" fill="#9baa76"/><path d="M0 280Q110 164 240 264T480 238V380H0Z" fill="#71844e"/><path d="M0 337Q130 242 260 327T480 297V380H0Z" fill="#4c663e"/><path d="M10 375Q140 285 245 330T480 280" fill="none" stroke="#e5c895" strokeWidth="16"/><path d="M337 224V176H395V224Z" fill="#f5e9ce"/><path d="M329 176L366 145L403 176Z" fill="#b85d39"/></svg>
     <img src={asset(campaign.cover)} alt={campaign.coverAlt} width="720" height="900" decoding="async"/>

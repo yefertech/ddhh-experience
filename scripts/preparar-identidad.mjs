@@ -179,3 +179,13 @@ const cityGlyph={G:'M28 9L23 5H9L5 10V34L10 39H29V23H18',A:'M5 39L17 5L29 39M9 2
 for(const [line,x,y,scale,color] of [['GACHETÁ',320,45,1.55,'#fff4dc'],['EMPIEZA POR TI',318,122,.93,'#f5d18b']]){cc.save();cc.translate(x,y);cc.scale(scale,scale);cc.strokeStyle=color;cc.lineWidth=3.1;cc.lineCap='round';cc.lineJoin='round';for(const [i,ch] of Array.from(line).entries()){if(ch===' ')continue;cc.save();cc.translate(i*40,0);cc.stroke(new Path2D(cityGlyph[ch]));cc.restore()}cc.restore()}
 cc.fillStyle='#fff';cc.fillRect(0,548,1200,82);fit(cc,alcaldia,330,556,250,66);fit(cc,escuela,620,556,250,66)
 await writeFile(join(out,'gacheta-ciudadania-v2.jpg'),await city.encode('jpeg',88))
+
+// Portada de movilidad: carretera vectorial y personaje original.
+const vialCover=createCanvas(1200,630),vc=vialCover.getContext('2d')
+const vialGuide=await loadImage(join(root,'public/assets/seguridad-vial/bienvenida.webp'))
+vc.fillStyle='#123f50';vc.fillRect(0,0,1200,630);vc.fillStyle='#f5c542';vc.beginPath();vc.arc(930,240,205,0,Math.PI*2);vc.fill()
+for(const [color,width] of [['#d5e0e5',100],['#46525b',88],['#f5c542',4]]){vc.strokeStyle=color;vc.lineWidth=width;vc.setLineDash(width===4?[18,15]:[]);vc.beginPath();vc.moveTo(-30,505);vc.bezierCurveTo(350,315,800,555,1230,360);vc.stroke()}
+vc.setLineDash([]);fit(vc,vialGuide,695,35,475,505)
+vc.textAlign='left';vc.textBaseline='middle';vc.fillStyle='#fff4dd';vc.font='bold 76px sans-serif';vc.fillText('El camino',65,135,625);vc.fillStyle='#f5c542';vc.font='bold 63px sans-serif';vc.fillText('también es',65,220,625);vc.fillText('de todos.',65,295,625);vc.fillStyle='#fff4dd';vc.font='bold 30px sans-serif';vc.fillText('Compartimos la vía, cuidamos la vida.',65,385,625)
+vc.fillStyle='#fff';vc.fillRect(0,548,1200,82);fit(vc,alcaldia,330,556,250,66);fit(vc,escuela,620,556,250,66)
+await writeFile(join(out,'seguridad-vial-v1.jpg'),await vialCover.encode('jpeg',88))

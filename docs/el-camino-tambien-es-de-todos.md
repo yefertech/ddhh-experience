@@ -25,4 +25,7 @@ Total PNG original: 21.872.141 bytes. Total WebP: 2.563.052 bytes (88,3 % de red
 - La plaza es una interpretación artística, no una representación exacta de la circulación real del municipio.
 - Las señales de fieltro son decorativas: la señal octogonal con mano y el semáforo con tres luces visibles no constituyen una guía normativa. En las interacciones educativas, diseñar pictogramas SVG ajustados a la señalización colombiana vigente y mostrar una sola fase activa del semáforo.
 - La ilustración de decisiones es un apoyo narrativo, no un control interactivo ni una evaluación de situaciones reales.
-- Por ahora se integran únicamente los recursos; la presentación y su tarjeta del tablero quedan pendientes.
+- La presentación se publica como cuarta experiencia, primera en el tablero.
+
+## Experiencia
+Nueve hitos, apertura con carretera trazada y vehículo animado, composiciones panorámicas y alternadas, laboratorio de tres señales con fases de semáforo seleccionables, cuatro preguntas, compromisos de uno a tres, firma opcional y diez tarjetas. Ocho piezas públicas (sin cuestionario), QR en la última, PNG/JPG/ZIP y catálogo modal. Datos exclusivamente locales. Los pictogramas son esquemas educativos, no sustituyen el Manual de Señalización Vial ni la formación en conducción.

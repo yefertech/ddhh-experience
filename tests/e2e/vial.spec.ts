@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/test'
+test('movilidad: señales, decisiones y tarjeta',async({page})=>{
+ test.setTimeout(90000);await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/campanas/seguridad-vial/')
+ await expect(page.locator('main.vial')).toHaveAttribute('data-scene','inicio')
+ await page.getByRole('button',{name:'7 · Señales de vida'}).click()
+ await page.getByRole('button',{name:'Semáforo',exact:true}).click()
+ await page.getByRole('button',{name:'Verde',exact:true}).click()
+ await expect(page.getByRole('button',{name:'Verde',exact:true})).toHaveAttribute('aria-pressed','true')
+ await page.getByRole('button',{name:'9 · Llegamos juntos'}).click()
+ await expect(page.locator('main.vial')).toHaveAttribute('data-scene','decisiones')
+ for(const [i,answer] of ['Compruebo que sea seguro','Reviso luces','Abrocho el casco','Espero a estar estacionado'].entries()){
+  await page.getByRole('button',{name:new RegExp(answer)}).click()
+  if(i<3)await page.getByRole('button',{name:'Siguiente situación'}).click()
+ }
+ await page.getByRole('button',{name:'Continuar recorrido'}).click()
+ await page.getByRole('button',{name:'Elegir tres al azar'}).click()
+ await expect(page.locator('.vial-chips [aria-pressed=true]')).toHaveCount(3)
+ await page.getByRole('button',{name:'Crea tu tarjeta'}).click()
+ await page.getByLabel('Nombre o apodo (opcional)').fill('Camilo Zaque')
+ await page.getByRole('button',{name:'Revelar mi tarjeta'}).click()
+ await expect(page.locator('.ciu-deck-stack img')).toBeVisible({timeout:30000})
+ await page.locator('.ciu-deck-nav button[aria-haspopup=dialog]').click()
+ await expect(page.locator('.ciu-catalog img')).toHaveCount(10,{timeout:60000})
+ await page.keyboard.press('Escape')
+ await expect(page.getByRole('button',{name:'PNG',exact:true})).toBeEnabled()
+})
+test('movilidad: colección pública y portada',async({page,request})=>{
+ test.setTimeout(90000);await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/campanas/seguridad-vial/')
+ await page.getByRole('button',{name:'Compartir campaña'}).click()
+ await expect(page.locator('.ciu-thumbs img')).toHaveCount(8,{timeout:60000})
+ await expect(page.getByRole('button',{name:'Colección ZIP'})).toBeEnabled()
+ expect((await request.get('/assets/social/seguridad-vial-v1.jpg')).ok()).toBeTruthy()
+})
