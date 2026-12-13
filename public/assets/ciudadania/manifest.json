@@ -1,0 +1,83 @@
+[
+  {
+    "id": "bienvenida",
+    "file": "bienvenida.webp",
+    "width": 720,
+    "height": 900,
+    "bytes": 115826,
+    "original_bytes": 1710211,
+    "sha256": "7c63a96e6fa1b1ad50d6c77205cb6ea148ff6018bb6e51173c1a40377837a4f7"
+  },
+  {
+    "id": "limpieza",
+    "file": "limpieza.webp",
+    "width": 720,
+    "height": 900,
+    "bytes": 226456,
+    "original_bytes": 2990735,
+    "sha256": "161a58e61053f01a52e3a6619ae4697e2a77be8f6a3abec818981f7cd4654e91"
+  },
+  {
+    "id": "residuos",
+    "file": "residuos.webp",
+    "width": 720,
+    "height": 900,
+    "bytes": 153430,
+    "original_bytes": 2181170,
+    "sha256": "0c99098f5351dde447abab13dd89eb7c20aec35784187d2c26363ccca47cdde9"
+  },
+  {
+    "id": "parque",
+    "file": "parque.webp",
+    "width": 720,
+    "height": 900,
+    "bytes": 191274,
+    "original_bytes": 2447542,
+    "sha256": "4dfa043843d8124530e3377009ec092f5bc10d707f82e908a230ac8c49de94c2"
+  },
+  {
+    "id": "convivencia",
+    "file": "convivencia.webp",
+    "width": 720,
+    "height": 900,
+    "bytes": 229648,
+    "original_bytes": 2886272,
+    "sha256": "72e5f7fe029bc849bfabbf4c69414d19bdb4af9bc9082eec2c7c3f135bbed018"
+  },
+  {
+    "id": "naturaleza",
+    "file": "naturaleza.webp",
+    "width": 720,
+    "height": 900,
+    "bytes": 210016,
+    "original_bytes": 2744000,
+    "sha256": "07d06cf76a364b5237a9ba9a7a3d1a63c509d7bda3531da119f200abfbfe66ed"
+  },
+  {
+    "id": "movilidad",
+    "file": "movilidad.webp",
+    "width": 720,
+    "height": 900,
+    "bytes": 176312,
+    "original_bytes": 2421214,
+    "sha256": "4ae862925a1c9bee8ff99c6a66d447641f30e2b4be713b7c12f594fb08eef9f2"
+  },
+  {
+    "id": "decisiones",
+    "file": "decisiones.webp",
+    "width": 720,
+    "height": 900,
+    "bytes": 194186,
+    "original_bytes": 2506126,
+    "sha256": "63cec20d64ff79f462ed5651984fca956a9fc159c397c5a943b2b119cfd4773f"
+  },
+  {
+    "id": "municipio",
+    "file": "municipio.webp",
+    "width": 1120,
+    "height": 630,
+    "bytes": 219920,
+    "original_bytes": 2810992,
+    "sha256": "922638e9d4078763ea8453bbe2802451ff8a56c94c11341296b287f48bddc68b"
+  }
+]
