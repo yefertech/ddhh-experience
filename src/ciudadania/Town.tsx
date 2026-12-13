@@ -45,9 +45,8 @@ function Tree(){
 function Figure({x,y,s=1,seated=false}:{x:number;y:number;s?:number;seated?:boolean}){
  return <g transform={'translate('+x+' '+y+') scale('+s+')'} fill="#a78858" stroke="#715c40" strokeWidth="1.2" strokeLinejoin="round"><circle cy="-37" r="7"/><path d={seated?'M-8-28Q3-34 9-26L17-6L9 5H-15L-12-9Z':'M-8-28Q3-34 9-26L14-4L10 16H-11L-14-4Z'}/><path d="M-7-23L-10-7L4-4M7-23L11-10L2-6" stroke="#715c40" fill="none" strokeWidth="2"/><path d="M-5-4L-3 9M3-5L6 11" fill="none"/><rect x="-14" y={seated?5:16} width="29" height="5" fill="#b9a17a"/></g>
 }
-export function Town({answers=[],opening=false}:{answers?:number[];opening?:boolean}){
+export function Town({opening=false}:{opening?:boolean}){
  const id=useId().replace(/[^a-zA-Z0-9_-]/g,'')
- const active=[answers[0]===1,answers[1]===0,answers[2]===2]
  const sky=id+'sky',ground=id+'ground',clip=id+'plaza'
  return <svg className="ciu-town" viewBox="0 0 840 500" role="img" aria-label="Ilustración vectorial de la plaza de Gachetá: templo de dos torres, edificio de arcos, monumento, árbol, palmeras, escalinatas y montañas">
  <defs><linearGradient id={sky} x2="0" y2="1"><stop stopColor="#b5c29a"/><stop offset="1" stopColor="#f2d49c"/></linearGradient><linearGradient id={ground} x2="0" y2="1"><stop stopColor="#bca280"/><stop offset="1" stopColor="#e4cda7"/></linearGradient><clipPath id={clip}><path d="M12 400L828 400V459Q420 511 12 459Z"/></clipPath></defs>
@@ -76,10 +75,10 @@ export function Town({answers=[],opening=false}:{answers?:number[];opening?:bool
  <Layer ms={980} name="palms">{[[258,351,.88],[412,352,.8],[615,351,.8],[735,351,.9]].map(([x,y,s])=><Palm key={x} x={x} y={y} s={s}/>)}</Layer>
  <Layer ms={1090} name="monument"><path d="M153 347Q175 327 203 337Q234 315 254 333Q285 321 308 347Z" fill="#b6a17e" stroke="#957c59"/><rect x="244" y="342" width="29" height="25" fill="#806448"/><rect x="240" y="339" width="37" height="6" fill="#c0a57b"/><Figure x={258} y={323} s={1.05}/><Figure x={194} y={338} s={.68} seated/><Figure x={221} y={335} s={.65} seated/><Figure x={299} y={339} s={.68} seated/></Layer>
  <Layer ms={1200} name="gardens">{[[38,353],[87,353],[145,351],[310,350],[694,351],[774,351]].map(([x,y],i)=><g key={x} transform={'translate('+x+' '+y+')'}><path d="M-25 11Q-37-17-11-18Q0-35 15-19Q35-23 34 11Z" fill={i%2?'#78934f':'#55774a'}/>{[-14,0,15].map((dx,j)=><circle key={dx} cx={dx} cy={-6-j%2*7} r="4" fill={j%2?'#e8bc62':'#c57a4d'}/>)}</g>)}</Layer>
- {!opening&&<Layer ms={1390} name="decisions">
- {active[0]&&<g data-town-action="park" transform="translate(78 415)"><path d="M-35 0H28M-32-15H25M-28 0V12M21 0V12" stroke="#825937" strokeWidth="6" strokeLinecap="round"/><path d="M38-15H55L53 12H40Z" fill="#607e4a" stroke="#efe1bc" strokeWidth="1.5"/></g>}
- {active[1]&&<g data-town-action="crossing" fill="#fff0d2" opacity=".9">{[0,1,2,3,4].map(i=><path key={i} d={'M'+(494+i*19)+' 433l17 0 11 23-19 0Z'}/>)}</g>}
- {active[2]&&<g data-town-action="dialogue" transform="translate(338 322)"><path d="M-28-11Q-28-22-17-22H17Q28-22 28-11V6Q28 17 17 17H1L-10 27V17H-17Q-28 17-28 6Z" fill="#f4d99a" stroke="#967047" strokeWidth="1.5"/><path d="M0 8C-19-4-7-15 0-5C7-15 19-4 0 8Z" fill="#a75e44"/></g>}
+ {!opening&&<Layer ms={1390} name="community">
+ <g data-town-action="park" transform="translate(78 415)"><path d="M-35 0H28M-32-15H25M-28 0V12M21 0V12" stroke="#825937" strokeWidth="6" strokeLinecap="round"/><path d="M38-15H55L53 12H40Z" fill="#607e4a" stroke="#efe1bc" strokeWidth="1.5"/></g>
+ <g data-town-action="crossing" fill="#fff0d2" opacity=".9">{[0,1,2,3,4].map(i=><path key={i} d={'M'+(494+i*19)+' 433l17 0 11 23-19 0Z'}/>)}</g>
+ <g data-town-action="dialogue" transform="translate(338 322)"><path d="M-28-11Q-28-22-17-22H17Q28-22 28-11V6Q28 17 17 17H1L-10 27V17H-17Q-28 17-28 6Z" fill="#f4d99a" stroke="#967047" strokeWidth="1.5"/><path d="M0 8C-19-4-7-15 0-5C7-15 19-4 0 8Z" fill="#a75e44"/></g>
  </Layer>}
  <Layer ms={1320} name="stitches" kind="draw"><path pathLength="1" d="M23 461Q420 506 817 461" stroke="#f6e5bb" strokeWidth="2.5" strokeLinecap="round" fill="none" className="ciu-town-seam"/></Layer>
  </svg>

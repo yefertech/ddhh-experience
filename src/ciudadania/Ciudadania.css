@@ -47,11 +47,8 @@
 .ciu-bins>div{display:grid;justify-items:center;gap:2px;padding:5px 3px}
 .ciu-bins svg{width:35px;height:42px}
 .ciu-bins strong{font-size:13px}.ciu-bins small{font-size:11px;line-height:1.25}
-.ciu-quiz{display:grid;gap:7px}
-.ciu-quiz-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
-.ciu-quiz-top>div{display:flex;gap:4px}.ciu-quiz-top button{display:grid;place-items:center;width:30px;height:30px;border:1px solid currentColor;border-radius:50%;background:transparent;color:inherit;font-weight:750;font-size:12px}
-.ciu-quiz-top button[aria-pressed=true]{background:var(--ciu-ink);color:var(--ciu-bg)}
-.ciu-quiz h2{font:750 clamp(16px,2vw,23px)/1.15 var(--font-display);margin:0}
+.ciu-discovery{display:grid;gap:7px}
+.ciu-discovery-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
 .ciu-options{display:grid;gap:5px}
 .ciu-options button{display:flex;align-items:center;gap:8px;text-align:left;background:transparent;border:1px solid #6d624966;border-radius:9px;padding:7px 10px;min-height:38px;color:inherit;font-size:13px;font-weight:650}
 .ciu-options button>span{width:24px;height:24px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;flex:none;font-size:11px}
@@ -142,7 +139,7 @@
  .ciu-picture{width:min(100cqw,calc(100cqh - 2px),360px)}
  .ciu-landscape{width:min(100cqw,calc(100cqh * 1.2),450px)}
  .ciu-street-tabs,.ciu-transform,.ciu-final-actions{justify-content:center}
- .ciu-quiz{text-align:left;gap:5px}.ciu-quiz h2{font-size:17px}
+ .ciu-discovery{text-align:left;gap:5px}
  .ciu-options button{font-size:12px;min-height:33px;padding:5px 8px}
  .ciu-feedback{padding:6px 8px}
  .ciu-commit{text-align:left}.ciu-sign{margin:auto;text-align:left}
@@ -168,8 +165,8 @@
  .ciu-footer{gap:7px}.ciu-copy h1{font-size:clamp(25px,7.5vw,34px)}
  .ciu-copy p{font-size:12px;line-height:1.3}.ciu-content{gap:4px}
  .ciu-copy li{font-size:11px}
- .ciu-quiz h2{font-size:15px}.ciu-feedback strong,.ciu-feedback small{font-size:11px}
- .ciu-options button{font-size:11px;min-height:30px}.ciu-quiz-top button{width:25px;height:25px}
+ .ciu-feedback strong,.ciu-feedback small{font-size:11px}
+ .ciu-options button{font-size:11px;min-height:30px}
  .ciu-commit>div button{min-height:37px;font-size:10.5px}.ciu-commit{gap:5px}
  .ciu-random{min-height:32px;padding:5px}
  .ciu-deck-nav button,.ciu-export button{min-height:32px;font-size:12px;padding:5px 8px}
@@ -181,7 +178,7 @@
  .ciu-content{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:13px}
  .ciu-copy h1{font-size:clamp(23px,7.8dvh,45px);margin:4px 0 6px}.ciu-copy p{font-size:12px;margin:0 0 6px}
  .ciu-copy li{font-size:11px}.ciu-copy ul{gap:4px}.ciu-place{font-size:10px}
- .ciu-quiz h2{font-size:14px}.ciu-quiz{gap:4px}.ciu-options button{font-size:10.5px;min-height:27px;padding:3px 7px}.ciu-options button>span{height:18px;width:18px}
+ .ciu-discovery{gap:4px}.ciu-options button{font-size:10.5px;min-height:27px;padding:3px 7px}.ciu-options button>span{height:18px;width:18px}
  .ciu-feedback{padding:4px 7px}.ciu-feedback strong,.ciu-feedback small{font-size:10px}
  .ciu-commit>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
  .ciu-commit>div button{font-size:10px;grid-template-columns:18px minmax(0,1fr);min-height:35px;gap:4px;padding:4px}.ciu-commit>div button svg:first-child{width:18px;height:18px}.ciu-commit>div button svg:last-child:not(:first-child){display:none}
@@ -204,7 +201,7 @@
 .ciu-content{height:auto;align-self:stretch;margin-block:0}
 .ciu-card-scene{min-height:0}
 .ciu-deck{height:auto;margin-block:0}
-@media(max-width:900px) and (orientation:portrait) and (max-height:660px){.ciu-copy:has(.ciu-quiz) h1{font-size:clamp(22px,6.7vw,29px)}.ciu-copy:has(.ciu-quiz)>p{margin-bottom:4px}.ciu-copy:has(.ciu-quiz) .ciu-place{font-size:10px}}
+@media(max-width:900px) and (orientation:portrait) and (max-height:660px){.ciu-copy:has(.ciu-discovery) h1{font-size:clamp(22px,6.7vw,29px)}.ciu-copy:has(.ciu-discovery)>p{margin-bottom:4px}.ciu-copy:has(.ciu-discovery) .ciu-place{font-size:10px}}
 
 /* Narrativa por capas: fondo, dibujo, personaje, mensaje y acciones.
    Todas las entradas son finitas; la navegación espera su finalización. */
@@ -228,11 +225,10 @@
 .ciudadania[data-entry=running] .ciu-copy>p:not(.ciu-notice){animation:ciu-arrive .55s ease .98s both}
 .ciudadania[data-entry=running] .ciu-copy ul li{animation:ciu-arrive .45s ease 1.13s both}
 .ciudadania[data-entry=running] .ciu-copy ul li:nth-child(2){animation-delay:1.26s}
-.ciudadania[data-entry=running] :is(.ciu-street-tabs,.ciu-quiz,.ciu-transform,.ciu-commit,.ciu-sign,.ciu-final-actions){animation:ciu-arrive .55s ease 1.02s both}
+.ciudadania[data-entry=running] :is(.ciu-street-tabs,.ciu-discovery,.ciu-transform,.ciu-commit,.ciu-sign,.ciu-final-actions){animation:ciu-arrive .55s ease 1.02s both}
 .ciudadania[data-motion=on] .ciu-bins>div{animation:ciu-paper-piece .48s ease both}
 .ciudadania[data-motion=on] .ciu-bins>div:nth-child(2){animation-delay:.11s}
 .ciudadania[data-motion=on] .ciu-bins>div:nth-child(3){animation-delay:.22s}
-.ciudadania[data-motion=on] .ciu-quiz h2{animation:ciu-arrive .3s ease both}
 .ciudadania[data-motion=on] .ciu-options button{animation:ciu-arrive .34s ease both}
 .ciudadania[data-motion=on] .ciu-options button:nth-child(2){animation-delay:.07s}
 .ciudadania[data-motion=on] .ciu-options button:nth-child(3){animation-delay:.14s}
@@ -304,3 +300,13 @@
 }
 @media(max-height:660px) and (orientation:portrait){.ciu-hint>svg{height:19px;width:21px}.ciu-place{gap:2px 6px}}
 @media(prefers-reduced-motion:reduce){.ciu-hint *{animation:none!important}}
+
+/* Gachetá: gestos cotidianos, sin evaluación ni progreso obligatorio. */
+.ciu-discovery-top{letter-spacing:.025em}
+.ciu-discovery-top>span{font-variant-numeric:tabular-nums;opacity:.75}
+.ciu-discovery .ciu-options button>strong{flex:1;font-weight:750}
+.ciu-discovery .ciu-options button>svg{flex:none;opacity:.8}
+.ciu-discovery .ciu-options button[aria-pressed=true]>svg{opacity:1}
+.ciu-discovery .ciu-feedback{border-left:3px solid var(--ciu-accent);text-align:left}
+.ciu-discovery .ciu-feedback button{min-height:28px}
+@media(max-height:660px) and (orientation:portrait),(max-height:600px) and (orientation:landscape){.ciu-discovery .ciu-feedback button{min-height:22px;padding:2px 0}}
