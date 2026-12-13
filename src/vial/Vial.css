@@ -86,3 +86,14 @@
 .vial-modal .ciu-catalog button:focus-visible{outline:3px solid #f5c542;outline-offset:3px}
 .vial-modal .ciu-catalog button[aria-pressed=true] strong{color:#123f50;background:#f5c542;width:100%}
 @media(max-width:540px){.vial-modal .ciu-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+
+/* Mazo vial: arrastre directo, sin animar la posición mientras se toca.
+   Las postales traseras conservan su lugar y revelan el diseño contiguo. */
+.vial .vial-swipe-stack{touch-action:pan-y;overflow:visible;perspective:900px;-webkit-user-select:none;user-select:none}
+.vial .vial-swipe-stack[data-drag-phase=dragging]{cursor:grabbing}
+.vial .vial-swipe-stack .vial-drag-card{position:relative;z-index:2;transform:translate3d(var(--vial-card-x,0px),0,0) rotate(var(--vial-card-tilt,0deg));transform-origin:50% 88%;transition:none;will-change:transform;pointer-events:none;-webkit-user-drag:none}
+.vial .vial-swipe-stack .vial-drag-underlay{position:absolute;z-index:1;inset:0;border-radius:4px;background-position:center;background-size:contain;background-repeat:no-repeat;pointer-events:none;box-shadow:0 4px 12px #152b2555}
+.vial .vial-swipe-stack[data-drag-motion=on][data-drag-phase=returning] .vial-drag-card{transition:transform 230ms cubic-bezier(.2,.8,.24,1)}
+.vial .vial-swipe-stack[data-drag-motion=on][data-drag-phase=exiting] .vial-drag-card{transition:transform 210ms cubic-bezier(.25,.65,.35,1),opacity 210ms ease;opacity:0}
+.vial .vial-swipe-stack[data-drag-phase=exiting]{cursor:default}
+@media(prefers-reduced-motion:reduce){.vial .vial-swipe-stack .vial-drag-card{transition:none!important}}
