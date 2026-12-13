@@ -6,6 +6,7 @@ import '../scenes/CardGallery.css'
 import { imagePath, logos } from './Artwork'
 import { display, body, image, fit, text, rect, star, block } from './canvasTools'
 import { commitments } from './content'
+import { pledgeMotifs } from './pledgeMotifs'
 import { readLocal, writeLocal } from '../experience/localPreferences'
 
 export const designs=[
@@ -39,15 +40,94 @@ function picture(c:CanvasRenderingContext2D,art:HTMLImageElement,x:number,y:numb
 }
 function stitched(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,color:string){c.save();c.strokeStyle=color;c.lineWidth=2.5;c.setLineDash([5,9]);c.strokeRect(x,y,w,h);c.restore()}
 function sprig(c:CanvasRenderingContext2D,x:number,y:number,angle:number,color:string){c.save();c.translate(x,y);c.rotate(angle);path(c,'M0 0Q35-42 25-114',color,4);for(let i=0;i<4;i++){const yy=-18-i*23;path(c,'M'+(12+i*4)+' '+yy+'q-42 -2 -44 -28q33 -4 44 28Z',color);path(c,'M'+(12+i*4)+' '+yy+'q40 -12 40 -36q-35 3 -40 36Z',color)}c.restore()}
-function actions(c:CanvasRenderingContext2D,selected:number[],zone:Zone,ink:string,accent:string,mode:'list'|'tickets'|'ribbon'|'number'='list'){
- const [x,y,w,h]=zone,gap=12,row=(h-gap*(selected.length-1))/Math.max(1,selected.length)
+// Motivos de papel recortado y sellos; no se usan barras laterales ni
+// rectángulos de interfaz como contenedor genérico de los compromisos.
+function pledgeIcon(c:CanvasRenderingContext2D,id:number,x:number,y:number,size:number,ink:string){
+ c.save();c.translate(x-size/2,y-size/2);c.scale(size/24,size/24);path(c,pledgeMotifs[id],ink,1.7);c.restore()
+}
+function postage(c:CanvasRenderingContext2D,x:number,y:number,r:number,ink:string){
+ c.save();c.translate(x,y)
+ c.strokeStyle=ink;c.lineWidth=1.8;c.setLineDash([2,5]);c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke()
+ c.setLineDash([]);c.beginPath();c.arc(0,0,r-6,0,Math.PI*2);c.stroke();c.restore()
+}
+function foldedPaper(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,fill:string,fold:string){
+ c.save();c.translate(x,y);path(c,'M0 0H'+w+'V'+(h-20)+'L'+(w-20)+' '+h+'H0Z',fill)
+ path(c,'M'+(w-20)+' '+h+'V'+(h-20)+'H'+w+'Z',fold);c.restore()
+}
+function rosette(c:CanvasRenderingContext2D,x:number,y:number,r:number,fill:string){
+ c.save();c.translate(x,y);c.beginPath()
+ for(let i=0;i<32;i++){const a=i*Math.PI/16,rr=i%2?r*.91:r;const px=Math.cos(a)*rr,py=Math.sin(a)*rr;if(i===0)c.moveTo(px,py);else c.lineTo(px,py)}
+ c.closePath();c.fillStyle=fill;c.fill();c.restore()
+}
+type ActionStyle='light'|'postmark'|'paper'|'manifest'|'album'|'garden'|'ticket'|'bunting'|'lantern'|'pact'
+function actions(c:CanvasRenderingContext2D,selected:number[],zone:Zone,ink:string,accent:string,mode:ActionStyle){
+ const [x,y,w,h]=zone,count=selected.length
+ if(!count)return
+ // Las tres composiciones horizontales se reequilibran con 1, 2 o 3 acciones.
+ if(mode==='album'||mode==='garden'||mode==='bunting'){
+  const gap=20,cellW=Math.min(count===1?540:count===2?400:310,(w-gap*(count-1))/count)
+  const start=x+(w-count*cellW-gap*(count-1))/2
+  selected.forEach((n,i)=>{
+   const xx=start+i*(cellW+gap),cx=xx+cellW/2
+   if(mode==='album'){
+    const yy=y+12+(i%2)*7,hh=h-26
+    foldedPaper(c,xx,yy,cellW,hh,'#fff7e6','#e4d5c2')
+    // Cinta de papel y un sello temático; ningún marco abraza el texto.
+    rect(c,cx-39,yy-9,78,17,'#a9b9c5bb',1)
+    pledgeIcon(c,n,cx,yy+42,43,accent)
+    block(c,commitments[n],xx+13,yy+77,cellW-26,hh-95,34,ink,'center',body,750)
+   }else if(mode==='garden'){
+    rosette(c,cx,y+47,42,'#c8ded0')
+    pledgeIcon(c,n,cx,y+47,46,accent)
+    block(c,commitments[n],xx+5,y+97,cellW-10,h-112,38,ink,'center',body,750)
+    paperStar(c,cx,y+h-6,8,accent)
+   }else{
+    const yy=y+13,hh=h-26
+    c.save();c.translate(xx,yy)
+    path(c,'M0 0H'+cellW+'V'+(hh-19)+'L'+cellW/2+' '+hh+'L0 '+(hh-19)+'Z',['#f7e6bb','#d8e5d3','#f5d9c8'][i%3])
+    c.restore()
+    path(c,'M'+(cx-20)+' '+(yy-9)+'L'+cx+' '+yy+'L'+(cx+20)+' '+(yy-9),'#ffd37a',2)
+    pledgeIcon(c,n,cx,yy+39,40,'#57332d')
+    block(c,commitments[n],xx+12,yy+69,cellW-24,hh-97,33,'#273b38','center',body,750)
+   }
+  })
+  return
+ }
+ const gap=mode==='paper'?14:10,row=Math.min((h-gap*(count-1))/count,mode==='paper'?172:mode==='lantern'?158:mode==='light'?125:112)
+ const top=y+(h-(row*count+gap*(count-1)))/2
  selected.forEach((n,i)=>{
-  const yy=y+i*(row+gap)
-  if(mode==='tickets')rect(c,x,yy,w,row,'#fff7e6',12)
-  if(mode==='ribbon'){rect(c,x,yy,w,row,accent+'19',5);rect(c,x,yy,7,row,accent,3)}
-  if(mode==='number'){text(c,String(i+1).padStart(2,'0'),x+25,yy+row/2,28,accent,48,'center',display)}
-  else{disc(c,x+26,yy+row/2,18,accent);path(c,'M'+(x+17)+' '+(yy+row/2)+'l7 7 13-16','#fff7e6',3.5)}
-  block(c,commitments[n],x+58,yy+6,w-72,row-12,38,ink,'left',body,750)
+  const yy=top+i*(row+gap),cy=yy+row/2
+  if(mode==='paper'){
+   foldedPaper(c,x+3,yy+4,w-6,row-8,'#fff7e6','#e0d1b7')
+   rect(c,x+w/2-36,yy-2,72,15,['#a8c5b5','#e4bd7a','#d4a38e'][i%3],2)
+   pledgeIcon(c,n,x+37,cy,42,accent)
+   block(c,commitments[n],x+73,yy+13,w-92,row-26,36,ink,'left',body,750)
+  }else if(mode==='postmark'){
+   postage(c,x+35,cy,31,accent);pledgeIcon(c,n,x+35,cy,35,accent)
+   block(c,commitments[n],x+81,yy+3,w-91,row-6,39,ink,'left',body,700)
+  }else if(mode==='manifest'){
+   // Símbolo dorado como parte de un cartel tipográfico, no como casilla.
+   pledgeIcon(c,n,x+38,cy,50,accent)
+   block(c,commitments[n],x+82,yy+2,w-94,row-4,44,ink,'left',display,750)
+  }else if(mode==='ticket'){
+   disc(c,x+30,cy,25,'#ead6b4');pledgeIcon(c,n,x+30,cy,35,accent)
+   block(c,commitments[n],x+66,yy+3,w-79,row-6,38,ink,'left',body,750)
+   if(i<count-1){c.save();c.setLineDash([3,8]);path(c,'M'+(x+68)+' '+(yy+row+gap/2)+'H'+(x+w-9),'#bd956688',1.8);c.restore()}
+  }else if(mode==='lantern'){
+   // Luz en miniatura, con el pictograma inscrito en el centro.
+   const cx=x+34
+   c.save();c.translate(cx,cy);path(c,'M-13-26V-31Q0-44 13-31V-26',accent,2.3)
+   path(c,'M-24-25H24L20 25H-20Z','#f1cf96');path(c,'M-26-26H26M-22 26H22',accent,3.5);c.restore()
+   pledgeIcon(c,n,cx,cy,31,'#744422')
+   block(c,commitments[n],x+72,yy+3,w-84,row-6,37,ink,'left',body,750)
+  }else if(mode==='pact'){
+   rosette(c,x+33,cy,31,'#d4e7d1');pledgeIcon(c,n,x+33,cy,38,accent)
+   block(c,commitments[n],x+77,yy+2,w-90,row-4,38,ink,'left',body,700)
+  }else{
+   // Farol: puntos de luz y símbolos dorados libres sobre el fondo nocturno.
+   disc(c,x+30,cy,25,accent+'24');pledgeIcon(c,n,x+30,cy,39,accent)
+   block(c,commitments[n],x+65,yy+2,w-79,row-4,39,ink,'left',body,750)
+  }
  })
 }
 async function render(canvas:HTMLCanvasElement,d:Design,name:string,selected:number[]){
@@ -71,7 +151,7 @@ async function render(canvas:HTMLCanvasElement,d:Design,name:string,selected:num
   garland(c,0,24,1080,gold);for(let i=0;i<16;i++){const x=36+(i*197)%1010,y=180+(i*131)%940;disc(c,x,y,2.5+i%3,'#ffd37a55')}path(c,'M620 1100Q820 970 1080 1040V1200H620Z','#244d40');path(c,'M635 1104Q800 1000 1050 1050',gold,2);label('GACHETÁ · DICIEMBRE',60,155,900,cream)
   title('Que brillen los recuerdos.',60,210,485,235,84,cream);title('No la pólvora.',60,450,485,110,65,gold)
   fit(c,art,560,210,480,700);lantern(c,910,190,.95,gold);paperStar(c,575,160,28,gold)
-  sign(60,590,480,105,cream);actions(c,selected,[52,715,490,380],cream,'#a67635','ribbon');hashtag(540,1160,gold)
+  sign(60,590,480,105,cream);actions(c,selected,[52,702,490,398],cream,gold,'light');hashtag(540,1160,gold)
   break}
  case 'postal':{
   // Postal de diciembre: recuerdo impreso arriba a la izquierda, firma a la derecha.
@@ -79,60 +159,63 @@ async function render(canvas:HTMLCanvasElement,d:Design,name:string,selected:num
   picture(c,art,77,100,540,555,-.065,'#244d40');for(let i=0;i<3;i++)path(c,'M755 '+(92+i*14)+'q82 -22 165 0','#b86b5177',2);sprig(c,975,685,.8,'#ad543a77');paperStar(c,650,105,34,'#ad543a');lantern(c,920,147,.85,'#ad543a')
   label('DESDE GACHETÁ',665,198,300,brown);title('Un recuerdo sin pólvora',650,245,335,230,66,brown);sign(650,480,335,135,brown)
   path(c,'M95 707H985','#c5a68b',2);label('Mi compromiso para estas fiestas',95,730,890,brown)
-  actions(c,selected,[95,785,890,305],brown,'#ad543a','number');hashtag(540,1137,brown)
+  actions(c,selected,[95,785,890,305],brown,'#ad543a','postmark');hashtag(540,1137,brown)
   break}
  case 'mosaico':{
-  // Tres papeles festivos, figura grande al lado izquierdo y acciones en sellos verticales.
-  for(let i=0;i<6;i++){const x=30+(i%3)*340,y=22+Math.floor(i/3)*575;rect(c,x,y,320,550,['#315c4d','#477465','#1d4035'][i%3],23)}
+  // Collage de retales con tres pequeñas hojas plegadas para los compromisos.
+  for(let i=0;i<6;i++){const x=30+(i%3)*340,y=22+Math.floor(i/3)*575;rect(c,x,y,320,550,['#315c4d','#477465','#1d4035'][i%3],10);for(let j=0;j<8;j++)disc(c,x+20+j*39,y+18,2,'#ffd37a55')}
   garland(c,40,10,1000,gold,'flags');for(let i=0;i<6;i++)stitched(c,45+(i%3)*340,37+Math.floor(i/3)*575,290,520,'#ffd37a33');title('Fiestas que cuidan',55,145,970,130,88,cream,'center')
   fit(c,art,40,300,535,720);paperStar(c,122,300,40,gold);paperStar(c,570,997,40,gold)
   label('CELEBRA SIN PÓLVORA',620,300,408,gold);sign(620,352,405,100,cream)
-  actions(c,selected,[600,480,425,545],brown,'#34705b','tickets');hashtag(540,1145,gold)
+  actions(c,selected,[595,476,435,552],brown,'#34705b','paper');hashtag(540,1145,gold)
   break}
  case 'manifiesto':{
   // Póster tipográfico, compromisos al centro, ilustración como sello inferior.
   rect(c,30,30,1020,1140,'#a13e34',8);c.strokeStyle=gold;c.lineWidth=4;c.strokeRect(51,51,978,1098)
   title('SIN',75,70,930,165,145,cream);title('PÓLVORA.',75,238,930,162,136,gold);for(let i=0;i<4;i++)paperStar(c,935-i*52,110+i*19,20-i*2,gold)
   label('GACHETÁ CELEBRA LA VIDA',85,420,920,cream);path(c,'M85 477H995',gold,4)
-  sign(85,510,910,90,cream);actions(c,selected,[78,612,924,300],cream,'#ffd37a','number')
+  sign(85,510,910,90,cream);actions(c,selected,[78,612,924,300],cream,gold,'manifest')
   fit(c,art,740,930,280,245);title('La alegría no necesita explosiones.',85,955,630,140,44,cream);hashtag(85,1138,gold,'left',640)
   break}
  case 'recuerdos':{
-  // Álbum: imagen en el centro, acciones impresas en tres tiras diagonales abajo.
+  // Álbum: foto central y recuerdos de papel independientes con pictogramas.
   const lavender='#e3d8ed';rect(c,0,0,W,1200,lavender)
   for(let i=0;i<5;i++)path(c,'M0 '+(90+i*17)+'Q540 '+(250+i*17)+' 1080 '+(90+i*17),'#74558d40',2)
   title('Lo que vale la pena recordar',60,60,960,155,68,'#49385b','center')
-  rect(c,145,259,725,492,'#c5aece',8);picture(c,art,190,240,700,505,.045,'#57332d');sprig(c,90,750,-.6,'#74558d99');sprig(c,990,725,.65,'#74558d99')
-  paperStar(c,116,355,46,'#74558d');paperStar(c,961,578,35,'#74558d')
-  sign(65,770,950,65,'#49385b','center')
-  actions(c,selected,[95,850,890,245],'#49385b','#74558d','ribbon');hashtag(540,1152,'#49385b')
+  c.save();c.translate(518,490);c.rotate(-.065);rect(c,-350,-247,700,494,'#c5aece',5);c.restore();picture(c,art,190,240,700,505,.045,'#57332d');sprig(c,90,750,-.6,'#74558d99');sprig(c,990,725,.65,'#74558d99')
+  paperStar(c,116,355,40,'#74558d');paperStar(c,961,578,35,'#74558d');paperStar(c,101,814,15,'#74558d88');paperStar(c,980,808,15,'#74558d88')
+  sign(65,750,950,60,'#49385b','center');label('MI COMPROMISO SIN PÓLVORA',65,808,950,'#74558d','center')
+  actions(c,selected,[75,858,930,256],'#49385b','#74558d','album');hashtag(540,1152,'#49385b')
   break}
  case 'refugio':{
   // Ilustración en el refugio inferior; compromisos se leen antes que la imagen.
   rect(c,40,40,1000,1125,'#edf5e6',40)
   title('Un lugar seguro para todos',90,70,900,155,75,green,'center');sprig(c,130,300,-.5,'#37735b66');sprig(c,950,300,.5,'#37735b66')
-  sign(90,242,900,65,green,'center')
-  actions(c,selected,[90,330,900,305],green,'#37735b','list')
+  sign(90,225,900,60,green,'center');label('CELEBRA SIN PÓLVORA',90,279,900,green,'center')
+  actions(c,selected,[95,327,890,267],green,'#37735b','garden')
   path(c,'M148 1090V835L540 636L932 835V1090Z','#bcd5c7');path(c,'M120 842L540 615L960 842','#37735b',7)
   path(c,'M200 735V664H264V701','#37735b',5);for(let i=0;i<3;i++)lantern(c,225+i*310,856,.55,'#37735b88')
   fit(c,art,235,665,610,430);hashtag(540,1133,green)
   break}
  case 'boleto':{
   // Entrada a una fiesta sin pólvora: talón lateral y perforación.
-  rect(c,40,50,1000,1100,cream,55);rect(c,40,50,260,1100,'#a13e34',40)
-  for(let y=85;y<1140;y+=45)disc(c,300,y,9,d.bg)
-  c.save();c.translate(167,610);c.rotate(-Math.PI/2);title('ENTRADA A LA ALEGRÍA',-490,-55,980,110,67,cream,'center');c.restore()
-  paperStar(c,170,130,48,gold);paperStar(c,170,1060,48,gold);stitched(c,60,68,214,1064,'#ffd37a77');stitched(c,320,70,700,1060,'#a13e3455')
+  rect(c,40,50,1000,1100,cream,38)
+  for(let x=65;x<1040;x+=46){disc(c,x,50,12,d.bg);disc(c,x,1150,12,d.bg)}
+  // Talón de entrada con roseta y tipografía vertical sobre papel, sin bloque de color.
+  c.save();c.translate(162,596);c.rotate(-Math.PI/2);title('ENTRADA A LA ALEGRÍA',-360,-50,720,100,59,'#a13e34','center');c.restore()
+  rosette(c,162,163,68,'#a13e34');paperStar(c,162,163,33,gold)
+  postage(c,162,1035,52,'#a13e34');lantern(c,162,1035,.65,'#a13e34')
+  c.save();c.setLineDash([4,9]);path(c,'M285 90V1110','#bd9566',2);c.restore()
   label('GACHETÁ · DICIEMBRE',340,95,660,brown);title('Celebra sin pólvora',340,150,650,150,68,brown)
   fit(c,art,400,310,550,370);path(c,'M340 700H990','#bd9566',2)
-  sign(340,720,650,83,brown);actions(c,selected,[330,820,670,260],brown,'#a13e34','number');hashtag(665,1120,brown,'center',650)
+  sign(340,720,650,83,brown);actions(c,selected,[330,814,670,276],brown,'#a13e34','ticket');hashtag(665,1120,brown,'center',650)
   break}
  case 'verbena':{
-  // Verbena: tres bandas de papel picado, imagen panorámica al pie.
+  // Verbena: acciones como banderines de papel, imagen panorámica al pie.
   garland(c,0,12,1080,gold,'flags');garland(c,0,100,1080,'#b2cdbb','flags');for(let i=0;i<5;i++)paperStar(c,90+i*225,210+i%2*26,20,gold)
   title('Que suene la alegría',55,230,970,140,82,cream,'center')
   label('SIN PÓLVORA',60,380,960,gold,'center');sign(60,428,960,65,cream,'center')
-  actions(c,selected,[70,512,940,260],cream,'#a67635','ribbon')
+  actions(c,selected,[60,505,960,273],cream,gold,'bunting')
   path(c,'M0 1005Q270 855 540 1005T1080 1005V1200H0Z','#355a67')
   fit(c,art,95,775,890,375);paperStar(c,105,820,30,gold);paperStar(c,980,850,31,gold);hashtag(540,1160,gold)
   break}
@@ -143,15 +226,15 @@ async function render(canvas:HTMLCanvasElement,d:Design,name:string,selected:num
   lantern(c,95,265,.75,'#b36b38');lantern(c,985,265,.75,'#b36b38');for(let i=0;i<7;i++)paperStar(c,100+i*146,1065+i%2*28,16,'#b36b3866')
   title('Ilumina, no arriesgues',100,80,880,145,71,brown,'center')
   fit(c,art,40,280,535,700);label('CELEBRA SIN PÓLVORA',620,305,390,brown);sign(615,360,395,100,brown)
-  actions(c,selected,[590,490,410,530],brown,'#b36b38','number');hashtag(540,1120,brown)
+  actions(c,selected,[590,484,410,544],brown,'#b36b38','lantern');hashtag(540,1120,brown)
   break}
  case 'cuidado':{
-  // Pacto de cuidado: papel cosido, pictogramas y composición en dos niveles.
+  // Pacto de cuidado: sellos de fieltro, papel cosido y texto libre.
   rect(c,40,40,1000,1120,'#f7fbf3',22);c.strokeStyle='#376c56';c.lineWidth=3;c.setLineDash([10,12]);c.strokeRect(60,60,960,1080);c.setLineDash([])
   title('Cuidarnos es celebrar',90,95,900,135,74,green)
-  path(c,'M85 250H995','#bcd5c7',3)
+  path(c,'M85 250Q310 230 540 250T995 250','#bcd5c7',3);paperStar(c,540,250,13,'#376c56')
   fit(c,art,680,280,350,500);label('MI PACTO SIN PÓLVORA',90,292,575,green);sign(90,350,575,105,green)
-  actions(c,selected,[80,490,590,410],green,'#376c56','tickets')
+  actions(c,selected,[80,482,590,432],green,'#376c56','pact')
   path(c,'M85 940Q540 865 995 940','#376c56',3);sprig(c,100,900,-.6,'#376c5655');sprig(c,980,900,.6,'#376c5655');lantern(c,155,1030,.8,'#376c56');paperStar(c,930,1020,40,'#376c56')
   title('La vida es la mejor celebración.',245,963,590,120,42,green,'center');hashtag(540,1120,green)
   break}

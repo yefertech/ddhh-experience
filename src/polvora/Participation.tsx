@@ -2,18 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
 import { Check, Shuffle, ArrowRight, CreditCard, Pencil } from 'lucide-react'
 import { commitments } from './content'
+import { pledgeMotifs } from './pledgeMotifs'
 
 const labels=['Sin pólvora','Infancia','Animales','Convivencia','Celebrar','Auxilio']
 const tones=['#9f493b','#a46d2d','#37735b','#546487','#946c32','#9f493b']
-const motifs=[
- 'M5 5L19 19M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM10 14l5-5M10 9l5 5',
- 'M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1a4.5 4.5 0 0 1 9 1c0 6-9 12-9 12Z',
- 'M12 10c-3 0-7 4-7 7s4 4 7 2c3 2 7 1 7-2s-4-7-7-7ZM5 10a2 3 0 1 0 0-6a2 3 0 0 0 0 6ZM19 10a2 3 0 1 0 0-6a2 3 0 0 0 0 6ZM10 7a2 3 0 1 0 0-6a2 3 0 0 0 0 6ZM14 7a2 3 0 1 0 0-6a2 3 0 0 0 0 6Z',
- 'M3 11h4l3-7 4 16 3-9h4M3 21h18',
- 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z',
- 'M3 7h18v14H3ZM8 7V3h8v4M12 10v8M8 14h8'
-]
-export function PledgeSymbol({id}:{id:number}){return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={motifs[id]}/></svg>}
+export function PledgeSymbol({id}:{id:number}){return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={pledgeMotifs[id]}/></svg>}
 export function PledgeBoard({selected,onToggle,onShuffle,attempt}:{selected:number[];onToggle:(n:number)=>void;onShuffle:()=>void;attempt:number}){
  const [flash,setFlash]=useState(0)
  useEffect(()=>{if(!flash)return;const t=window.setTimeout(()=>setFlash(0),700);return()=>clearTimeout(t)},[flash])

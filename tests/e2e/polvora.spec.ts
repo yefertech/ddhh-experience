@@ -174,3 +174,33 @@ test('apertura de diciembre: se construye, se puede omitir y no cambia el recorr
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload()
  await expect(opening).toHaveCount(0)
 })
+
+test('tarjetas: composiciones de uno, dos y tres compromisos sin cortar texto',async({page},testInfo)=>{
+ test.setTimeout(90000)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.setViewportSize({width:1366,height:768})
+ await page.goto('/campanas/prevencion-polvora/')
+ const variants=[{ids:[1],name:''},{ids:[1,3],name:'María Alejandra Fernández López'},{ids:[1,3,5],name:'María Alejandra Fernández López'}]
+ for(const {ids,name} of variants){
+  await page.evaluate(({ids,name})=>{
+   localStorage.setItem('narrux:polvora:commitments:v1',JSON.stringify(ids))
+   localStorage.setItem('narrux:polvora:signature:v1',name)
+   localStorage.setItem('narrux:polvora:card-style:v2','farol')
+  },{ids,name})
+  await page.reload()
+  await page.getByRole('button',{name:'07 · Participar'}).click()
+  await page.getByRole('button',{name:'Crea tu tarjeta'}).click()
+  const canvas=page.locator('.pol-card-stack canvas')
+  for(let i=0;i<10;i++){
+   await expect(page.getByRole('button',{name:'Descargar PNG'})).toBeEnabled()
+   await expect(canvas).toHaveAttribute('data-text-overflow','false')
+   if(ids.length===3){
+    const design=await page.locator('.pol-gallery').getAttribute('data-card-style')
+    // Exportación real como evidencia, sin modificar el render de producción.
+    const data=await canvas.evaluate((el:HTMLCanvasElement)=>el.toDataURL('image/png').split(',')[1])
+    await testInfo.attach('tarjeta-'+design,{body:Buffer.from(data,'base64'),contentType:'image/png'})
+   }
+   await page.getByRole('button',{name:'Diseño siguiente'}).click()
+  }
+ }
+})
