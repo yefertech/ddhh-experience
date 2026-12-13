@@ -167,3 +167,15 @@ p2.restore()
 p2.fillStyle='#fff';p2.fillRect(0,548,1200,82);fit(p2,alcaldia,330,556,250,66);fit(p2,escuela,620,556,250,66)
 p2.fillStyle='#dce3df';p2.fillRect(599,565,1,48)
 await writeFile(join(out,'polvora-gacheta-v2.jpg'),await pol2.encode('jpeg',88))
+
+// Portada social de Gachetá: composición propia con el paisaje y Don Cívico.
+const city=createCanvas(1200,630),cc=city.getContext('2d')
+const [town,guide]=await Promise.all([loadImage(join(root,'public/assets/ciudadania/municipio.webp')),loadImage(join(root,'public/assets/ciudadania/bienvenida.webp'))])
+cc.fillStyle='#344630';cc.fillRect(0,0,1200,630)
+cc.fillStyle='#e9b861';cc.beginPath();cc.arc(775,235,180,0,Math.PI*2);cc.fill()
+fit(cc,town,75,205,1050,340);fit(cc,guide,685,92,300,437)
+// Texto vectorial monolineal: no depende de las fuentes del servidor.
+const cityGlyph={G:'M28 9L23 5H9L5 10V34L10 39H29V23H18',A:'M5 39L17 5L29 39M9 28H25',C:'M29 5H10L5 10V34L10 39H29',H:'M5 5V39M29 5V39M5 22H29',E:'M29 5H5V39H29M5 22H25',T:'M3 5H31M17 5V39','Á':'M5 39L17 8L29 39M9 28H25M17 5L23 0',M:'M5 39V5L17 23L29 5V39',P:'M5 39V5H29V22H5',I:'M5 5H29M17 5V39M5 39H29',Z:'M5 5H29L5 39H29',O:'M5 5H29V39H5Z',R:'M5 39V5H29V22H5M17 22L29 39'}
+for(const [line,x,y,scale,color] of [['GACHETÁ',320,45,1.55,'#fff4dc'],['EMPIEZA POR TI',318,122,.93,'#f5d18b']]){cc.save();cc.translate(x,y);cc.scale(scale,scale);cc.strokeStyle=color;cc.lineWidth=3.1;cc.lineCap='round';cc.lineJoin='round';for(const [i,ch] of Array.from(line).entries()){if(ch===' ')continue;cc.save();cc.translate(i*40,0);cc.stroke(new Path2D(cityGlyph[ch]));cc.restore()}cc.restore()}
+cc.fillStyle='#fff';cc.fillRect(0,548,1200,82);fit(cc,alcaldia,330,556,250,66);fit(cc,escuela,620,556,250,66)
+await writeFile(join(out,'gacheta-ciudadania-v1.jpg'),await city.encode('jpeg',88))

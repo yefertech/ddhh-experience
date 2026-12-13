@@ -6,7 +6,7 @@ Historias que se viven. Portal de campañas y presentaciones digitales con ident
 
 [Explorar el catálogo](https://ddhh-experience.netlify.app/) · [Crear una nueva presentación desde el código](docs/plataforma-campanas.md)
 
-Campañas: [Derechos Humanos](https://ddhh-experience.netlify.app/campanas/derechos-humanos/) y [Celebra sin pólvora](https://ddhh-experience.netlify.app/campanas/prevencion-polvora/). Su documentación completa se conserva a continuación. La marca y el paquete se llaman NarrUX; el repositorio y dominio históricos se conservan hasta que se complete el cambio administrativo. Los enlaces de las campañas no cambian.
+Campañas: [Gachetá empieza por ti](https://ddhh-experience.netlify.app/campanas/gacheta-empieza-por-ti/), [Derechos Humanos](https://ddhh-experience.netlify.app/campanas/derechos-humanos/) y [Celebra sin pólvora](https://ddhh-experience.netlify.app/campanas/prevencion-polvora/). Su documentación completa se conserva a continuación. La marca y el paquete se llaman NarrUX; el repositorio y dominio históricos se conservan hasta que se complete el cambio administrativo. Los enlaces de las campañas no cambian.
 
 ---
 

@@ -151,3 +151,5 @@
 /* La segunda experiencia tiene un escenario nocturno, no el disco de DDHH. */
 .portal-cover--lights{width:100%;height:100%;aspect-ratio:auto;background:radial-gradient(ellipse at 65% 55%,#b879373b,transparent 65%)}
 .portal-cover--lights img{width:82%;height:94%;left:9%;top:54%;object-fit:contain;transform:translateY(-50%)}
+
+.portal-cover--town{width:100%;height:100%;aspect-ratio:auto;background:#dce5c9}.portal-cover--town img{width:80%;height:96%;left:10%;top:52%;object-fit:contain;transform:translateY(-50%)}
