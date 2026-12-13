@@ -1,0 +1,28 @@
+# El camino también es de todos — recursos gráficos
+
+Cuarta campaña de NarrUX: seguridad vial para peatones, ciclistas, motociclistas y conductores. Paleta prevista: azul petróleo, amarillo y gris asfalto.
+
+Nueve ilustraciones independientes, generadas para esta campaña. WebP con canal alfa, calidad 83, máximo 1200 px por lado, proporciones originales. No se incorporan las versiones de la primera colección descartada.
+
+| Recurso | Uso previsto | Dimensiones | Bytes |
+| --- | --- | --- | ---: |
+| `bienvenida.webp` | Don Cívico con chaleco reflectante y señal peatonal: bienvenida | 900 × 1200 | 215112 |
+| `municipio.webp` | Diorama vial inspirado en Gachetá: apertura y postales | 1200 × 900 | 333994 |
+| `peatones.webp` | Cruce peatonal con Don Cívico, niña o niño y persona mayor | 1200 × 900 | 383022 |
+| `ciclistas.webp` | Ciclista con casco y elementos reflectantes | 1200 × 900 | 206940 |
+| `motociclistas.webp` | Motociclista con casco integral y equipo protector | 1200 × 900 | 206142 |
+| `conductores.webp` | Conductor con cinturón de seguridad (personaje secundario) | 1200 × 900 | 294206 |
+| `proteccion.webp` | Elementos de protección y visibilidad | 1200 × 900 | 309374 |
+| `senalizacion.webp` | Motivos decorativos de señalización | 1200 × 900 | 264100 |
+| `decisiones.webp` | Decisiones cotidianas de movilidad | 1200 × 900 | 350162 |
+
+Total PNG original: 21.872.141 bytes. Total WebP: 2.563.052 bytes (88,3 % de reducción). El manifiesto registra dimensiones, tamaños y SHA-256.
+
+## Consideraciones para el desarrollo
+
+- Usar `/assets/seguridad-vial/` para las nuevas escenas, postales y piezas de difusión. Las otras campañas permanecen independientes.
+- El conductor con bigote es un personaje secundario, no Don Cívico.
+- La plaza es una interpretación artística, no una representación exacta de la circulación real del municipio.
+- Las señales de fieltro son decorativas: la señal octogonal con mano y el semáforo con tres luces visibles no constituyen una guía normativa. En las interacciones educativas, diseñar pictogramas SVG ajustados a la señalización colombiana vigente y mostrar una sola fase activa del semáforo.
+- La ilustración de decisiones es un apoyo narrativo, no un control interactivo ni una evaluación de situaciones reales.
+- Por ahora se integran únicamente los recursos; la presentación y su tarjeta del tablero quedan pendientes.

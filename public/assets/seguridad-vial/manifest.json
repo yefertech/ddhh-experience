@@ -1,0 +1,83 @@
+[
+  {
+    "id": "bienvenida",
+    "file": "bienvenida.webp",
+    "width": 900,
+    "height": 1200,
+    "bytes": 215112,
+    "original_bytes": 1876477,
+    "sha256": "06c421b58d081e0c5563d2ee1dfa79d8d363cf81da5ed5145b0c4c4eab8e1d77"
+  },
+  {
+    "id": "municipio",
+    "file": "municipio.webp",
+    "width": 1200,
+    "height": 900,
+    "bytes": 333994,
+    "original_bytes": 2923431,
+    "sha256": "9a3a7065c32cea41d9c606c5d7dbcc35d88a024289e1c891569f286f73f299f4"
+  },
+  {
+    "id": "peatones",
+    "file": "peatones.webp",
+    "width": 1200,
+    "height": 900,
+    "bytes": 383022,
+    "original_bytes": 3260700,
+    "sha256": "8a11da5e3da4f49cd3bb0e15dc1a3b2733ad1a84d5cbd9784deedeaae76976f7"
+  },
+  {
+    "id": "ciclistas",
+    "file": "ciclistas.webp",
+    "width": 1200,
+    "height": 900,
+    "bytes": 206940,
+    "original_bytes": 1509858,
+    "sha256": "b33eb8a32f20625c7ee8319c37604550d89a7fc99754e15ee11c279b31e2bb27"
+  },
+  {
+    "id": "motociclistas",
+    "file": "motociclistas.webp",
+    "width": 1200,
+    "height": 900,
+    "bytes": 206142,
+    "original_bytes": 1729932,
+    "sha256": "b6482bdde199ce692b6b60915083ebfe64db6a41c6e0376cd8e6fc07519740e3"
+  },
+  {
+    "id": "conductores",
+    "file": "conductores.webp",
+    "width": 1200,
+    "height": 900,
+    "bytes": 294206,
+    "original_bytes": 2498372,
+    "sha256": "9fc7aa6d170b02bcbf616764b1f3597a68d6c66225281b259c3817530fb9d946"
+  },
+  {
+    "id": "proteccion",
+    "file": "proteccion.webp",
+    "width": 1200,
+    "height": 900,
+    "bytes": 309374,
+    "original_bytes": 2504937,
+    "sha256": "134cd89491d16785c2c30ed119371fe4a93ea93d832a35249bc054e913f31298"
+  },
+  {
+    "id": "senalizacion",
+    "file": "senalizacion.webp",
+    "width": 1200,
+    "height": 900,
+    "bytes": 264100,
+    "original_bytes": 2517014,
+    "sha256": "9f3192b6aa80ae6a97c211483850bd0cc862c83e762fd9f7fd73d593ad4178ba"
+  },
+  {
+    "id": "decisiones",
+    "file": "decisiones.webp",
+    "width": 1200,
+    "height": 900,
+    "bytes": 350162,
+    "original_bytes": 3051420,
+    "sha256": "16b46b31629c84d989eb58503ab514ce6dc2d8555aa53271d4246686cdcfd969"
+  }
+]
