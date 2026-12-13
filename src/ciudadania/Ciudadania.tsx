@@ -13,10 +13,24 @@ function initialName(){const n=readLocal<unknown>('name',null);return typeof n==
 function initialStyle(){const n=readLocal<unknown>('style',0);return typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<styles.length?n:0}
 function randomActions(){const ids=actions.map((_,i)=>i);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}return ids.slice(0,3)}
 function Navigation({first,last,create,motion,opening,onBack,onNext}:{first:boolean;last:boolean;create:boolean;motion:boolean;opening:boolean;onBack:()=>void;onNext:()=>void}){
- const [phase,setPhase]=useState('waiting')
- useEffect(()=>{if(opening)return;if(!motion){setPhase('ready');return}if(phase==='ready')return;const a=window.setTimeout(()=>setPhase('building'),1250),b=window.setTimeout(()=>setPhase('ready'),1950);return()=>{clearTimeout(a);clearTimeout(b)}},[opening,motion,phase==='ready'])
+ const [phase,setPhase]=useState('waiting'),nav=useRef<HTMLDivElement>(null)
+ useEffect(()=>{
+  if(opening)return
+  if(!motion){setPhase('ready');return}
+  if(phase!=='waiting')return
+  let live=true,timer:number|undefined
+  const begin=()=>{if(live){clearTimeout(timer);setPhase('building')}}
+  const frame=requestAnimationFrame(()=>{
+   const content=nav.current?.closest('main')?.querySelector('.ciu-content')
+   const entries=content?.getAnimations?.({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime??Infinity))??[]
+   timer=window.setTimeout(begin,entries.length?Math.max(1700,...entries.map(a=>Number(a.effect?.getComputedTiming().endTime??0)+150)):1100)
+   if(entries.length)void Promise.allSettled(entries.map(a=>a.finished)).then(begin)
+  })
+  return()=>{live=false;cancelAnimationFrame(frame);clearTimeout(timer)}
+ },[opening,motion,phase])
+ useEffect(()=>{if(phase!=='building')return;const t=window.setTimeout(()=>setPhase('ready'),700);return()=>clearTimeout(t)},[phase])
  const actual=opening?'waiting':motion?phase:'ready'
- return <div className="ciu-nav" data-phase={actual}><button className="ciu-back" aria-label="Escena anterior" disabled={first||actual!=='ready'} onClick={onBack}><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="1"/><path d="M29 22H15M22 15L15 22L22 29" pathLength="1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></button><button className="ciu-next" disabled={actual!=='ready'} onClick={onNext}><svg className="ciu-capsule" viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="218" height="42" rx="21" fill="currentColor"/><rect x="1" y="1" width="218" height="42" rx="21" fill="none" stroke="currentColor" pathLength="1"/></svg><span>{last?'Volver al inicio':create?'Crea tu postal':'Continuar recorrido'}</span>{last?<RotateCcw size={18}/>:create?<CreditCard size={19}/>:<ArrowRight size={19}/>}</button></div>
+ return <div ref={nav} className="ciu-nav" data-phase={actual} data-first={first}><button className="ciu-back" aria-label="Escena anterior" disabled={first||actual!=='ready'} onClick={onBack}><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="1"/><path d="M29 22H15M22 15L15 22L22 29" pathLength="1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></button><button className="ciu-next" disabled={actual!=='ready'} onClick={onNext}><svg className="ciu-capsule" viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="218" height="42" rx="21" fill="currentColor"/><rect x="1" y="1" width="218" height="42" rx="21" fill="none" stroke="currentColor" pathLength="1"/></svg><span>{last?'Volver al inicio':create?'Crea tu postal':'Continuar recorrido'}</span>{last?<RotateCcw size={18}/>:create?<CreditCard size={19}/>:<ArrowRight size={19}/>}</button></div>
 }
 export function Ciudadania(){
  const [index,setIndex]=useState(0),[paused,setPaused]=useState(false),[reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),[visible,setVisible]=useState(()=>!document.hidden)
@@ -40,7 +54,7 @@ export function Ciudadania(){
   if(last){if(closing==='choose'){if(!selected.length){setNotice('Elige al menos un compromiso.');return}setDraft(name??'');setClosing('sign');setNotice('')}else if(closing==='sign'){setName(draft.trim());setClosing('card')}else move(0)}
   else move(index+1)
  },[last,closing,selected.length,name,draft,move,index])
- const back=()=>{setNotice('');if(last&&closing!=='choose'){setClosing(closing==='card'?'choose':'choose');return}move(index-1)}
+ const back=()=>{setNotice('');if(last&&closing!=='choose'){setClosing('choose');return}move(index-1)}
  useEffect(()=>{const node=root.current;if(!node)return
   function onWheel(e:WheelEvent){if(opening||last||quiz||social||catalog||e.ctrlKey||e.metaKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||document.querySelector('dialog[open]'))return;if(e.target instanceof Element&&e.target.closest('input,button,textarea,select,a'))return;if(document.documentElement.scrollHeight>innerHeight+3)return;e.preventDefault();const now=performance.now(),w=wheel.current;if(now-w.last>180)w.sum=0;w.last=now;if(now<w.until)return;const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);if(Math.sign(delta)!==Math.sign(w.sum))w.sum=0;w.sum+=delta;if(Math.abs(w.sum)>65){w.until=now+800;move(index+(w.sum>0?1:-1));w.sum=0}}
   function key(e:KeyboardEvent){if(opening){if(e.key==='Escape')finishOpening();return}if(last||quiz||social||catalog||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target instanceof Element&&e.target.closest('button,a,input,textarea,select,[tabindex="0"]'))return;const d=['ArrowDown','ArrowRight','PageDown'].includes(e.key)?1:['ArrowUp','ArrowLeft','PageUp'].includes(e.key)?-1:0;if(d){e.preventDefault();move(index+d)}}
@@ -56,7 +70,7 @@ export function Ciudadania(){
  <AmbientField/>
  <header className="ciu-header" inert={opening}><a href="/" aria-label="Volver a las experiencias"><ArrowLeft size={20}/></a><span><MapPin size={15}/> Gachetá · Cultura ciudadana</span><div><button ref={share} aria-label="Compartir campaña" aria-haspopup="dialog" aria-expanded={social} onClick={()=>setSocial(true)}><Share2 size={20}/></button><button disabled={reduced} aria-label={paused?'Activar animaciones':'Pausar animaciones'} onClick={()=>setPaused(v=>!v)}>{paused||reduced?<Play size={20}/>:<Pause size={20}/>}</button></div></header>
  <section key={stop.id} className={'ciu-content '+(last?'ciu-final':'')+(last&&closing==='card'?' ciu-card-scene':'')} inert={opening}>
- {last&&closing==='card'?<CardDeck name={name??''} ids={selected} index={style} setIndex={setStyle} onModalChange={setCatalog}/>:<div className="ciu-art-space"><Art stop={stop} answers={answers} quizArt={quiz?q.art:stop.id==='calles'?streetMode:stop.id==='saludo'?'bienvenida':undefined}/></div>}
+ {last&&closing==='card'?<CardDeck name={name??''} ids={selected} index={style} setIndex={setStyle} onModalChange={setCatalog}/>:<div className="ciu-art-space"><Art stop={stop} answers={answers} quizArt={quiz?(question===0&&answers[question]<0?'decisiones':q.art):stop.id==='calles'?streetMode:stop.id==='saludo'?'bienvenida':undefined}/></div>}
  <div className="ciu-copy">
  <div className="ciu-place"><MapPin size={14}/> {stop.place}</div>
  {last&&closing==='sign'?<><h1 ref={heading} tabIndex={-1}>Tu nombre, <em>tu huella.</em></h1><p>Firma tu postal o participa de manera anónima. Solo se guarda en este dispositivo.</p><form className="ciu-sign" onSubmit={e=>{e.preventDefault();sign()}}><label htmlFor="ciu-name">Nombre o apodo (opcional)</label><input id="ciu-name" maxLength={45} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="¿Cómo quieres firmar?"/><button type="submit">Revelar mi postal</button><button type="button" className="ciu-link" onClick={()=>sign(true)}>Continuar sin nombre</button></form></>:

@@ -27,7 +27,7 @@
 .ciu-nav{display:flex;align-items:center;justify-content:center;gap:9px}
 .ciu-back{border:none;padding:0}
 .ciu-back svg{width:100%;height:100%;overflow:visible}
-.ciu-back:disabled:first-child{opacity:0;visibility:hidden}
+.ciu-nav[data-first=true] .ciu-back{opacity:0;visibility:hidden}
 .ciu-next{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 21px;border:none;border-radius:99px;background:transparent;color:var(--ciu-ink);font-size:14px;font-weight:800;white-space:nowrap}
 .ciu-capsule{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .ciu-next span,.ciu-next>svg:not(.ciu-capsule){color:var(--ciu-bg)}
@@ -198,3 +198,10 @@
 }
 .ciudadania:has(.ciu-sign input:focus){height:auto;min-height:100dvh}
 @media(prefers-reduced-motion:reduce){.ciudadania *, .ciu-modal *{animation:none!important;transition:none!important}.ciu-opening{display:none}}
+
+/* La altura mínima del contenido es real: en casos de zoom o pantallas muy
+ pequeñas no se superponen texto y navegación. */
+.ciu-content{height:auto;align-self:stretch;margin-block:0}
+.ciu-card-scene{min-height:0}
+.ciu-deck{height:auto;margin-block:0}
+@media(max-width:900px) and (orientation:portrait) and (max-height:660px){.ciu-copy:has(.ciu-quiz) h1{font-size:clamp(22px,6.7vw,29px)}.ciu-copy:has(.ciu-quiz)>p{margin-bottom:4px}.ciu-copy:has(.ciu-quiz) .ciu-place{font-size:10px}}

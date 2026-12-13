@@ -39,7 +39,7 @@ export async function personalPiece(index:number,name:string,ids:number[]):Promi
  case 6: // Mosaico: recortes independientes.
   rect(c,0,0,W,H,'#c7d1a1');rect(c,35,40,485,430,'#f5ead0',6);rect(c,538,40,505,430,'#a9bc83',6);fit(c,guide,54,55,448,400);fit(c,town,545,70,488,370);title('Gachetá empieza por ti',65,495,950,175,95,olive);sign(65,678,950,110,terra);lines(c,ids,55,820,970,305,olive,terra,'column');break
  case 7: // Sello: emblema central y acciones en rosetas.
-  rect(c,0,0,W,H,'#b65e40');fg=cream;circle(c,540,410,325,'#f5e6c7');c.save();c.strokeStyle='#f8efd9';c.lineWidth=4;c.setLineDash([5,10]);c.beginPath();c.arc(540,410,348,0,Math.PI*2);c.stroke();c.restore();fit(c,town,245,216,590,382);title('Gachetá empieza por ti',85,42,910,130,78,cream);sign(80,780,920,88,cream);lines(c,ids,70,890,940,235,cream,gold,'seal');break
+  rect(c,0,0,W,H,'#b65e40');fg=cream;circle(c,540,461,275,'#f5e6c7');c.save();c.strokeStyle='#f8efd9';c.lineWidth=4;c.setLineDash([5,10]);c.beginPath();c.arc(540,461,295,0,Math.PI*2);c.stroke();c.restore();fit(c,town,270,275,540,360);title('Gachetá empieza por ti',85,42,910,130,78,cream);sign(80,780,920,88,cream);lines(c,ids,70,890,940,235,cream,gold,'seal');break
  case 8: // Amanecer: diagonal editorial y sol.
   rect(c,0,0,W,H,'#f0e5c7');circle(c,828,300,245,'#e5b666');path(c,'M0 540L1080 330V1200H0Z','#465c39');fit(c,guide,560,130,470,570);title('Gachetá empieza por ti',55,70,530,385,97,olive,'left');sign(60,600,940,112,cream);lines(c,ids,75,748,930,360,cream,gold);fg=cream;break
  default: // Raíces: ramas y composición vertical.
