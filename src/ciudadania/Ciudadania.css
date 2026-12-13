@@ -307,6 +307,6 @@
 .ciu-discovery .ciu-options button>strong{flex:1;font-weight:750}
 .ciu-discovery .ciu-options button>svg{flex:none;opacity:.8}
 .ciu-discovery .ciu-options button[aria-pressed=true]>svg{opacity:1}
-.ciu-discovery .ciu-feedback{border-left:3px solid var(--ciu-accent);text-align:left}
+.ciu-discovery .ciu-feedback{text-align:left}
 .ciu-discovery .ciu-feedback button{min-height:28px}
 @media(max-height:660px) and (orientation:portrait),(max-height:600px) and (orientation:landscape){.ciu-discovery .ciu-feedback button{min-height:22px;padding:2px 0}}
