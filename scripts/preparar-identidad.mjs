@@ -189,3 +189,11 @@ vc.setLineDash([]);fit(vc,vialGuide,695,35,475,505)
 vc.textAlign='left';vc.textBaseline='middle';vc.fillStyle='#fff4dd';vc.font='bold 76px sans-serif';vc.fillText('El camino',65,135,625);vc.fillStyle='#f5c542';vc.font='bold 63px sans-serif';vc.fillText('también es',65,220,625);vc.fillText('de todos.',65,295,625);vc.fillStyle='#fff4dd';vc.font='bold 30px sans-serif';vc.fillText('Compartimos la vía, cuidamos la vida.',65,385,625)
 vc.fillStyle='#fff';vc.fillRect(0,548,1200,82);fit(vc,alcaldia,330,556,250,66);fit(vc,escuela,620,556,250,66)
 await writeFile(join(out,'seguridad-vial-v1.jpg'),await vialCover.encode('jpeg',88))
+
+// Bienestar animal: portada independiente, sin modificar las demás campañas.
+const animalCover=createCanvas(1200,630),ac=animalCover.getContext('2d')
+const animalGuide=await loadImage(join(root,'public/assets/bienestar-animal/bienvenida.webp'))
+ac.fillStyle='#F2E5D1';ac.fillRect(0,0,1200,630);ac.fillStyle='#D8A18A';ac.beginPath();ac.arc(925,240,205,0,Math.PI*2);ac.fill();ac.fillStyle='#879C7D';ac.beginPath();ac.moveTo(0,470);ac.bezierCurveTo(330,385,820,555,1200,410);ac.lineTo(1200,548);ac.lineTo(0,548);ac.closePath();ac.fill();fit(ac,animalGuide,640,30,530,510)
+ac.textAlign='left';ac.textBaseline='middle';ac.fillStyle='#49372D';ac.font='bold 76px sans-serif';ac.fillText('Ellos también',65,150,590);ac.fillStyle='#984B35';ac.fillText('son familia.',65,235,590);ac.fillStyle='#49372D';ac.font='bold 31px sans-serif';ac.fillText('Una vida que cuidamos.',65,330,580);ac.font='bold 22px sans-serif';ac.fillText('Gachetá · Bienestar animal',65,380,580)
+ac.fillStyle='#fff';ac.fillRect(0,548,1200,82);fit(ac,alcaldia,330,556,250,66);fit(ac,escuela,620,556,250,66)
+await writeFile(join(out,'bienestar-animal-v1.jpg'),await animalCover.encode('jpeg',88))
