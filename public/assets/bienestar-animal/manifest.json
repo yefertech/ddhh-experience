@@ -1,0 +1,56 @@
+[
+  {
+    "id": "bienvenida",
+    "file": "bienvenida.webp",
+    "width": 949,
+    "height": 1000,
+    "bytes": 327354,
+    "original_bytes": 2740559,
+    "sha256": "44f2cb4acea6bb6b0ef61a162b5cf6bf26b3c4a5caa5787b3b1b3cc5f43d7e13"
+  },
+  {
+    "id": "tenencia-responsable",
+    "file": "tenencia-responsable.webp",
+    "width": 1000,
+    "height": 914,
+    "bytes": 208320,
+    "original_bytes": 1672021,
+    "sha256": "c16e215da1bd5a308d3b91f6accc0177a4fc73de873229e753f929cf0859bc56"
+  },
+  {
+    "id": "bienestar-corazon",
+    "file": "bienestar-corazon.webp",
+    "width": 1000,
+    "height": 914,
+    "bytes": 259980,
+    "original_bytes": 2571098,
+    "sha256": "9a452999f7eb941e4c07faabc0dd1a5c0ce2e4d0def9dd780275309af46705c0"
+  },
+  {
+    "id": "alimentacion-y-cuidado",
+    "file": "alimentacion-y-cuidado.webp",
+    "width": 1000,
+    "height": 896,
+    "bytes": 274086,
+    "original_bytes": 2715212,
+    "sha256": "6835642bec8dd809572e3bdda9066962e99c805081f70bde87fd125b6310d294"
+  },
+  {
+    "id": "cuidado-y-compania",
+    "file": "cuidado-y-compania.webp",
+    "width": 943,
+    "height": 1000,
+    "bytes": 306446,
+    "original_bytes": 2749506,
+    "sha256": "9e19e3a0d558507cb880eda4e1a627702cb6397f3cb8b80bc598924761a78ca7"
+  },
+  {
+    "id": "refugio",
+    "file": "refugio.webp",
+    "width": 1000,
+    "height": 914,
+    "bytes": 285584,
+    "original_bytes": 2624248,
+    "sha256": "d1483cb26cb354f33c5a8f12226069cee20c1c66575e80476ef8699417a29501"
+  }
+]
