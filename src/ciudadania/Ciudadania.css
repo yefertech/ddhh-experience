@@ -116,12 +116,12 @@
 .ciu-opening span{font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .ciu-opening small{font-size:11px;opacity:.8;margin-top:8px}
 .ciudadania[data-opening=true] .ciu-content,.ciudadania[data-opening=true] .ciu-header,.ciudadania[data-opening=true] .ciu-footer{visibility:hidden}
-.ciudadania[data-motion=on] .ciu-copy{animation:ciu-arrive .75s cubic-bezier(.16,1,.3,1) .12s both}
-.ciudadania[data-motion=on] .ciu-character{animation:ciu-character .8s cubic-bezier(.16,1,.3,1) .2s both}
-.ciudadania[data-motion=on] .ciu-trace,.ciu-opening .ciu-route,.ciudadania[data-motion=on] .ciu-route{stroke-dasharray:1;animation:ciu-trace .95s ease .1s both}
-.ciudadania[data-motion=on] .ciu-build,.ciu-opening .ciu-build{animation:ciu-fade .55s ease var(--delay,.2s) both}
-.ciudadania[data-motion=on] .ciu-hill,.ciu-opening .ciu-hill{animation:ciu-hill .7s ease var(--delay,0s) both}
-.ciudadania[data-motion=on] .ciu-sun,.ciu-opening .ciu-sun{animation:ciu-sun .85s ease both}
+.ciudadania[data-entry=running] .ciu-copy{animation:none}
+.ciudadania[data-motion=on] .ciu-character{animation:ciu-character .9s cubic-bezier(.16,1,.3,1) .32s both}
+.ciudadania[data-entry=running] .ciu-trace,.ciu-opening .ciu-route,.ciudadania[data-entry=running] .ciu-route{stroke-dasharray:1;animation:ciu-trace .95s ease .1s both}
+.ciudadania[data-entry=running] .ciu-build,.ciu-opening .ciu-build{animation:ciu-fade .55s ease var(--delay,.2s) both}
+.ciudadania[data-entry=running] .ciu-hill,.ciu-opening .ciu-hill{animation:ciu-hill .7s ease var(--delay,0s) both}
+.ciudadania[data-entry=running] .ciu-sun,.ciu-opening .ciu-sun{animation:ciu-sun .85s ease both}
 .ciudadania[data-motion=on] .ciu-deck-stack img{animation:ciu-arrive .42s ease both}
 @keyframes ciu-unveil{0%,78%{transform:none}100%{transform:translateY(-103%)}}
 @keyframes ciu-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -205,3 +205,57 @@
 .ciu-card-scene{min-height:0}
 .ciu-deck{height:auto;margin-block:0}
 @media(max-width:900px) and (orientation:portrait) and (max-height:660px){.ciu-copy:has(.ciu-quiz) h1{font-size:clamp(22px,6.7vw,29px)}.ciu-copy:has(.ciu-quiz)>p{margin-bottom:4px}.ciu-copy:has(.ciu-quiz) .ciu-place{font-size:10px}}
+
+/* Narrativa por capas: fondo, dibujo, personaje, mensaje y acciones.
+   Todas las entradas son finitas; la navegación espera su finalización. */
+.ciu-opening-inner{animation-duration:3.55s;background:radial-gradient(ellipse at 50% 35%,#a3a66b 0%,#526943 45%,#344630 83%)}
+.ciu-opening-land{position:relative;display:grid;place-items:center;margin:0;width:100%;isolation:isolate}
+.ciu-opening-land .ciu-town{grid-area:1/1;width:100%;height:auto}
+.ciu-opening-plaza{grid-area:1/1;position:relative;width:89%;height:100%;max-height:44dvh;object-fit:contain;filter:drop-shadow(0 9px 15px #22372155);animation:ciu-plaza-entrance 1.15s cubic-bezier(.16,1,.3,1) 1.12s both}
+.ciu-opening-stitches{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ciu-opening-stitches path{stroke-dasharray:1;animation:ciu-trace .8s ease 1.6s both}
+.ciu-opening-inner>div{animation:ciu-arrive .68s cubic-bezier(.16,1,.3,1) 1.3s both}
+.ciu-opening strong{display:block}
+.ciu-opening .ciu-sun{animation-duration:1.05s}
+.ciu-stage-base{transform-box:fill-box;transform-origin:center}
+.ciu-piece{transform-box:fill-box;transform-origin:50% 90%}
+.ciudadania[data-motion=on] .ciu-stage-base{animation:ciu-paper-ground .65s cubic-bezier(.16,1,.3,1) both}
+.ciudadania[data-motion=on] .ciu-piece{animation:ciu-paper-piece .62s cubic-bezier(.18,.78,.25,1) var(--beat,0ms) both}
+.ciudadania[data-motion=on] .ciu-ink-trace{stroke-dasharray:1;animation:ciu-trace .58s ease var(--beat,0ms) both}
+.ciudadania[data-entry=running] .ciu-place{animation:ciu-arrive .45s ease .22s both}
+.ciudadania[data-entry=running] .ciu-copy h1{animation:ciu-arrive .68s cubic-bezier(.16,1,.3,1) .47s both}
+.ciudadania[data-entry=running] .ciu-copy h1 em{animation:ciu-word-unfold .62s cubic-bezier(.16,1,.3,1) .78s both}
+.ciudadania[data-entry=running] .ciu-copy>p:not(.ciu-notice){animation:ciu-arrive .55s ease .98s both}
+.ciudadania[data-entry=running] .ciu-copy ul li{animation:ciu-arrive .45s ease 1.13s both}
+.ciudadania[data-entry=running] .ciu-copy ul li:nth-child(2){animation-delay:1.26s}
+.ciudadania[data-entry=running] :is(.ciu-street-tabs,.ciu-quiz,.ciu-transform,.ciu-commit,.ciu-sign,.ciu-final-actions){animation:ciu-arrive .55s ease 1.02s both}
+.ciudadania[data-motion=on] .ciu-bins>div{animation:ciu-paper-piece .48s ease both}
+.ciudadania[data-motion=on] .ciu-bins>div:nth-child(2){animation-delay:.11s}
+.ciudadania[data-motion=on] .ciu-bins>div:nth-child(3){animation-delay:.22s}
+.ciudadania[data-motion=on] .ciu-quiz h2{animation:ciu-arrive .3s ease both}
+.ciudadania[data-motion=on] .ciu-options button{animation:ciu-arrive .34s ease both}
+.ciudadania[data-motion=on] .ciu-options button:nth-child(2){animation-delay:.07s}
+.ciudadania[data-motion=on] .ciu-options button:nth-child(3){animation-delay:.14s}
+.ciudadania[data-motion=on] .ciu-feedback{animation:ciu-feedback-in .32s cubic-bezier(.16,1,.3,1) both}
+.ciudadania[data-motion=on] .ciu-commit button{transition:background .22s,color .22s,transform .22s}
+.ciudadania[data-motion=on] .ciu-commit button:active:not(:disabled){transform:scale(.97)}
+.ciudadania[data-entry=running] .ciu-transform span{animation:ciu-paper-piece .48s ease 1.15s both}
+.ciudadania[data-entry=running] .ciu-transform span:nth-child(2){animation-delay:1.28s}
+.ciudadania[data-entry=running] .ciu-transform span:nth-child(3){animation-delay:1.41s}
+.ciudadania[data-entry=running] .ciu-land-photo{animation:ciu-photo-pin .8s cubic-bezier(.16,1,.3,1) 1.03s both}
+.ciudadania[data-entry=running] .ciu-town-photo{animation:ciu-plaza-entrance .92s cubic-bezier(.16,1,.3,1) .65s both}
+.ciudadania[data-motion=on] .ciu-deck-stack img{animation:ciu-postal-reveal .65s cubic-bezier(.16,1,.3,1) both}
+.ciu-nav[data-phase=building] .ciu-next-arrow path{stroke-dasharray:1;animation:ciu-trace .35s ease .25s both}
+.ciudadania[data-motion=on] .ciu-nav[data-phase=ready] .ciu-next-arrow{animation:ciu-invite 7s ease-in-out infinite}
+.ciu-nav[data-phase=ready] .ciu-next:hover .ciu-next-arrow,.ciu-nav[data-phase=ready] .ciu-next:focus-visible .ciu-next-arrow{animation-play-state:paused}
+.ciu-nav[data-phase=ready] .ciu-next:focus-visible,.ciu-nav[data-phase=ready] .ciu-back:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+@keyframes ciu-paper-ground{from{opacity:0;transform:scale(.84)}to{opacity:1;transform:none}}
+@keyframes ciu-paper-piece{0%{opacity:0;transform:translateY(12px) scale(.72) rotate(-4deg)}75%{opacity:1;transform:scale(1.025)}100%{opacity:1;transform:none}}
+@keyframes ciu-word-unfold{from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(6px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+@keyframes ciu-plaza-entrance{from{opacity:0;clip-path:inset(100% 0 0 0);transform:translateY(17px) scale(.94)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+@keyframes ciu-photo-pin{from{opacity:0;transform:translateY(15px) rotate(15deg) scale(.8)}to{opacity:1;transform:rotate(6deg)}}
+@keyframes ciu-postal-reveal{from{opacity:0;transform:translateY(13px) rotate(-3deg) scale(.94)}to{opacity:1;transform:none}}
+@keyframes ciu-feedback-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes ciu-invite{0%,68%,86%,100%{transform:none}74%,80%{transform:translateX(3px)}77%{transform:translateX(0)}}
+@media(orientation:landscape) and (max-height:600px){.ciu-opening-plaza{max-height:70dvh}}
+@media(prefers-reduced-motion:reduce){.ciudadania *, .ciu-modal *{animation:none!important;transition:none!important}}
