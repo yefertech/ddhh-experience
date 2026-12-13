@@ -50,7 +50,7 @@ test('Gachetá: carrusel institucional y descarga de siete piezas',async({page,r
  const download=page.waitForEvent('download');await modal.getByRole('button',{name:'Colección ZIP'}).click();expect((await download).suggestedFilename()).toBe('Gacheta-empieza-por-ti-carrusel.zip')
  await page.keyboard.press('Escape')
  await expect(page.locator('main')).toHaveAttribute('data-scene','amanecer')
- expect((await request.get('/assets/social/gacheta-ciudadania-v1.jpg')).ok()).toBeTruthy()
+ expect((await request.get('/assets/social/gacheta-ciudadania-v2.jpg')).ok()).toBeTruthy()
 })
 test('Gachetá: apertura y escenas en pantallas habituales',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/campanas/gacheta-empieza-por-ti/')

@@ -74,10 +74,10 @@
   {
     "id": "municipio",
     "file": "municipio.webp",
-    "width": 1120,
-    "height": 630,
-    "bytes": 219920,
-    "original_bytes": 2810992,
-    "sha256": "922638e9d4078763ea8453bbe2802451ff8a56c94c11341296b287f48bddc68b"
+    "width": 1200,
+    "height": 900,
+    "bytes": 335182,
+    "original_bytes": 3067771,
+    "sha256": "3ae5d89e7c1f242b1e714f2dcca52386802a68a71509c262376087b5d65e6417"
   }
 ]

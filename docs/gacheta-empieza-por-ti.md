@@ -1,6 +1,6 @@
 # Gachetá empieza por ti — recursos gráficos
 
-Colección original de nueve ilustraciones de Don Cívico para la nueva campaña de cultura ciudadana. Paleta oliva, crema y terracota. WebP con canal alfa, proporciones originales, calidad 83; sin reutilizar los recursos de las campañas anteriores.
+Colección original de nueve ilustraciones de Don Cívico para la nueva campaña de cultura ciudadana. Paleta oliva, crema y terracota. WebP con canal alfa, proporciones originales, calidad 82–83; sin reutilizar los recursos de las campañas anteriores.
 
 | Archivo | Uso previsto | Dimensiones |
 | --- | --- | --- |
@@ -12,11 +12,11 @@ Colección original de nueve ilustraciones de Don Cívico para la nueva campaña
 | `naturaleza.webp` | Protección ambiental | 720 × 900 |
 | `movilidad.webp` | Movilidad segura | 720 × 900 |
 | `decisiones.webp` | Decisiones ciudadanas | 720 × 900 |
-| `municipio.webp` | Paisaje ilustrado del municipio y cierre | 1120 × 630 |
+| `municipio.webp` | Paisaje ilustrado del municipio y cierre | 1200 × 900 |
 
-Total original: 22.698.262 bytes. Total optimizado: 1.717.068 bytes (reducción de 92,4 %). El manifiesto incluye dimensiones, peso y SHA-256.
+Total original: 22.955.041 bytes. Total optimizado: 1.832.330 bytes (reducción de 92,0 %). El manifiesto incluye dimensiones, peso y SHA-256.
 
-Notas para la implementación: la plaza es una interpretación artesanal, no una reproducción arquitectónica exacta. La ilustración de residuos usa recipientes de colores decorativos; para contenido educativo sobre separación en Colombia, usar pictogramas y colores normativos correctos, no tratar esa ilustración como guía de clasificación. Los recursos están disponibles en `/assets/ciudadania/`. La campaña se integra como entrada independiente y aparece primero en el tablero.
+Notas para la implementación: la plaza es una interpretación artesanal basada en la iglesia de dos torres, el monumento, las escalinatas, las palmeras y el árbol de la plaza real de Gachetá, con montañas y costuras de fieltro. No es una reproducción arquitectónica exacta. La ilustración de residuos usa recipientes de colores decorativos; para contenido educativo sobre separación en Colombia, usar pictogramas y colores normativos correctos, no tratar esa ilustración como guía de clasificación. Los recursos están disponibles en `/assets/ciudadania/`. La campaña se integra como entrada independiente y aparece primero en el tablero.
 
 ## Recorrido
 Nueve escenas: Amanecer, El saludo, Nuestro parque, Nuestras calles (limpieza, clasificación y movilidad), Nuestros vecinos, Nuestra naturaleza, Tus decisiones, La transformación y Mi Gachetá. Tres situaciones generan un paisaje SVG con elementos distintos según las elecciones. No representa una medición de impacto real ni una réplica exacta del territorio. El cierre permite elegir entre uno y tres compromisos, firmar de forma opcional y generar diez postales. Las elecciones, firma y diseño se guardan exclusivamente en localStorage bajo el prefijo narrux:ciudadania. La navegación admite flechas, rueda, gestos, pausa y movimiento reducido; situaciones y cierre mantienen sus controles específicos. El carrusel público tiene siete imágenes (omite decisiones y transformación personal), numeración triangular, logos, QR directo en cierre, descarga JPG y ZIP. Referencia de separación: artículo 4 de la Resolución 2184 de 2019, https://www.minambiente.gov.co/preguntas-frecuentes/. Se prioriza el acceso al contenido en alturas extremas y con teclado abierto.
