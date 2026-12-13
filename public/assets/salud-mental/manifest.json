@@ -1,0 +1,74 @@
+[
+  {
+    "id": "bienvenida",
+    "file": "bienvenida.webp",
+    "width": 800,
+    "height": 1000,
+    "bytes": 178198,
+    "original_bytes": 2374539,
+    "sha256": "7c5665a9fd5aa5dd4654d990b2520e5250f9250444cee955aa07d9d8bbf252d3"
+  },
+  {
+    "id": "emociones",
+    "file": "emociones.webp",
+    "width": 800,
+    "height": 1000,
+    "bytes": 227526,
+    "original_bytes": 2823770,
+    "sha256": "eae7432678cdc233b71240f732b113e2b9192e050892df2d664d29a80ff23c99"
+  },
+  {
+    "id": "escucha-activa",
+    "file": "escucha-activa.webp",
+    "width": 800,
+    "height": 1000,
+    "bytes": 223316,
+    "original_bytes": 2678419,
+    "sha256": "329dff9f7dcd7d7b970f185793ef5f1a7ed63e554aec723c9270e8bde2b4654c"
+  },
+  {
+    "id": "autocuidado",
+    "file": "autocuidado.webp",
+    "width": 800,
+    "height": 1000,
+    "bytes": 223530,
+    "original_bytes": 2864203,
+    "sha256": "a048eb9a98c216a4f5c662c288a05d9dc15f13a18fb8c51c3f28da4952f53c8e"
+  },
+  {
+    "id": "redes-de-apoyo",
+    "file": "redes-de-apoyo.webp",
+    "width": 800,
+    "height": 1000,
+    "bytes": 223674,
+    "original_bytes": 2806880,
+    "sha256": "a3f47d5d8227b39c7857e3706c4a5b6abef4a64e9246edecad896c5422449de6"
+  },
+  {
+    "id": "pedir-ayuda",
+    "file": "pedir-ayuda.webp",
+    "width": 800,
+    "height": 1000,
+    "bytes": 185008,
+    "original_bytes": 2571853,
+    "sha256": "7199c8a0bcda7c2f79ad23563d55101001ca3729cf244e4b53fce4db5b31dde6"
+  },
+  {
+    "id": "convivencia-sin-violencia",
+    "file": "convivencia-sin-violencia.webp",
+    "width": 800,
+    "height": 1000,
+    "bytes": 192806,
+    "original_bytes": 2662429,
+    "sha256": "997b39cf615a87c16750d47555fbf0b34e29fc836042d234fc131d3f57d1d381"
+  },
+  {
+    "id": "compromiso",
+    "file": "compromiso.webp",
+    "width": 800,
+    "height": 1000,
+    "bytes": 235934,
+    "original_bytes": 3022044,
+    "sha256": "0f1c3fea1e422b7575cd2250b51a3d0563f0896621346f00ae69d3058844874c"
+  }
+]
