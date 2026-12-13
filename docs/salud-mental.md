@@ -1,0 +1,7 @@
+# Está bien hablar
+
+Ruta /campanas/salud-mental/. Ocho escenas con ocho WebP propios: bienvenida, emociones, escucha, autocuidado, redes, orientación profesional, convivencia sin violencia y compromiso. Paleta lavanda #B9A6D9, azul suave #A8C8DC, crema #F6EBD8. SVG diferenciados con trazos animados mediante Motion, transiciones CSS, campo ambiental y pausa. Los ejemplos se exploran libremente y no se guardan ni evalúan; no hay preguntas clínicas. Las postales son voluntarias y no solicitan información de salud. Solo se guarda localmente la firma opcional, los compromisos generales y el diseño.
+
+La campaña es educativa, no diagnóstica, y no sustituye la atención profesional. Se enlaza la información oficial de la Línea 106 de MinSalud (https://minsalud.gov.co/salud/publica/salud-mental/Paginas/linea-106.aspx) y se indica la Línea 123 para peligro inmediato (https://www.policia.gov.co/noticia/policia-nacional-sensibiliza-comunidad-sobre-uso-las-lineas-emergencia-123-155). No se publican números municipales sin verificar. Validar el contenido con el equipo municipal de salud mental antes de difusión institucional.
+
+Controles de avance y regreso, teclado, gestos y rueda; pausa y preferencia de movimiento reducido. En alturas insuficientes o al abrir teclado se permite scroll para no cortar contenido. Diez diseños PNG, ocho piezas JPG y ZIP; compartir archivos si el dispositivo lo permite. Portada social 1200 × 630 generada en build. Pruebas e2e de distribución, navegación, ejemplos y privacidad.

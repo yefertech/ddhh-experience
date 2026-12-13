@@ -197,3 +197,14 @@ ac.fillStyle='#F2E5D1';ac.fillRect(0,0,1200,630);ac.fillStyle='#D8A18A';ac.begin
 ac.textAlign='left';ac.textBaseline='middle';ac.fillStyle='#49372D';ac.font='bold 76px sans-serif';ac.fillText('Ellos también',65,150,590);ac.fillStyle='#984B35';ac.fillText('son familia.',65,235,590);ac.fillStyle='#49372D';ac.font='bold 31px sans-serif';ac.fillText('Una vida que cuidamos.',65,330,580);ac.font='bold 22px sans-serif';ac.fillText('Gachetá · Bienestar animal',65,380,580)
 ac.fillStyle='#fff';ac.fillRect(0,548,1200,82);fit(ac,alcaldia,330,556,250,66);fit(ac,escuela,620,556,250,66)
 await writeFile(join(out,'bienestar-animal-v1.jpg'),await animalCover.encode('jpeg',88))
+
+// Portada social de salud mental, con el personaje de la nueva colección.
+const mentalCover=createCanvas(1200,630),mc=mentalCover.getContext('2d')
+const mentalGuide=await loadImage(join(root,'public/assets/salud-mental/bienvenida.webp'))
+mc.fillStyle='#F6EBD8';mc.fillRect(0,0,1200,630);mc.fillStyle='#B9A6D9';mc.beginPath();mc.arc(925,247,220,0,Math.PI*2);mc.fill()
+mc.fillStyle='#A8C8DC';mc.beginPath();mc.moveTo(0,450);mc.bezierCurveTo(330,375,820,550,1200,410);mc.lineTo(1200,548);mc.lineTo(0,548);mc.closePath();mc.fill()
+mc.strokeStyle='#645080';mc.lineWidth=3;for(let i=0;i<3;i++){mc.beginPath();mc.arc(930,247,230+i*14,Math.PI*.92,Math.PI*1.55);mc.stroke()}
+fit(mc,mentalGuide,655,24,515,518)
+mc.textAlign='left';mc.textBaseline='middle';mc.fillStyle='#39334C';mc.font='bold 88px sans-serif';mc.fillText('Está bien',65,146,590);mc.fillStyle='#645080';mc.fillText('hablar.',65,245,590);mc.fillStyle='#39334C';mc.font='bold 35px sans-serif';mc.fillText('Lo que sientes importa.',65,341,580);mc.font='bold 24px sans-serif';mc.fillText('Gachetá · Salud mental',65,395,580)
+mc.fillStyle='#fff';mc.fillRect(0,548,1200,82);fit(mc,alcaldia,330,556,250,66);fit(mc,escuela,620,556,250,66)
+await writeFile(join(out,'salud-mental-v1.jpg'),await mentalCover.encode('jpeg',88))

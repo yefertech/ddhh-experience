@@ -236,3 +236,7 @@ Los documentos de cada escena registran también su evolución; el código de la
 
 ### Continuar el recorrido
 Desde Historia hasta Gachetá, la flecha de avance se transforma en «Continuar recorrido» al concluir la construcción narrativa de cada escena: Historia (4,5 s), Universalidad (4,7 s), Cotidianidad (5,35 s), Derechos (2,45 s) y Gachetá (14,7 s). La expansión dura 620 ms y utiliza los colores de la escena. Los tiempos se toman de las coreografías finitas, no de los bucles ambientales o ayudas. La flecha sigue siendo operativa desde el inicio; con pausa o movimiento reducido aparece el botón completo inmediatamente. Participación conserva su acción distintiva «Crea tu tarjeta», con icono de tarjeta y animación de entrada original. La elección de derecho y compromiso sigue siendo obligatoria para acceder al cierre. La bienvenida y la tarjeta final no cambian.
+
+## Está bien hablar
+
+[Experiencia de salud mental](https://ddhh-experience.netlify.app/campanas/salud-mental/) · [Documentación](docs/salud-mental.md).

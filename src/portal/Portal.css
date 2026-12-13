@@ -158,3 +158,5 @@
 @media(min-width:1001px){.portal-grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,390px));justify-content:center}}
 
 .portal-cover--animal{width:100%;height:100%;aspect-ratio:auto;background:#F2E5D1}.portal-cover--animal img{width:92%;height:96%;left:4%;top:50%;object-fit:contain;transform:translateY(-50%)}
+
+.portal-cover--mental{width:100%;height:100%;aspect-ratio:auto;background:#F6EBD8}.portal-cover--mental img{width:88%;height:96%;left:6%;top:50%;object-fit:contain;transform:translateY(-50%)}
