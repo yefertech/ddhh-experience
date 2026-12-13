@@ -6,7 +6,14 @@ import { display, body, image, fit, text, rect, star, block } from './canvasTool
 
 export const socialWidth=1080, socialHeight=1350
 export type SocialPiece={file:File;overflow:boolean}
-const names=['bienvenida','prevencion','infancia','animales','convivencia','emergencias','celebracion','compromiso','cierre']
+// La selección de compromisos es interactiva y no forma parte del material de difusión.
+export const socialScenes=scenes.filter(scene=>scene.id!=='pledge')
+const names=['bienvenida','prevencion','infancia','animales','convivencia','emergencias','celebracion','cierre'] as const
+export function socialIndexForScene(sceneIndex:number){
+ const id=scenes[sceneIndex]?.id
+ const index=socialScenes.findIndex(scene=>scene.id===id)
+ return index>=0?index:id==='pledge'?socialScenes.length-1:0
+}
 const cache=new Map<number,Promise<SocialPiece>>()
 function line(c:CanvasRenderingContext2D,d:string,color:string,w=4){c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke(new Path2D(d))}
 function circle(c:CanvasRenderingContext2D,x:number,y:number,r:number,color:string){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
@@ -18,7 +25,7 @@ function pictograms(c:CanvasRenderingContext2D,color:string){
  for(let i=0;i<3;i++){const x=267+i*273;rect(c,x-119,276,238,170,'#fff3df',22);c.save();c.translate(x,340);c.scale(1.3,1.3);line(c,icons[i],color,3);c.restore();text(c,['Manos','Ojos','Audición'][i],x,417,29,'#542f29',210)}
 }
 function sceneArt(c:CanvasRenderingContext2D,index:number,art:HTMLImageElement|null,x:number,y:number,w:number,h:number){
- const s=scenes[index],a=s.highlight
+ const s=socialScenes[index],a=s.highlight
  const scale=Math.min(w/1080,h/480)
  c.save();c.translate(x+(w-1080*scale)/2,y+(h-480*scale)/2);c.scale(scale,scale)
  const glow=c.createRadialGradient(540,245,30,540,245,510);glow.addColorStop(0,a+'3b');glow.addColorStop(1,a+'00');c.fillStyle=glow;c.fillRect(0,0,1080,480)
@@ -28,7 +35,6 @@ function sceneArt(c:CanvasRenderingContext2D,index:number,art:HTMLImageElement|n
   else if(s.id==='children'||s.id==='pets'){line(c,'M180 246L540 32L900 246M245 208V450H835V208M470 450V327H610V450',a+'88',5);line(c,'M310 250h90v80h-90ZM680 250h90v80h-90Z',a+'77',4)}
   else if(s.id==='community'){for(let i=0;i<3;i++)line(c,'M55 '+(90+i*40)+'Q155 '+(12+i*40)+' 255 '+(90+i*40)+'T455 '+(90+i*40)+'T655 '+(90+i*40)+'T855 '+(90+i*40)+'T1055 '+(90+i*40),a+'66',4)}
   else if(s.id==='emergency'){rect(c,135,75,520,350,'#fff4df88',25);line(c,'M285 75V35H505V75M185 165H600M185 260H600M185 355H600',a+'99',4);for(let i=0;i<3;i++)line(c,'M200 '+(137+i*95)+'l15 15 27-33',a,6)}
-  else if(s.id==='pledge'){circle(c,540,240,195,a+'14');line(c,'M540 240L540 55M540 240L290 345M540 240L790 345',a+'88',4);for(const [px,py] of [[540,70],[290,345],[790,345]]){circle(c,px,py,64,'#fff7e6');line(c,'M'+(px-23)+' '+py+'l16 16 31-35',a,7)}circle(c,540,240,77,a);line(c,'M507 241l24 24 45-53','#fff7e6',10)}
   else{line(c,'M250 38H830V442H250Z',a+'77',5);line(c,'M230 90L290 30M790 450L850 390',a+'99',4)}
   if(art){const wide=s.id==='community'||s.id==='celebrate'||s.id==='closing';fit(c,art,wide?185:270,40,wide?710:540,430)}
   for(const [px,py,rr] of [[120,150,17],[930,135,22],[175,385,12],[895,395,16]])star(c,px,py,rr,a)
@@ -46,12 +52,12 @@ function campaignQr(c:CanvasRenderingContext2D){
 }
 function cornerNumber(c:CanvasRenderingContext2D,index:number,accent:string,ink:string){
  c.fillStyle=accent;c.beginPath();c.moveTo(888,0);c.lineTo(1080,0);c.lineTo(1080,192);c.closePath();c.fill()
- text(c,String(index+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0'),1016,31,27,ink,100)
+ text(c,String(index+1).padStart(2,'0')+' / '+String(socialScenes.length).padStart(2,'0'),1016,31,27,ink,100)
 }
 async function createPiece(index:number):Promise<SocialPiece>{
- const s=scenes[index]
+ const s=socialScenes[index]
  await Promise.all([document.fonts.load('750 72px '+display),document.fonts.load('650 38px '+body)])
- const [alcaldia,escuela,art]=await Promise.all([image(logos[0]),image(logos[1]),s.id==='risk'||s.id==='pledge'?Promise.resolve(null):image(imagePath(s.image))])
+ const [alcaldia,escuela,art]=await Promise.all([image(logos[0]),image(logos[1]),s.id==='risk'?Promise.resolve(null):image(imagePath(s.image))])
  const canvas=document.createElement('canvas');canvas.width=socialWidth;canvas.height=socialHeight
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas no disponible')
  const c:CanvasRenderingContext2D=ctx
@@ -80,8 +86,8 @@ async function createPiece(index:number):Promise<SocialPiece>{
   const rowTop=bodyTop+bodyH+8, rowH=(1136-rowTop)/s.items.length
   s.items.forEach((item,i)=>{const yy=rowTop+i*rowH;circle(c,99,yy+rowH/2,17,s.highlight);line(c,'M90 '+(yy+rowH/2)+'l7 7 12-14','#fff7e6',3.5);block(c,item,132,yy+2,860,rowH-4,dense?35:37,s.ink,'left',body,750)})
  }else{
-  // Las escenas interactivas tienen una invitación pública, nunca un nombre guardado.
-  const invitation=s.id==='pledge'?'Elige tus compromisos en la experiencia.':s.id==='welcome'?'Celebremos la vida.':'Más recuerdos, menos riesgos.'
+  // Las piezas públicas no contienen datos personales.
+  const invitation=s.id==='welcome'?'Celebremos la vida.':'Más recuerdos, menos riesgos.'
   block(c,invitation,88,bodyTop+bodyH+5,904,Math.max(44,1136-(bodyTop+bodyH+5)),31,s.ink,'center',body,750)
  }
  cornerNumber(c,index,s.highlight,['welcome','celebrate','closing'].includes(s.id)?s.color:'#fff7e6')
