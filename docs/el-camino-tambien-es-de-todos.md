@@ -29,3 +29,6 @@ Total PNG original: 21.872.141 bytes. Total WebP: 2.563.052 bytes (88,3 % de red
 
 ## Experiencia
 Nueve hitos, apertura con carretera trazada y vehículo animado, composiciones panorámicas y alternadas, laboratorio de tres señales con fases de semáforo seleccionables, cuatro preguntas, compromisos de uno a tres, firma opcional y diez tarjetas. Ocho piezas públicas (sin cuestionario), QR en la última, PNG/JPG/ZIP y catálogo modal. Datos exclusivamente locales. Los pictogramas son esquemas educativos, no sustituyen el Manual de Señalización Vial ni la formación en conducción.
+
+## Revisión de las tarjetas y legibilidad
+Las diez composiciones reservan cajas de texto independientes de los motivos de carretera. Se reconstruyeron especialmente Señal, Circuito, Pasaporte y Horizonte; Cebra utiliza la ilustración peatonal y Circuito la motocicleta. Los títulos, nombres, acciones y etiquetas de numeración se verifican mediante muestreo del fondo real en Canvas antes de pintar el texto (objetivo mínimo 4,5:1), además de la comprobación de límites de glifos. El mismo control se aplica a las ocho imágenes públicas, sin modificar los logos ni el QR. La auditoría de navegador cubre treinta PNG con firma vacía, larga y corta y uno a tres compromisos. No constituye una certificación integral de accesibilidad.

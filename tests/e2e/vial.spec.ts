@@ -21,6 +21,8 @@ test('movilidad: señales, decisiones y tarjeta',async({page})=>{
  await expect(page.locator('.ciu-deck-stack img')).toBeVisible({timeout:30000})
  await page.locator('.ciu-deck-nav button[aria-haspopup=dialog]').click()
  await expect(page.locator('.ciu-catalog img')).toHaveCount(10,{timeout:60000})
+ await expect(page.locator('.ciu-catalog img[data-overflow=false]')).toHaveCount(10)
+ expect(await page.locator('.ciu-catalog img').evaluateAll(nodes=>nodes.every(n=>Number(n.getAttribute('data-contrast'))>=4.5))).toBeTruthy()
  await page.keyboard.press('Escape')
  await expect(page.getByRole('button',{name:'PNG',exact:true})).toBeEnabled()
 })
@@ -28,6 +30,33 @@ test('movilidad: colección pública y portada',async({page,request})=>{
  test.setTimeout(90000);await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/campanas/seguridad-vial/')
  await page.getByRole('button',{name:'Compartir campaña'}).click()
  await expect(page.locator('.ciu-thumbs img')).toHaveCount(8,{timeout:60000})
+ await expect(page.locator('.ciu-thumbs img[data-overflow=false]')).toHaveCount(8)
+ expect(await page.locator('.ciu-thumbs img').evaluateAll(nodes=>nodes.every(n=>Number(n.getAttribute('data-contrast'))>=4.5))).toBeTruthy()
  await expect(page.getByRole('button',{name:'Colección ZIP'})).toBeEnabled()
  expect((await request.get('/assets/social/seguridad-vial-v1.jpg')).ok()).toBeTruthy()
+})
+
+test('movilidad: auditoría de contraste y cajas de texto en las diez tarjetas',async({page})=>{
+ test.setTimeout(120000)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.goto('/campanas/seguridad-vial/')
+ const results=await page.evaluate(async()=>{
+  const modulePath='/src/vial/postcards.ts'
+  const {personalPiece}=await import(modulePath)
+  const cases=[{name:'',ids:[0]},{name:'María Fernanda de los Ángeles Rodríguez Pérez',ids:[2,3,4]},{name:'Camilo',ids:[1,5]}]
+  const output:{style:number;name:string;overflow:boolean;contrast:number;width:number;height:number}[]=[]
+  for(let style=0;style<10;style++)for(const sample of cases){
+   const piece=await personalPiece(style,sample.name,sample.ids)
+   const bitmap=await createImageBitmap(piece.file)
+   output.push({style,name:sample.name,overflow:piece.overflow,contrast:piece.minContrast,width:bitmap.width,height:bitmap.height})
+   bitmap.close()
+  }
+  return output
+ })
+ expect(results).toHaveLength(30)
+ for(const item of results){
+  expect(item.overflow,'Desbordamiento '+JSON.stringify(item)).toBe(false)
+  expect(item.contrast,'Contraste '+JSON.stringify(item)).toBeGreaterThanOrEqual(4.5)
+  expect([item.width,item.height]).toEqual([1080,1350])
+ }
 })
