@@ -1,21 +1,21 @@
 /* La carretera es el eje de la composición; no se replica la plantilla de ciudadanía. */
-.vial{isolation:isolate;position:relative;background:var(--vial-bg);color:var(--vial-ink);min-height:100dvh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:max(10px,env(safe-area-inset-top)) clamp(14px,4vw,65px) max(10px,env(safe-area-inset-bottom));gap:12px;transition:background .35s,color .35s}
+.vial{isolation:isolate;position:relative;background:var(--vial-bg);color:var(--vial-ink);min-height:100vh;min-height:100dvh;height:auto;display:grid;grid-template-rows:auto minmax(min-content,1fr) auto;padding:max(10px,env(safe-area-inset-top)) clamp(14px,4vw,65px) max(10px,env(safe-area-inset-bottom));gap:12px;transition:background .35s,color .35s}
 .vial:before{content:'';position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 80% 20%,#ffffff1e,transparent 65%),repeating-linear-gradient(115deg,transparent 0 60px,#ffffff05 60px 61px);pointer-events:none}
 .vial-header,.vial-footer,.vial-stage{width:100%;max-width:1240px;margin:0 auto;min-width:0}
 .vial-header{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:750}
 .vial-header span,.vial-header>div{display:flex;align-items:center;gap:7px}.vial-header span{text-align:center}
 .vial-header button,.vial-header a{width:42px;height:42px;border:1px solid currentColor;border-radius:50%;background:none;color:inherit;display:grid;place-items:center;text-decoration:none}
-.vial-stage{min-height:0;display:grid;align-items:stretch}
-.vial-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px 28px;min-height:0;height:100%;align-items:center}
+.vial-stage{min-height:0;display:grid;grid-template-rows:minmax(min-content,1fr);align-items:stretch}
+.vial-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(220px,1fr);gap:6px 28px;min-height:0;align-items:center;align-self:stretch}
 .vial-headline{grid-column:1/-1;min-width:0;text-align:center;align-self:start}
 .vial-location{display:flex;justify-content:center;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .vial-km{padding:5px 9px;border:1px solid currentColor;border-radius:4px 4px 10px 10px;font-size:11px}
 .vial h1{font:750 clamp(31px,min(5.4vw,7.8dvh),74px)/1.02 var(--font-display);letter-spacing:-.06em;margin:8px 0 0;outline:none;text-wrap:balance}
 .vial h1 em{font-style:normal;color:var(--vial-accent)}
-.vial-illustration{position:relative;isolation:isolate;align-self:stretch;min-height:0;min-width:0;display:grid;place-items:center;container-type:size}
+.vial-illustration{position:relative;isolation:isolate;align-self:stretch;min-height:0;min-width:0;display:grid;place-items:center;grid-column:1;grid-row:2}
 .vial-illustration .vial-road-art{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
-.vial-illustration img{position:relative;width:min(95cqw,calc(100cqh * 1.25),590px);height:95%;object-fit:contain;filter:drop-shadow(0 10px 12px #182d3c44);pointer-events:none}
-.vial-message{min-width:0;display:grid;gap:10px;align-content:center;max-width:590px;width:100%;justify-self:center}
+.vial-illustration img{position:absolute;inset:0;margin:auto;display:block;width:88%;height:90%;max-width:530px;max-height:470px;object-fit:contain;object-position:center;filter:drop-shadow(0 10px 12px #182d3c44);pointer-events:none}
+.vial-message{grid-column:2;grid-row:2;min-width:0;display:grid;gap:10px;align-content:center;max-width:590px;width:100%;justify-self:center}
 .vial-message>p{font-size:clamp(14px,2.4dvh,20px);line-height:1.4;margin:0;text-wrap:pretty}
 .vial-tips{display:grid;gap:9px}.vial-tips>div{display:flex;gap:10px;align-items:center;font-weight:700;font-size:clamp(13px,1.5vw,18px)}.vial-tips svg{flex:none;color:var(--vial-accent)}
 .vial-scene-inicio{grid-template-columns:minmax(0,1.4fr) minmax(0,.65fr)}.vial-scene-inicio .vial-illustration{grid-column:1}.vial-scene-inicio h1{font-size:clamp(42px,min(6.8vw,9.6dvh),92px)}
@@ -55,27 +55,27 @@
 @keyframes vial-hand{0%,65%,90%,100%{transform:none}75%,83%{transform:translateY(-3px)}}
 @keyframes vial-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes vial-fade{from{opacity:0}to{opacity:1}}@keyframes vial-rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}@keyframes vial-fill{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}@keyframes vial-drive{from{offset-distance:0%;opacity:0}10%{opacity:1}to{offset-distance:100%;opacity:1}}
 /* Se comparten únicamente utilidades de galería, no la disposición de escenas. */
-.vial-deck-wrap{height:100%;min-height:0;display:grid;place-items:center}
+.vial-deck-wrap{grid-column:1;grid-row:2;height:100%;min-height:0;min-width:0;display:grid;place-items:center}
 .vial .ciu-deck{color:var(--vial-ink);width:min(100%,390px);height:100%}.vial .ciu-export button:first-child{background:#f5c542;color:#123f50}
 .ciu-modal:has(.vial-modal-marker),body:has(.vial) .ciu-modal{background:#123f50;color:#fff4dd}.vial .ciu-deck-stack:before{background:#d5e0e5}.vial .ciu-deck-stack:after{background:#f5c542}
 @media(max-width:850px) and (orientation:portrait){
  .vial{gap:7px;padding-inline:14px}.vial-header button,.vial-header a{width:37px;height:37px}.vial-header span{font-size:10px}.vial-header span svg{display:none}
- .vial .vial-scene{grid-template-columns:1fr;grid-template-rows:auto minmax(66px,1fr) auto;gap:5px;text-align:center}
+ .vial .vial-scene{grid-template-columns:1fr;grid-template-rows:auto minmax(150px,1fr) auto;gap:5px;text-align:center}
  .vial .vial-headline{grid-column:1;grid-row:1}.vial .vial-illustration,.vial .vial-deck-wrap{grid-column:1;grid-row:2}.vial .vial-message{grid-column:1;grid-row:3;gap:6px}
  .vial h1,.vial .vial-scene-inicio h1{font-size:clamp(27px,min(8vw,6.3dvh),52px);margin:4px 0}.vial h1 em{display:block}
  .vial-location{font-size:10px;gap:6px}.vial-km{padding:3px 7px;font-size:10px}
  .vial-message>p{font-size:clamp(12px,2.15dvh,16px);line-height:1.35}.vial-tips{gap:4px;text-align:left;justify-items:center}.vial-tips>div{font-size:12px}.vial-tips svg{width:20px;height:20px}
- .vial-illustration img{width:min(95cqw,calc(100cqh*1.45),440px)}
+ .vial-illustration img{width:88%;height:92%;max-width:340px;max-height:350px}
  .vial-footer{grid-template-columns:1fr;gap:7px}.vial-footer nav{width:min(100%,380px);margin:auto;grid-row:2}.vial-footer-side{display:none}.vial-controls{grid-row:1}.vial-next{min-height:39px;padding:8px 23px 8px 12px}.vial-prev{width:37px;height:37px}
  .vial-sign-lab,.vial-commit{text-align:left}.vial-sign-options button{font-size:11px;padding:4px}.vial-sign-options svg{width:45px;height:45px}
  .vial-explanation{padding:6px 8px;font-size:11px}.vial-explanation small{font-size:11px}
  .vial-chips button{font-size:11px;min-height:36px;padding:4px}.vial-chips button svg{width:19px;height:19px}.vial-random{padding:5px;font-size:12px}.vial-sign{max-width:420px;margin:auto;width:100%;text-align:left}
  .vial .vial-card{grid-template-rows:auto minmax(120px,1fr) auto}.vial .vial-card h1{font-size:25px}.vial-edit{justify-content:center}
 }
-@media(max-height:660px) and (orientation:portrait){.vial{gap:5px}.vial h1,.vial .vial-scene-inicio h1{font-size:clamp(23px,7.1vw,32px)}.vial-message>p{font-size:12px}.vial-footer nav button{width:19px;height:19px}.vial-commit{gap:4px}.vial-chips button{font-size:10px;min-height:33px}.vial-sign-options svg{width:35px;height:35px}}
-@media(orientation:landscape) and (max-height:600px){.vial{gap:5px;padding:6px 15px}.vial-header a,.vial-header button{width:32px;height:32px}.vial h1,.vial .vial-scene-inicio h1{font-size:clamp(24px,7dvh,45px)}.vial-location{font-size:10px}.vial-message>p{font-size:12px}.vial-message{gap:5px}.vial-tips>div{font-size:11px}.vial-explanation,.vial-explanation small{font-size:10px;padding:4px 6px}.vial-chips button{font-size:10px;min-height:31px}.vial-chips button svg{width:16px;height:16px}.vial-next{min-height:34px;padding:6px 23px 6px 10px}.vial-prev{width:33px;height:33px}.vial-footer{gap:7px}.vial-opening{grid-template-columns:1.3fr 1fr;align-items:center}.vial-opening-road svg{max-height:85dvh}}
+@media(max-height:660px) and (orientation:portrait){.vial{gap:5px}.vial .vial-scene:not(.vial-card){grid-template-rows:auto minmax(110px,1fr) auto}.vial h1,.vial .vial-scene-inicio h1{font-size:clamp(23px,7.1vw,32px)}.vial-message>p{font-size:12px}.vial-footer nav button{width:19px;height:19px}.vial-commit{gap:4px}.vial-chips button{font-size:10px;min-height:33px}.vial-sign-options svg{width:35px;height:35px}}
+@media(orientation:landscape) and (max-height:600px){.vial{gap:5px;padding:6px 15px}.vial-scene{grid-template-rows:auto minmax(110px,1fr)}.vial-illustration img{max-height:280px}.vial-header a,.vial-header button{width:32px;height:32px}.vial h1,.vial .vial-scene-inicio h1{font-size:clamp(24px,7dvh,45px)}.vial-location{font-size:10px}.vial-message>p{font-size:12px}.vial-message{gap:5px}.vial-tips>div{font-size:11px}.vial-explanation,.vial-explanation small{font-size:10px;padding:4px 6px}.vial-chips button{font-size:10px;min-height:31px}.vial-chips button svg{width:16px;height:16px}.vial-next{min-height:34px;padding:6px 23px 6px 10px}.vial-prev{width:33px;height:33px}.vial-footer{gap:7px}.vial-opening{grid-template-columns:1.3fr 1fr;align-items:center}.vial-opening-road svg{max-height:85dvh}}
 @media(max-height:480px) and (orientation:portrait),(max-height:330px) and (orientation:landscape){.vial{height:auto;grid-template-rows:auto auto auto}.vial-stage{min-height:380px}.vial-illustration{min-height:120px}.vial-deck-wrap{min-height:220px}}
-.vial:has(input:focus){height:auto;min-height:100dvh}.vial:has(input:focus) .vial-stage{min-height:420px}
+.vial:has(input:focus){height:auto;min-height:100vh;min-height:100dvh}.vial:has(input:focus) .vial-stage{min-height:420px}
 @media(prefers-reduced-motion:reduce){.vial *,body:has(.vial) .ciu-modal *{animation:none!important;transition:none!important}}
 
 /* Catálogo vial: una superficie neutra, miniaturas fieles al PNG y foco visible. */
@@ -97,3 +97,9 @@
 .vial .vial-swipe-stack[data-drag-motion=on][data-drag-phase=exiting] .vial-drag-card{transition:transform 210ms cubic-bezier(.25,.65,.35,1),opacity 210ms ease;opacity:0}
 .vial .vial-swipe-stack[data-drag-phase=exiting]{cursor:default}
 @media(prefers-reduced-motion:reduce){.vial .vial-swipe-stack .vial-drag-card{transition:none!important}}
+
+/* La ilustración no participa en el tamaño intrínseco de la cuadrícula.
+   La cabecera, el mensaje y el pie conservan su espacio incluso al cambiar el viewport. */
+.vial-illustration .vial-road-art{display:block;max-width:100%;max-height:100%}
+.vial-headline{grid-row:1}
+.vial-header,.vial-footer{position:relative;z-index:1}

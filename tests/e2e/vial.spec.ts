@@ -136,3 +136,35 @@ test.describe('movilidad: gesto táctil',()=>{
   await session.detach()
  })
 })
+
+test('movilidad: ilustraciones contenidas y distribución responsive en los ocho hitos',async({page})=>{
+ test.setTimeout(90000)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.goto('/campanas/seguridad-vial/')
+ for(const [width,height] of [[375,667],[390,844],[844,390],[1366,768],[1440,900]]){
+  await page.setViewportSize({width,height})
+  for(let i=0;i<8;i++){
+   await page.getByRole('navigation',{name:'Hitos del recorrido'}).getByRole('button').nth(i).click()
+   const scene=page.locator('.vial-scene'),art=scene.locator('.vial-illustration'),image=art.locator('img')
+   await expect(image).toBeVisible()
+   await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+   const [a,b,h,m,f,header,root]=await Promise.all([art.boundingBox(),image.boundingBox(),scene.locator('.vial-headline').boundingBox(),scene.locator('.vial-message').boundingBox(),page.locator('.vial-footer').boundingBox(),page.locator('.vial-header').boundingBox(),page.locator('main.vial').boundingBox()])
+   if(!a||!b||!h||!m||!f||!header||!root)throw new Error('Falta una caja de distribución')
+   const detail=width+'×'+height+' · hito '+(i+1)
+   expect(b.width,detail).toBeLessThanOrEqual(530)
+   expect(b.height,detail).toBeLessThanOrEqual(470)
+   expect(b.x,detail).toBeGreaterThanOrEqual(a.x-2)
+   expect(b.y,detail).toBeGreaterThanOrEqual(a.y-2)
+   expect(b.x+b.width,detail).toBeLessThanOrEqual(a.x+a.width+2)
+   expect(b.y+b.height,detail).toBeLessThanOrEqual(a.y+a.height+2)
+   expect(h.y,detail).toBeGreaterThanOrEqual(header.y+header.height-2)
+   expect(h.y+h.height,detail).toBeLessThanOrEqual(a.y+2)
+   expect(Math.max(a.y+a.height,m.y+m.height),detail).toBeLessThanOrEqual(f.y+2)
+   if(width<=850&&height>width)expect(a.y+a.height,detail).toBeLessThanOrEqual(m.y+2)
+   else expect(a.x+a.width<=m.x+2||m.x+m.width<=a.x+2,detail).toBeTruthy()
+   expect(root.height,detail).toBeGreaterThanOrEqual(height-2)
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth),detail).toBeLessThanOrEqual(width+2)
+   if(i===0)expect(f.y+f.height,detail).toBeLessThanOrEqual(height+3)
+  }
+ }
+})
