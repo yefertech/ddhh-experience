@@ -1,18 +1,16 @@
 import {test,expect} from '@playwright/test'
-test('movilidad: señales, decisiones y tarjeta',async({page})=>{
+test('movilidad: recorrido libre, señales y tarjeta',async({page})=>{
  test.setTimeout(90000);await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/campanas/seguridad-vial/')
  await expect(page.locator('main.vial')).toHaveAttribute('data-scene','inicio')
  await page.getByRole('button',{name:'7 · Señales de vida'}).click()
  await page.getByRole('button',{name:'Semáforo',exact:true}).click()
  await page.getByRole('button',{name:'Verde',exact:true}).click()
  await expect(page.getByRole('button',{name:'Verde',exact:true})).toHaveAttribute('aria-pressed','true')
- await page.getByRole('button',{name:'9 · Llegamos juntos'}).click()
- await expect(page.locator('main.vial')).toHaveAttribute('data-scene','decisiones')
- for(const [i,answer] of ['Compruebo que sea seguro','Reviso luces','Abrocho el casco','Espero a estar estacionado'].entries()){
-  await page.getByRole('button',{name:new RegExp(answer)}).click()
-  if(i<3)await page.getByRole('button',{name:'Siguiente situación'}).click()
- }
+ await expect(page.getByRole('navigation',{name:'Hitos del recorrido'}).getByRole('button')).toHaveCount(8)
  await page.getByRole('button',{name:'Continuar recorrido'}).click()
+ await expect(page.locator('main.vial')).toHaveAttribute('data-scene','destino')
+ await expect(page.locator('.vial-quiz')).toHaveCount(0)
+ await expect(page.locator('.vial-footer-side')).toHaveText('8 de 8 hitos')
  await page.getByRole('button',{name:'Elegir tres al azar'}).click()
  await expect(page.locator('.vial-chips [aria-pressed=true]')).toHaveCount(3)
  await page.getByRole('button',{name:'Crea tu tarjeta'}).click()
@@ -59,4 +57,17 @@ test('movilidad: auditoría de contraste y cajas de texto en las diez tarjetas',
   expect(item.contrast,'Contraste '+JSON.stringify(item)).toBeGreaterThanOrEqual(4.5)
   expect([item.width,item.height]).toEqual([1080,1350])
  }
+})
+
+test('movilidad: acceso directo al destino sin preguntas ni respuestas guardadas',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.goto('/campanas/seguridad-vial/')
+ await page.getByRole('button',{name:'8 · Llegamos juntos'}).click()
+ await expect(page.locator('main.vial')).toHaveAttribute('data-scene','destino')
+ await expect(page.getByRole('button',{name:'Crea tu tarjeta'})).toBeEnabled()
+ await page.getByRole('button',{name:'Escena anterior'}).click()
+ await expect(page.locator('main.vial')).toHaveAttribute('data-scene','senalizacion')
+ await page.getByRole('button',{name:'Continuar recorrido'}).click()
+ await expect(page.locator('main.vial')).toHaveAttribute('data-scene','destino')
+ expect(await page.evaluate(()=>localStorage.getItem('narrux:vial:answers'))).toBeNull()
 })
