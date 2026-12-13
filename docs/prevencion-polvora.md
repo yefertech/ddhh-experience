@@ -28,3 +28,6 @@ La campaña de pólvora aparece primero en el tablero. La entrada presenta un fa
 
 ## Acabado de las tarjetas personalizadas
 Las diez variantes prescinden de barras verticales junto a compromisos y de listas genéricas con checks. Los pictogramas SVG de participación se comparten con la exportación mediante Path2D; cada diseño emplea un tratamiento propio: símbolos de luz, sellos postales, papel plegado, cartel tipográfico, notas de álbum, rosetas, entrada perforada, banderines, pequeños faroles o sellos de cuidado. Las composiciones horizontales se centran y ajustan con una, dos o tres acciones. Boleto mantiene su talón sin una franja de color sólida. Las pruebas verifican 30 combinaciones de diseño y cantidad, con nombres largos y anonimato; adjuntan los PNG reales de las diez variantes con tres compromisos.
+
+## Construcción del botón de avance
+Al finalizar las animaciones finitas de entrada de cada escena, el botón de avance traza su flecha SVG, dibuja la cápsula y revela el texto. En participación conserva su icono de tarjeta y la validación de compromisos. El espacio se reserva desde el inicio, sin modificar el viewport. El botón se habilita tras la construcción; con pausa o movimiento reducido aparece de inmediato. Los gestos y el teclado siguen funcionando y no se espera a las animaciones ambientales infinitas.

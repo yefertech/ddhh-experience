@@ -204,3 +204,45 @@ test('tarjetas: composiciones de uno, dos y tres compromisos sin cortar texto',a
   }
  }
 })
+
+test('continuar: espera la entrada, construye el SVG y conserva la navegación',async({page})=>{
+ test.setTimeout(45000)
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.setViewportSize({width:1366,height:768})
+ await page.goto('/campanas/prevencion-polvora/')
+ await page.getByRole('button',{name:'Omitir animación de apertura'}).click()
+ const next=page.getByRole('button',{name:'Continuar recorrido'})
+ // Capturar las fases sin depender de una pausa artificial de tiempo.
+ for(let i=0;i<7;i++){
+  await expect(next).toHaveAttribute('data-phase','waiting')
+  await expect(next).toBeDisabled()
+  const phases=await next.evaluate(el=>new Promise<string[]>(resolve=>{
+   const seen=[el.getAttribute('data-phase')??'']
+   const observer=new MutationObserver(()=>{
+    const phase=el.getAttribute('data-phase')??''
+    if(seen.at(-1)!==phase)seen.push(phase)
+    if(phase==='ready'){observer.disconnect();resolve(seen)}
+   })
+   observer.observe(el,{attributes:true,attributeFilter:['data-phase']})
+   if(el.getAttribute('data-phase')==='ready'){observer.disconnect();resolve(seen)}
+  }))
+  expect(phases).toEqual(['waiting','building','ready'])
+  await expect(next).toBeEnabled()
+  await expect(next.locator('.pol-continue-shape rect')).toHaveCount(2)
+  await next.click()
+ }
+ const create=page.getByRole('button',{name:'Crea tu tarjeta'})
+ await expect(create).toHaveAttribute('data-kind','card')
+ await expect(create).toHaveAttribute('data-phase','waiting')
+ await page.getByRole('button',{name:'Pausar animaciones'}).click()
+ await expect(create).toBeEnabled()
+ await expect(create).toHaveAttribute('data-phase','ready')
+ await page.getByRole('button',{name:'Activar animaciones'}).click()
+ await expect(create).toBeEnabled()
+ await create.click()
+ await expect(page.locator('main')).toHaveAttribute('data-pol-scene','closing')
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.reload()
+ await expect(next).toBeEnabled()
+ await expect(next).toHaveAttribute('data-phase','ready')
+})

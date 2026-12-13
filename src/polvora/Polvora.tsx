@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { ArrowLeft, ArrowRight, Check, Pause, Play, RotateCcw, CreditCard, Share2 } from 'lucide-react'
+import { ArrowLeft, Check, Pause, Play, RotateCcw, Share2 } from 'lucide-react'
 import { AmbientField } from '../artwork/AmbientField'
 import { scenes, commitments } from './content'
 import { Artwork, imagePath } from './Artwork'
@@ -9,6 +9,7 @@ import { readLocal, writeLocal, readJSON, writeJSON } from '../experience/localP
 import { CardGallery } from './CardGallery'
 import { SocialCarousel } from './SocialCarousel'
 import { PolvoraOpening } from './PolvoraOpening'
+import { ContinueButton } from './ContinueButton'
 import './Polvora.css'
 
 const KEY='narrux:polvora:'
@@ -98,7 +99,7 @@ export function Polvora(){
       <p className="pol-notice" role="status" aria-live="polite">{notice}</p></div></>}
       {last&&celebration&&motion&&<div className="pol-celebration" role="status"><svg viewBox="0 0 220 140" aria-hidden="true">{[0,1,2,3,4,5].map(i=><g key={i} transform={'translate('+[24,65,155,195,80,140][i]+' '+[42,15,19,67,120,122][i]+')'}><path className="pol-celebration-star" style={{'--delay':i*60+'ms'} as CSSProperties} d="M0-13L3-3L13 0L3 3L0 13L-3 3L-13 0L-3-3Z" fill="#ffd37a"/></g>)}<rect x="80" y="27" width="60" height="85" rx="7" fill="#fff4df"/><path d="M92 69l12 12 23-28" fill="none" stroke="#244d40" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/></svg><strong>Tu compromiso ilumina.</strong></div>}
     </section>
-    <footer className="pol-footer" inert={opening}><div className="pol-nav"><button disabled={index===0} aria-label="Escena anterior" onClick={()=>move(index-1)}><ArrowLeft size={20}/></button>{last?<button className="pol-next" onClick={()=>move(0)}><RotateCcw size={19}/> Volver al inicio</button>:<button className="pol-next" onClick={()=>move(index+1)}>{pledge?<><CreditCard size={20}/> Crea tu tarjeta</>:<>Continuar recorrido<ArrowRight size={20}/></>}</button>}</div><nav aria-label="Escenas">{scenes.map((s,i)=><button key={s.id} aria-label={s.tag} aria-current={i===index?'step':undefined} onClick={()=>move(i)}/>)}</nav></footer>
+    <footer className="pol-footer" inert={opening}><div className="pol-nav"><button disabled={index===0} aria-label="Escena anterior" onClick={()=>move(index-1)}><ArrowLeft size={20}/></button>{last?<button className="pol-next" onClick={()=>move(0)}><RotateCcw size={19}/> Volver al inicio</button>:<ContinueButton key={scene.id} opening={opening} motion={motion&&!socialOpen} pledge={pledge} onContinue={()=>move(index+1)}/>}</div><nav aria-label="Escenas">{scenes.map((s,i)=><button key={s.id} aria-label={s.tag} aria-current={i===index?'step':undefined} onClick={()=>move(i)}/>)}</nav></footer>
     {opening&&<PolvoraOpening onComplete={finishOpening}/>}
     {socialOpen&&<SocialCarousel initial={index} motion={motion} onClose={()=>{setSocialOpen(false);socialTrigger.current?.focus({preventScroll:true})}}/>}
   </main>

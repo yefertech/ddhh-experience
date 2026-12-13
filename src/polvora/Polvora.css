@@ -305,3 +305,42 @@
  .pol-card-stack{width:min(65vw,180px)}
 }
 .polvora:has(.pol-signature input:focus){height:auto;min-height:var(--pol-height);grid-template-rows:auto minmax(min-content,1fr) auto}
+
+/* El botón ocupa su sitio desde el primer fotograma. La cápsula SVG
+   se dibuja después de la entrada del contenido; no hay saltos de layout. */
+.pol-nav .pol-continue{
+ position:relative;isolation:isolate;background:transparent;color:var(--pol-bg);
+ padding-inline:17px;gap:10px;white-space:nowrap;
+}
+.pol-continue-shape{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none}
+.pol-continue-label{display:block}
+.pol-continue-icon{flex:none;order:1;overflow:visible;pointer-events:none}
+.pol-continue[data-kind=card] .pol-continue-icon{order:-1}
+.pol-continue[data-phase=waiting]{opacity:0;pointer-events:none}
+.pol-continue[data-phase=building]{cursor:default;pointer-events:none;opacity:1}
+.pol-continue[data-phase=building] .pol-continue-outline{
+ stroke-dasharray:1;animation:pol-continue-outline-in .46s cubic-bezier(.22,1,.36,1) .12s both;
+}
+.pol-continue[data-phase=building] .pol-continue-fill{
+ animation:pol-continue-fill-in .38s cubic-bezier(.16,1,.3,1) .27s both;
+}
+.pol-continue[data-phase=building] .pol-continue-icon{
+ animation:pol-continue-icon-in .55s cubic-bezier(.22,1,.36,1) both;
+}
+.pol-continue[data-phase=building][data-kind=card] .pol-continue-icon{animation-name:pol-continue-card-in}
+.pol-continue[data-phase=building] .pol-continue-icon path{
+ stroke-dasharray:1;animation:pol-continue-arrow-draw .34s ease-out both;
+}
+.pol-continue[data-phase=building] .pol-continue-label{
+ animation:pol-continue-label-in .3s cubic-bezier(.16,1,.3,1) .36s both;
+}
+.pol-continue[data-phase=ready]:focus-visible{outline:2px solid var(--pol-ink);outline-offset:4px}
+@keyframes pol-continue-outline-in{from{stroke-dashoffset:1;opacity:0}12%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@keyframes pol-continue-fill-in{from{clip-path:inset(0 50% round 99px);opacity:0}to{clip-path:inset(0 0 round 99px);opacity:1}}
+@keyframes pol-continue-arrow-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pol-continue-icon-in{0%{transform:translateX(-65px);color:var(--pol-ink);opacity:0}18%{opacity:1}40%{transform:translateX(-65px);color:var(--pol-ink)}75%,100%{transform:none;color:var(--pol-bg);opacity:1}}
+@keyframes pol-continue-card-in{0%{transform:translateX(55px);color:var(--pol-ink);opacity:0}18%{opacity:1}40%{transform:translateX(55px);color:var(--pol-ink)}75%,100%{transform:none;color:var(--pol-bg);opacity:1}}
+@keyframes pol-continue-label-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(max-width:900px) and (orientation:portrait) and (max-height:700px){.pol-nav .pol-continue{padding-inline:14px}}
+@media(orientation:landscape) and (max-height:600px){.pol-nav .pol-continue{padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){.pol-continue[data-phase=building],.pol-continue[data-phase=waiting]{opacity:1}}
