@@ -5,6 +5,7 @@ test('portal: catálogo real, enlace directo, regreso y accesibilidad móvil',as
   await page.goto('/')
   await expect(page.getByRole('heading',{name:'Historias que se viven.'})).toBeVisible()
   await expect(page.locator('.portal-campaign')).toHaveCount(2)
+  await expect(page.locator('.portal-campaign').first()).toHaveAttribute('data-campaign','prevencion-polvora')
   const card=page.getByRole('link',{name:'Abrir Día de los Derechos Humanos'})
   await expect(card).toHaveAttribute('href','/campanas/derechos-humanos/')
   await expect(page.locator('.portal-cover img').first()).toBeVisible()

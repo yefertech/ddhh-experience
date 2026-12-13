@@ -22,3 +22,6 @@ La campaña usa una cuadrícula con cabecera, contenido y navegación. Las ilust
 
 ## Carrusel social
 El botón Compartir campaña abre un modal desde cualquier escena. Genera nueve JPEG 1080 × 1350 con paleta, mensajes, ilustraciones y motivos de cada escena; ambos logos se mantienen en el pie blanco. Las piezas de participación y cierre son públicas, sin nombre ni elecciones guardadas. Se generan bajo demanda y se reutilizan durante la visita. Se puede compartir una imagen o las nueve mediante Web Share API, descargar JPG individual o colección ZIP sin dependencias. No se publica directamente en redes ni se altera el progreso de la experiencia.
+
+## Apertura y piezas de difusión
+La campaña de pólvora aparece primero en el tablero. La entrada presenta un farol SVG que se traza y enciende progresivamente, guirnaldas y el mensaje «Celebra sin pólvora», antes de revelar la bienvenida. Se puede omitir y respeta movimiento reducido. El carrusel elimina el encabezado y la línea: conserva únicamente el número en una esquina triangular. La última imagen integra un QR de alto contraste hacia la URL pública específica de prevención de pólvora, no al portal ni al servidor de desarrollo. Las pruebas contrastan los módulos del QR en el JPG exportado.

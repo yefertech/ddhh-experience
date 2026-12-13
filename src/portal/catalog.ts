@@ -15,7 +15,13 @@ export type Campaign = {
   palette:{surface:string;ink:string;accent:string;muted:string}
 }
 export const DDHH_PATH='/campanas/derechos-humanos/'
+export const POLVORA_PATH='/campanas/prevencion-polvora/'
+// Destino permanente del material impreso y compartido, también desde previews.
+export const POLVORA_PUBLIC_URL='https://ddhh-experience.netlify.app'+POLVORA_PATH
 export const campaigns:readonly Campaign[]=[
+  {
+    id:'prevencion-polvora',href:POLVORA_PATH,title:'Celebra sin pólvora',category:'Prevención y cultura ciudadana',date:'2026-12',dateLabel:'Diciembre · 2026',headline:['Que brillen los recuerdos.','No la pólvora.'],description:'Junto a Don Cívico, descubre cómo proteger a tu familia, cuidar a los animales y celebrar sin riesgos.',format:'9 escenas · Experiencia interactiva',cover:'assets/polvora/farol.webp',coverAlt:'Don Cívico saluda con un farol de luz cálida',palette:{surface:'#182b40',ink:'#fff4df',accent:'#f4c66c',muted:'#edd7bc'}
+  },
   {
     id:'derechos-humanos',
     href:DDHH_PATH,
@@ -29,8 +35,5 @@ export const campaigns:readonly Campaign[]=[
     cover:'assets/don-civico/webp/bienvenida-800.webp',
     coverAlt:'La familia de Don Cívico',
     palette:{surface:'#204d40',ink:'#f6f0dd',accent:'#f7d66b',muted:'#d6e4d0'}
-  },
-  {
-    id:'prevencion-polvora',href:'/campanas/prevencion-polvora/',title:'Celebra sin pólvora',category:'Prevención y cultura ciudadana',date:'2026-12',dateLabel:'Diciembre · 2026',headline:['Que brillen los recuerdos.','No la pólvora.'],description:'Junto a Don Cívico, descubre cómo proteger a tu familia, cuidar a los animales y celebrar sin riesgos.',format:'9 escenas · Experiencia interactiva',cover:'assets/polvora/farol.webp',coverAlt:'Don Cívico saluda con un farol de luz cálida',palette:{surface:'#182b40',ink:'#fff4df',accent:'#f4c66c',muted:'#edd7bc'}
   }
 ]

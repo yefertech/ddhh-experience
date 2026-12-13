@@ -1,4 +1,6 @@
 import { scenes } from './content'
+import { POLVORA_PUBLIC_URL } from '../portal/catalog'
+import qrcode from '../vendor/qrcode.mjs'
 import { imagePath, logos } from './Artwork'
 import { display, body, image, fit, text, rect, star, block } from './canvasTools'
 
@@ -33,6 +35,19 @@ function sceneArt(c:CanvasRenderingContext2D,index:number,art:HTMLImageElement|n
  }
  c.restore()
 }
+// QR de alto contraste y módulos enteros; cuatro módulos blancos de margen.
+function campaignQr(c:CanvasRenderingContext2D){
+ const code=qrcode(0,'Q');code.addData(POLVORA_PUBLIC_URL,'Byte');code.make()
+ const modules=code.getModuleCount(),cell=Math.floor(280/(modules+8)),size=(modules+8)*cell
+ const x=740+Math.floor((280-size)/2),y=817+Math.floor((280-size)/2)
+ c.fillStyle='#ffffff';c.fillRect(732,809,296,296)
+ c.fillStyle='#18212b'
+ for(let row=0;row<modules;row++)for(let col=0;col<modules;col++)if(code.isDark(row,col))c.fillRect(x+(col+4)*cell,y+(row+4)*cell,cell,cell)
+}
+function cornerNumber(c:CanvasRenderingContext2D,index:number,accent:string,ink:string){
+ c.fillStyle=accent;c.beginPath();c.moveTo(888,0);c.lineTo(1080,0);c.lineTo(1080,192);c.closePath();c.fill()
+ text(c,String(index+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0'),1016,31,27,ink,100)
+}
 async function createPiece(index:number):Promise<SocialPiece>{
  const s=scenes[index]
  await Promise.all([document.fonts.load('750 72px '+display),document.fonts.load('650 38px '+body)])
@@ -44,27 +59,32 @@ async function createPiece(index:number):Promise<SocialPiece>{
  const g=c.createRadialGradient(170,420,30,170,420,850);g.addColorStop(0,s.highlight+'39');g.addColorStop(1,s.highlight+'00');c.fillStyle=g;c.fillRect(0,0,1080,1200)
  circle(c,1060,930,350,s.highlight+'0c')
  // Misma escena, en composición editorial 4:5, sin controles de la web.
- const dense=s.id==='emergency',hasItems=s.items.length>0
- block(c,'GACHETÁ · CELEBRA SIN PÓLVORA',62,35,850,44,29,s.ink,'left',body,750)
- text(c,String(index+1).padStart(2,'0')+' / 09',1007,57,28,s.ink,125,'right')
- line(c,'M65 94H1015',s.ink+'45',2)
- const artHeight=dense?325:hasItems?410:510
- sceneArt(c,index,art,0,110,1080,artHeight)
- const top=110+artHeight
- const titleH=dense?78:hasItems?90:108
+ const dense=s.id==='emergency',hasItems=s.items.length>0,closing=s.id==='closing'
+ const artTop=closing?85:90
+ const artHeight=closing?355:dense?345:hasItems?430:530
+ // Ilustración dentro de una zona segura, fuera de la esquina numerada.
+ sceneArt(c,index,art,36,artTop,1008,artHeight)
+ const top=artTop+artHeight
+ const titleH=closing?88:dense?78:hasItems?90:108
  block(c,s.title,62,top,956,titleH,hasItems?76:84,s.ink,'center',display,750)
  block(c,s.accent,62,top+titleH,956,titleH,hasItems?76:84,s.highlight,'center',display,750)
  const bodyTop=top+2*titleH+10
- const bodyH=dense?185:hasItems?158:180
+ const bodyH=closing?136:dense?185:hasItems?158:180
  block(c,s.body,90,bodyTop,900,bodyH,dense?39:42,s.ink,'center',body,650)
- if(hasItems){
+ if(closing){
+  // La última pieza convierte el mensaje en una invitación al recorrido real.
+  block(c,'Crea tu tarjeta.',83,809,615,115,63,s.highlight,'left',display,750)
+  block(c,'Escanea el QR, elige tus compromisos y comparte tu mensaje.',83,929,610,164,39,s.ink,'left',body,700)
+  campaignQr(c)
+ }else if(hasItems){
   const rowTop=bodyTop+bodyH+8, rowH=(1136-rowTop)/s.items.length
   s.items.forEach((item,i)=>{const yy=rowTop+i*rowH;circle(c,99,yy+rowH/2,17,s.highlight);line(c,'M90 '+(yy+rowH/2)+'l7 7 12-14','#fff7e6',3.5);block(c,item,132,yy+2,860,rowH-4,dense?35:37,s.ink,'left',body,750)})
  }else{
   // Las escenas interactivas tienen una invitación pública, nunca un nombre guardado.
-  const invitation=s.id==='pledge'?'Elige tus compromisos en la experiencia.':s.id==='closing'?'Crea y comparte tu tarjeta.':s.id==='welcome'?'Celebremos la vida.':'Más recuerdos, menos riesgos.'
+  const invitation=s.id==='pledge'?'Elige tus compromisos en la experiencia.':s.id==='welcome'?'Celebremos la vida.':'Más recuerdos, menos riesgos.'
   block(c,invitation,88,bodyTop+bodyH+5,904,Math.max(44,1136-(bodyTop+bodyH+5)),31,s.ink,'center',body,750)
  }
+ cornerNumber(c,index,s.highlight,['welcome','celebrate','closing'].includes(s.id)?s.color:'#fff7e6')
  text(c,'#GachetaSinPolvora',540,1170,30,s.ink,950)
  rect(c,0,1200,1080,150,'#ffffff');fit(c,alcaldia,120,1215,385,118);fit(c,escuela,575,1215,385,118);rect(c,539,1228,2,94,'#dce3df')
  const overflow=canvas.dataset.textOverflow==='true'
